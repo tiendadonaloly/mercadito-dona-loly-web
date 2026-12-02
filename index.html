@@ -91,7 +91,7 @@ footer{background:var(--g);color:#e6eee8;text-align:center;padding:15px;font-siz
 <button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
 </section>
-<footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
+<footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220%26data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
@@ -218,11 +218,11 @@ async function load(){
   ]);
   if(settings){
    storePhone=settings.whatsapp||fallback;
-   const waUrl='https://wa.me/'+storePhone.replace(/\\D/g,'');
+   const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
    const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
    document.querySelector('#footerQrLink').href=waUrl;
    document.querySelector('#footerPhone').href=waUrl;
-   document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\\D/g,'');
+   document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
    document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';
    document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';
    document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';
