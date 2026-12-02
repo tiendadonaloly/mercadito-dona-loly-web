@@ -250,6 +250,7 @@ footer strong{color:#176b58}
 .pic img{object-fit:contain;object-position:50% 50%;padding:8px;transform:none!important}
 .card:hover .pic img{transform:none!important}
 </style>
+<style id="tap-product-photo">.pic[data-product-id]{cursor:zoom-in}.pic[data-product-id]:focus-visible{outline:3px solid #16836d;outline-offset:3px}.pic[data-product-id] img{pointer-events:none}</style>
 </head>
 <body>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
@@ -324,7 +325,7 @@ function calcFx(){const amount=Number(fxAmount.value),rate=Number(fxRate.value);
 function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')return {label:'Consultar disponibilidad',cls:''};const n=Number(p.stock);if(n<=0)return {label:'Agotado',cls:'out'};if(n<=3)return {label:'Pocas unidades',cls:'low'};return {label:'Disponible',cls:''};}
 function productCard(p){
  const card=document.createElement('article');card.className='card';
- const pic=document.createElement('div');pic.className='pic';
+ const pic=document.createElement('div');pic.className='pic';pic.dataset.productId=p.id;pic.tabIndex=0;pic.setAttribute('role','button');pic.setAttribute('aria-label','Ver foto y detalles de '+p.name);pic.title='Toca para ver la foto y los detalles';
  if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;pic.append(img);}else{pic.textContent='🛍️';pic.style.fontSize='42px';}
  const stock=stockInfo(p);const pill=document.createElement('span');pill.className='stock-pill '+stock.cls; pill.textContent=stock.label;pic.append(pill);
  const h=document.createElement('h3');h.textContent=p.name;
@@ -387,8 +388,14 @@ function changeCart(id,delta){
 }
 document.querySelector('#productSearch').addEventListener('input',draw);
 root.addEventListener('click',e=>{
+ const photo=e.target.closest('.pic[data-product-id]');
+ if(photo){const p=allProducts.find(x=>String(x.id)===photo.dataset.productId);if(p)openProduct(p);return;}
  const detail=e.target.closest('button[data-details]');
  if(detail){const p=allProducts.find(x=>String(x.id)===detail.dataset.details);if(p)openProduct(p);return;}
+});
+root.addEventListener('keydown',e=>{
+ const photo=e.target.closest('.pic[data-product-id]');
+ if(photo&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const p=allProducts.find(x=>String(x.id)===photo.dataset.productId);if(p)openProduct(p);}
 });
 const modal=document.querySelector('#productModal');
 function openProduct(p){
