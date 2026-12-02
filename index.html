@@ -108,8 +108,8 @@ function renderCart(){
   controls.append(minus,qty,plus);line.append(name,controls);items.append(line);
  }
  document.querySelector('#cartTotal').textContent=money(total);
- const phone=(window.storePhone||fallback).replace(/\\D/g,'');
- const message=['Hola, quiero realizar este pedido en Mercadito Doña Loly:','',...entries.map(x=>x.qty+' x '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','TOTAL: '+money(total),'','Por favor, confirmen disponibilidad.'].join('\\n');
+ const phone=(window.storePhone||fallback).replace(/\D/g,'');
+ const message=['Hola, quiero realizar este pedido en Mercadito Doña Loly:','',...entries.map(x=>x.qty+' x '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','TOTAL: '+money(total),'','Por favor, confirmen disponibilidad.'].join('\n');
  document.querySelector('#checkout').href='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
 }
 function changeCart(id,delta){
