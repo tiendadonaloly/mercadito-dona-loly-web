@@ -402,7 +402,7 @@ function playUiSound(kind='pop'){
   const ctx=uiAudioContext;
   const play=()=>{
    const now=ctx.currentTime;
-   const settings=kind==='cart'?{frequency:620,end:880,duration:.105,volume:.035}:kind==='send'?{frequency:560,end:820,duration:.12,volume:.032}:{frequency:740,end:1040,duration:.075,volume:.028};
+   const settings=kind==='cart'?{frequency:620,end:880,duration:.105,volume:.035}:kind==='send'?{frequency:560,end:820,duration:.12,volume:.032}:kind==='success'?{frequency:680,end:1120,duration:.15,volume:.038}:kind==='negative'?{frequency:420,end:260,duration:.14,volume:.026}:{frequency:740,end:1040,duration:.075,volume:.028};
    const oscillator=ctx.createOscillator(),gain=ctx.createGain();
    oscillator.type='sine';
    oscillator.frequency.setValueAtTime(settings.frequency,now);
@@ -492,20 +492,22 @@ document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListene
  const home=document.querySelector('input[name="delivery"]:checked').value==='home';
  deliveryFields.hidden=!home;address.required=home;cash.required=home;
 }));
-document.querySelector('#orderForm').addEventListener('submit',e=>{
+const orderForm=document.querySelector('#orderForm');
+orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
+orderForm.addEventListener('submit',e=>{
  e.preventDefault();
- const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){alert('Añade al menos un producto al carrito.');return;}
+ const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
  const total=entries.reduce((s,x)=>s+Number(x.product.price_cup)*x.qty,0);
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
  const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','TOTAL: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio':'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
  if(delivery==='home'){
   const amount=Number(cash.value);
-  if(!address.value.trim()||!amount||amount<total){alert('Para la entrega a domicilio, escribe la dirección y un importe igual o superior al total del pedido.');return;}
+  if(!address.value.trim()||!amount||amount<total){playUiSound('negative');alert('Para la entrega a domicilio, escribe la dirección y un importe igual o superior al total del pedido.');return;}
   lines.push('Dirección: '+address.value.trim(),'Entregará: '+money(amount),'Vuelto que debemos llevar: '+money(amount-total));
  }
  lines.push('','Por favor, confirmen disponibilidad y coordinen la entrega.');
- playUiSound('send');
+ playUiSound('success');
  window.open('https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
