@@ -32,7 +32,7 @@ h1{font:700 clamp(30px,4.2vw,48px)/1.06 Georgia,serif;margin:10px 0;max-width:68
 .pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 0 2px}.pager button{border:0;border-radius:8px;background:var(--forest2);color:white;padding:9px 14px;font-weight:800}.pager button:disabled{opacity:.35}.page-info{font-size:12px;color:#526057;font-weight:700}
 .qty{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px 0}.qty button,.cart-line button{border:1px solid #dce7dc;border-radius:8px;background:#edf4ed;color:var(--forest);font-weight:900;width:31px;height:30px;font-size:17px;cursor:pointer}.qty span{font-size:13px;font-weight:850;min-width:15px;text-align:center}
 .add-cart{display:block;width:100%;border:0;border-radius:9px;padding:10px 4px;background:var(--forest2);color:white;font-weight:850;font-size:11px;cursor:pointer;transition:background .2s}.add-cart:hover{background:var(--forest)}
-.cart-panel{display:none;margin:25px 0 5px;background:white;border:1px solid #d9dfd3;border-radius:18px;padding:20px;box-shadow:var(--shadow)}.cart-panel.visible{display:block}.cart-panel h2{font:700 23px Georgia,serif;color:var(--forest);margin:0 0 12px}
+.cart-panel{display:none;margin:25px 0 5px;background:white;border:1px solid #d9dfd3;border-radius:18px;padding:20px;box-shadow:var(--shadow)}.cart-panel.visible{display:block}.cart-panel h2{font:700 23px Georgia,serif;color:var(--forest);margin:0 0 12px}.cart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.cart-panel h2{margin:0}.clear-cart{border:1px solid #e5caca;background:#fff8f7;color:#a34747;border-radius:9px;padding:8px 11px;font:700 12px inherit;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}.clear-cart:hover{background:#ffeded;border-color:#d9aaaa}
 .cart-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #edf0e9;font-size:13px}.cart-line-name{flex:1;min-width:0}.cart-line-controls{display:flex;align-items:center;gap:7px;white-space:nowrap}.cart-line-controls span{font-weight:850}
 .cart-total{display:flex;justify-content:space-between;gap:10px;font-weight:900;color:var(--forest);padding:15px 0;font-size:17px}.checkout{display:block;width:100%;text-align:center;background:#1d6847;color:white;text-decoration:none;border:0;border-radius:10px;padding:14px;font-weight:900;cursor:pointer}
 .cart-empty{font-size:13px;color:#718076;padding:8px 0}.empty{background:white;border:1px dashed #c8b98f;border-radius:14px;padding:24px;text-align:center;color:#647267;grid-column:1/-1}
@@ -305,7 +305,7 @@ footer strong{color:#176b58}
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
 <div id="products"><div class="empty">Cargando productos…</div></div>
-<section class="cart-panel" id="cartPanel"><h2>Tu carrito</h2><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div>
+<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div>
 <form id="orderForm" class="order-form">
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
@@ -372,6 +372,7 @@ function draw(){
  }
  if(!root.children.length)root.innerHTML='<div class="empty">'+(query?'No encontramos productos con esa búsqueda. Prueba con otra palabra.':'No hay productos disponibles por el momento.')+'</div>';
 }
+document.querySelector('#clearCart').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(!confirm('¿Seguro que quieres vaciar todo el carrito?'))return;for(const id of Object.keys(cart))delete cart[id];renderCart();playUiSound('cart');});
 function renderCart(){
  const panel=document.querySelector('#cartPanel'),items=document.querySelector('#cartItems');
  const entries=Object.values(cart).filter(x=>x.qty>0),count=entries.reduce((s,x)=>s+x.qty,0);
