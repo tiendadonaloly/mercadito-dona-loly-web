@@ -238,6 +238,12 @@ footer strong{color:#176b58}
  .store-hero{grid-template-columns:1fr;gap:4px;padding:36px 5% 22px;min-height:0}.store-hero h1{font-size:clamp(34px,9vw,47px);max-width:520px}.store-hero p{font-size:13px}.hero-assurance{gap:9px;font-size:9px}.hero-art{min-height:245px;margin-top:4px}.art-orbit{width:225px}.art-bag{width:160px;height:168px;border-radius:22px 22px 34px 34px;padding:12px 8px 15px}.bag-handle{top:-19px;width:70px;height:37px;border-width:8px}.bag-items{gap:4px;margin-bottom:8px}.bag-items i{font-size:34px}.bag-items i:nth-child(2){font-size:40px}.art-bag strong{font-size:12px}.art-bag small{font-size:8px}.art-label{top:4%;right:3%;font-size:7px}.art-sticker{padding:8px 10px;font-size:10px}.sticker-one{left:0;top:28%}.sticker-two{right:0;bottom:10%}.promo-ribbon{margin:0 3% 8px;padding:12px;grid-template-columns:1fr;gap:9px;border-radius:16px}.promo-ribbon>div{justify-content:flex-start}.promo-icon{width:36px;height:36px;font-size:17px}.promo-ribbon strong{font-size:10px}.promo-ribbon small{font-size:9px}
 }
 </style>
+<style>
+.hero-art.has-photo{min-height:300px;padding:0;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 18px 42px #244c3b18}
+.hero-art.has-photo:before,.hero-art.has-photo:after{display:none}
+.hero-art.has-photo img{display:block;width:100%;height:100%;min-height:300px;max-height:430px;object-fit:cover;border-radius:26px}
+@media(max-width:650px){.store-hero{grid-template-columns:1fr;gap:18px}.hero-art.has-photo{min-height:210px}.hero-art.has-photo img{min-height:210px;max-height:280px}}
+</style>
 </head>
 <body>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
@@ -457,6 +463,12 @@ async function load(){
    supabase.from('categories').select('id,name').eq('active',true).order('name')
   ]);
   if(settings){
+   const heroArt=document.querySelector('.hero-art');
+   if(settings.hero_image_path&&heroArt){
+    const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);
+    const heroImg=document.createElement('img');heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);heroImg.alt='Imagen de portada de Mercadito Doña Loly';
+    heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);
+   }
    storePhone=settings.whatsapp||fallback;
    const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
    const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
