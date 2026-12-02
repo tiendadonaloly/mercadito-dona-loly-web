@@ -264,7 +264,7 @@ footer strong{color:#176b58}
  .modal-image img{max-height:68vh}
 }
 </style>
-</head>
+\n<style id="subtle-photo-hint">.photo-hint{margin:-5px 0 8px;text-align:center;font-size:10px;line-height:1.2;color:#89948d;font-weight:400;letter-spacing:.1px;pointer-events:none}.photo-hint::first-letter{opacity:.85}@media(min-width:700px){.photo-hint{font-size:11px}}</style>\n</head>
 <body>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
 <header class="store-header">
@@ -352,7 +352,8 @@ function productCard(p){
  const add=document.createElement('button');add.type='button';add.className='add-cart';add.dataset.action='add';add.dataset.id=p.id;add.textContent='Añadir al carrito';
  const details=document.createElement('button');details.type='button';details.className='detail-link';details.textContent='Ver detalles';details.dataset.details=p.id;
  if(p.stock!==null&&p.stock!==undefined&&Number(p.stock)<=0){add.disabled=true;add.textContent='Producto agotado';add.style.opacity='.55';}
- card.append(pic,h,d,price,details,qty,add);return card;
+ const photoHint=document.createElement('div');photoHint.className='photo-hint';photoHint.textContent='👆 Toca para ampliar';
+ card.append(pic,photoHint,h,d,price,details,qty,add);return card;
 }
 function draw(){
  root.innerHTML='';
