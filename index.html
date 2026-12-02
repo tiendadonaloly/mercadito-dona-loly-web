@@ -109,6 +109,103 @@ footer{padding-top:36px}
  .modal-image{height:190px}
 }
 </style>
+
+<style>
+/* Nueva identidad visual: supermercado digital fresco y luminoso */
+:root{
+ --forest:#176b58;--forest2:#16836d;--emerald:#25a887;--gold:#f3bd52;
+ --cream:#f5f8f6;--paper:#ffffff;--ink:#233b37;--muted:#748783;--line:#e5eeea;
+ --shadow:0 12px 32px rgba(34,77,67,.09)
+}
+body{background:#f5f8f6;color:#233b37;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;color:#233b37;padding:12px max(4%,calc((100% - 1240px)/2));border-bottom:1px solid #e8efeb;box-shadow:0 5px 22px #25483b0c}
+.brand-logo{background:#f2f8f5;border-radius:13px}
+.brand strong{color:#176b58;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:19px;font-weight:850}
+.brand small{color:#82928d}
+.top{background:#f4bd52;color:#473719;border:0;border-radius:12px;box-shadow:0 5px 14px #d99b2c25}
+#cartJump{background:#16836d;color:#fff;border:0;border-radius:13px;box-shadow:0 6px 16px #16836d30}
+.hero{min-height:300px;padding:clamp(42px,6vw,78px) max(5%,calc((100% - 1180px)/2));background:linear-gradient(105deg,#e2f5ed 0%,#eaf5fa 55%,#fff0dd 100%);color:#23423a}
+.hero:after{width:320px;height:320px;right:8%;top:-130px;border:2px solid #7cc6ad45;box-shadow:0 0 0 32px #8ecfba18,0 0 0 68px #8ecfba12}
+.hero .kicker{display:inline-flex;background:#fff;border:1px solid #d9eee5;color:#16836d;padding:8px 12px;border-radius:999px;letter-spacing:.11em}
+.hero h1{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-weight:900;color:#174f43;max-width:650px;letter-spacing:-.045em;font-size:clamp(34px,5vw,58px)}
+.hero p{color:#617a72;font-size:15px;max-width:540px}
+.hero .top{background:#16836d;color:white;border-radius:12px;padding:14px 20px;box-shadow:0 8px 20px #16836d30}
+.kicker{color:#16836d}
+.section{padding-top:32px}
+.section h2,.rates-head h2,.converter h3,.cart-panel h2{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-weight:850;letter-spacing:-.025em;color:#194f43}
+.sub{color:#82928d}
+.catalog-tools{margin:18px 0 12px}
+.search-wrap input{border:1px solid #e0eae5;border-radius:15px;padding:15px 16px 15px 44px;background:#fff;box-shadow:0 7px 20px #244c3b08}
+.search-wrap:before{content:"⌕";color:#16836d;top:8px}
+.filters{gap:9px;padding-bottom:18px}
+.filter{background:#fff;border:1px solid #e1ebe6;color:#55716a;border-radius:12px;padding:10px 15px}
+.filter.active{background:#16836d;border-color:#16836d;color:white;box-shadow:0 6px 14px #16836d25}
+.delivery-card{background:#fff;border:1px solid #e5eeea;border-radius:20px;box-shadow:0 9px 24px #234c3d08;padding:17px}
+.delivery-item{color:#72837d}
+.delivery-icon{background:#e8f7f1;color:#16836d;border-radius:14px;width:43px;height:43px}
+.delivery-item strong{color:#245b4d}
+.category-block{background:transparent;border:0;padding:12px 0;margin:13px 0 22px}
+.category-title{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:21px;font-weight:850;color:#244c42;border-bottom:1px solid #dfeae5}
+.category-grid{gap:15px}
+.card{background:#fff;border:1px solid #e6eeea;border-radius:19px;padding:12px;box-shadow:0 8px 22px #244c3b08}
+.card:hover{transform:translateY(-4px);border-color:#bfe5d6;box-shadow:0 15px 30px #244c3b12}
+.pic{height:178px;background:linear-gradient(145deg,#f4faf7,#edf5f8);border-radius:14px;margin-bottom:12px}
+.card h3{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:14px;font-weight:800;color:#284a42;min-height:37px}
+.detail{color:#84938e}
+.price{background:#fff3d9;color:#94651b;border-radius:9px;padding:7px 10px;font-weight:900}
+.stock-pill{background:#e5f7ee;color:#16815e;border:1px solid #d2efdf}
+.stock-pill.low{background:#fff4dc;color:#996817;border-color:#f8e5b8}
+.stock-pill.out{background:#ffeded;color:#b54b4b;border-color:#f5d7d7}
+.detail-link{background:#f3f8f5;border:1px solid #e0ece6;color:#397165;border-radius:10px;padding:9px}
+.qty button,.cart-line button{background:#e9f6f0;border:1px solid #d7ece2;color:#16836d;border-radius:10px}
+.add-cart{background:#16836d;border-radius:11px;padding:12px;font-size:12px;box-shadow:0 5px 13px #16836d20}
+.add-cart:hover{background:#106b59}
+.rates-section{background:#edf6f2;border-color:#e1eee8}
+.rates-link{background:#16836d;border-radius:12px}
+.rates-note{background:#fff;border:1px solid #e1ebe5;border-radius:13px;color:#6e7f78}
+.converter{border:1px solid #e4ede8;border-radius:18px;box-shadow:0 8px 22px #234c3d08}
+.converter input,.converter select{border:1px solid #dfe9e4;border-radius:10px}
+.fx-result{background:#e7f6ee;color:#17664f;border-radius:12px}
+.cart-panel{background:#fff;border:1px solid #e2ece6;border-radius:22px;box-shadow:0 12px 30px #234c3d0c}
+.cart-panel h2{font-size:25px}
+.cart-line{border-color:#edf2ef}
+.cart-total{color:#176b58}
+.checkout{background:#16836d;border-radius:12px;box-shadow:0 7px 16px #16836d20}
+.order-form input:not([type=radio]),.order-form textarea{border-color:#dfe9e4;border-radius:11px}
+.order-form fieldset{border-color:#e1ebe5;border-radius:13px}
+.change-preview{background:#e8f7ef;border-color:#cdebdc;color:#17654f;border-radius:11px}
+footer{background:#e8f3ee;color:#536f65;border-top:0;padding:34px 18px 27px}
+footer strong{color:#176b58}
+.footer-brand img{border:5px solid #fff;box-shadow:0 8px 22px #234c3d12}
+.footer-brand a{color:#16836d}
+.footer-note{color:#71857d}
+.footer-note strong{color:#176b58}
+.float-wa{background:#20b86a;border:3px solid #fff;border-radius:16px;box-shadow:0 10px 28px #12623c35}
+.product-modal{background:#193e35a8;backdrop-filter:blur(4px)}
+.modal-card{border-radius:24px;background:#fff}
+.modal-close{background:#edf6f1;color:#176b58}
+.empty{border:1px dashed #c8ded3;background:#fff;color:#70857c;border-radius:18px}
+@media(max-width:650px){
+ header{background:#fff;padding:9px 3%}
+ .brand strong{font-size:14px}
+ .brand-logo{width:47px;height:38px}
+ .hero{min-height:0;padding:35px 5% 38px;background:linear-gradient(145deg,#e2f5ed,#edf6fa 68%,#fff0dd)}
+ .hero h1{font-size:34px}
+ .hero p{font-size:13px;color:#617a72}
+ .delivery-card{border-radius:17px;padding:10px}
+ .delivery-icon{width:39px;height:39px}
+ .category-block{padding:7px 0}
+ .category-grid{gap:10px}
+ .card{padding:9px;border-radius:16px}
+ .pic{height:132px;border-radius:12px}
+ .card h3{font-size:12px}
+ .price{font-size:12px}
+ .add-cart{font-size:10px;padding:10px 4px}
+ .float-wa{border-radius:15px}
+ .rates-section{background:#edf6f2}
+ footer{padding:28px 14px 22px}
+}
+</style>
 </head>
 <body>
 <header><div class="brand"><img class="brand-logo" src="afy-mark.svg?v=2" alt="Logotipo AFY"><div><strong id="storeName">Mercadito Doña Loly</strong><small id="tagline">Tu tienda de confianza</small></div></div><button class="top" id="cartJump" type="button">🛒 Carrito (0)</button></header>
