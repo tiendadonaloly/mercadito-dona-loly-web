@@ -65,7 +65,7 @@ function draw(){
   const h=document.createElement('h3');h.textContent=p.name;
   const d=document.createElement('div');d.className='detail';d.textContent=p.description||'';
   const price=document.createElement('div');price.className='price';price.textContent=new Intl.NumberFormat('es-ES').format(p.price_cup)+' CUP';
-  const a=document.createElement('a');a.className='buy';a.target='_blank';a.rel='noopener';a.href=waLink(document.querySelector('#phoneText')?.textContent||fallback,p.name);a.textContent='Pedir por WhatsApp';
+  const a=document.createElement('a');a.className='buy';a.target='_blank';a.rel='noopener';a.href=waLink(window.storePhone||fallback,p.name);a.textContent='Pedir por WhatsApp';
   card.append(pic,h,d,price,a);grid.append(card);
  }
  const pager=document.querySelector('#pager');pager.hidden=filtered.length<=size;
