@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="t d">
+<title id="t">Mercadito Doña Loly</title><desc id="d">Ilustración de una bolsa de mercado con alimentos frescos sobre fondo menta y crema.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1f5ec"/><stop offset=".55" stop-color="#fff9eb"/><stop offset="1" stop-color="#d8f0eb"/></linearGradient>
+ <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf7f0"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20b49a"/><stop offset="1" stop-color="#12664d"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8d77d"/><stop offset="1" stop-color="#d99a32"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#285d4c" flood-opacity=".16"/></filter>
+</defs>
+<rect width="900" height="620" rx="34" fill="url(#bg)"/>
+<path d="M0 0h900v85c-170 60-265-22-425 18C280 143 180 79 0 142Z" fill="#b9e7d8" opacity=".38"/>
+<path d="M0 550c170-70 260 30 430-5s290-85 470-10v85H0Z" fill="#a9dfd1" opacity=".38"/>
+<circle cx="450" cy="266" r="220" fill="#fff9ed" stroke="url(#green)" stroke-width="5"/>
+<circle cx="450" cy="266" r="235" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="7 13" opacity=".7"/>
+<!-- leaves -->
+<g fill="#54b879"><path d="M184 175c-65-65-115-42-123-4 47 8 76 11 123 4Z"/><path d="M716 166c55-58 100-41 111-8-41 9-71 11-111 8Z"/><path d="M155 430c-44-51-87-39-99-7 35 8 64 10 99 7Z"/></g>
+<g fill="#1a9477"><path d="M206 201c-17-66 15-92 48-89-2 39-17 68-48 89Z"/><path d="M691 206c18-61-11-91-44-92 1 39 16 69 44 92Z"/></g>
+<!-- market bag -->
+<g filter="url(#shadow)">
+ <path d="M337 254v-40c0-70 37-112 113-112s113 42 113 112v40" fill="none" stroke="#176b58" stroke-width="19" stroke-linecap="round"/>
+ <path d="M286 246h328l-28 210c-4 31-23 48-54 48H368c-31 0-50-17-54-48Z" fill="url(#bag)" stroke="#176b58" stroke-width="13" stroke-linejoin="round"/>
+ <path d="M310 268h280" stroke="#cde8d9" stroke-width="9" stroke-linecap="round"/>
+ <!-- produce -->
+ <path d="M366 246c-39-69-10-123 26-119 37 4 42 70-26 119Z" fill="#f0b64b"/>
+ <path d="M403 245c-10-82 41-120 72-96 31 25 8 82-72 96Z" fill="#e74f43"/>
+ <path d="M456 245c-6-83 47-112 75-84 27 28-2 80-75 84Z" fill="#f5a53c"/>
+ <path d="M501 245c11-76 67-91 87-56 18 32-19 75-87 56Z" fill="#67b96d"/>
+ <path d="M334 248c-55-34-52-87-18-99 34-12 58 34 18 99Z" fill="#39a96e"/>
+ <path d="M549 245c28-61 78-59 85-25 7 32-33 53-85 25Z" fill="#269c69"/>
+ <path d="M475 169c-3-32 10-46 26-49 15 15 13 34-26 49Z" fill="#277e4d"/>
+ <path d="M405 164c-22-24-20-42-8-53 21 5 28 21 8 53Z" fill="#277e4d"/>
+ <!-- heart emblem -->
+ <path d="M450 360c-49-35-73-57-73-85 0-35 44-48 73-12 29-36 73-23 73 12 0 28-24 50-73 85Z" fill="url(#green)"/>
+ <path d="M368 402h164" stroke="#d6e9dd" stroke-width="7" stroke-linecap="round"/>
+</g>
+<text x="450" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="bold" fill="#14553e">Mercadito</text>
+<text x="450" y="600" text-anchor="middle" font-family="Georgia,serif" font-size="57" font-style="italic" font-weight="bold" fill="#168d7b">Doña Loly</text>
+</svg>
