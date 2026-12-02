@@ -54,6 +54,8 @@ footer{background:var(--g);color:#e6eee8;text-align:center;padding:15px;font-siz
 .order-form .choice{display:flex;align-items:center;gap:8px;font-size:13px}
 .order-form small,.cash-note{font-size:11px;line-height:1.4;color:#65766a;margin:0}
 .order-form [hidden]{display:none!important}
+.change-preview{background:#edf5ee;border:1px solid #bfd5c3;border-radius:9px;padding:11px;color:#17472f;font-size:14px;font-weight:850}
+.change-preview.warning{background:#fff3e5;border-color:#e7c28e;color:#8a4b12}
 .category-block{margin:18px 0 24px;scroll-margin-top:12px}
 .category-title{font:700 20px Georgia;color:var(--g);margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid #e3d6b7}
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -78,7 +80,7 @@ footer{background:var(--g);color:#e6eee8;text-align:center;padding:15px;font-siz
 <div id="deliveryFields" hidden>
 <label>Dirección de entrega *<textarea id="customerAddress" rows="2" maxlength="250" placeholder="Calle, número, entre calles, reparto..."></textarea></label>
 <label>¿Con cuánto dinero pagarás al recibir el pedido? *<input id="cashAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej.: 5000"></label>
-<small>Indica cuánto dinero entregarás para que podamos llevarte el vuelto. Si pagarás exacto, escribe el total del pedido.</small>
+<small>Indica cuánto dinero entregarás para que podamos llevarte el vuelto. Si pagarás exacto, escribe el total del pedido.</small><div id="changePreview" class="change-preview" aria-live="polite">El vuelto que debemos llevar aparecerá aquí.</div>
 </div>
 <p class="cash-note">Pago en efectivo al recoger en tienda o al recibir el pedido a domicilio. No se aceptan pagos online.</p>
 <button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
@@ -138,6 +140,7 @@ function renderCart(){
  document.querySelector('#cartTotal').textContent=money(total);
  document.querySelector('#cashAmount').min=String(total);
  document.querySelector('#cashAmount').placeholder='Mínimo '+total+' CUP';
+ updateChangePreview();
 }
 function changeCart(id,delta){
  const product=allProducts.find(p=>String(p.id)===String(id));if(!product)return;
@@ -169,6 +172,18 @@ document.querySelector('#cartItems').addEventListener('click',e=>{
 });
 document.querySelector('#cartJump').addEventListener('click',()=>document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'}));
 const deliveryFields=document.querySelector('#deliveryFields'),address=document.querySelector('#customerAddress'),cash=document.querySelector('#cashAmount');
+function updateChangePreview(){
+ const preview=document.querySelector('#changePreview');
+ if(!preview)return;
+ const total=Object.values(cart).reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
+ const amount=Number(cash.value);
+ preview.classList.remove('warning');
+ if(!cash.value){preview.textContent='El vuelto que debemos llevar aparecerá aquí.';return;}
+ if(amount<total){preview.textContent='La cantidad indicada debe ser igual o mayor que el total ('+money(total)+').';preview.classList.add('warning');return;}
+ preview.textContent='Vuelto que debemos llevar: '+money(amount-total);
+}
+cash.addEventListener('input',updateChangePreview);
+
 document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListener('change',()=>{
  const home=document.querySelector('input[name="delivery"]:checked').value==='home';
  deliveryFields.hidden=!home;address.required=home;cash.required=home;
