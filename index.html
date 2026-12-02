@@ -156,8 +156,13 @@ root.addEventListener('click',e=>{
  const id=b.dataset.id,action=b.dataset.action;
  if(action==='plus')selected[id]=(selected[id]||1)+1;
  if(action==='minus')selected[id]=Math.max(1,(selected[id]||1)-1);
- if(action==='add')changeCart(id,selected[id]||1);
- if(action!=='add'){const product=allProducts.find(p=>String(p.id)===String(id));const card=b.closest('.card');if(product&&card)card.querySelector('.qty span').textContent=selected[id];}
+ if(action==='add'){
+  const amount=Math.max(1,Number(selected[id]||1));
+  changeCart(id,amount);
+  selected[id]=1;
+  const card=b.closest('.card');if(card)card.querySelector('.qty span').textContent='1';
+  b.textContent='¡Añadido!';setTimeout(()=>{b.textContent='Añadir al carrito';},1100);
+ }else{const card=b.closest('.card');if(card)card.querySelector('.qty span').textContent=selected[id];}
 });
 document.querySelector('#cartItems').addEventListener('click',e=>{
  const b=e.target.closest('button[data-cart-action]');if(b)changeCart(b.dataset.id,b.dataset.cartAction==='plus'?1:-1);
