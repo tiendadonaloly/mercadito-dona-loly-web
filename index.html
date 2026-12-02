@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b2b"><title>Mercadito Doña Loly</title>
+<style>
+:root{--g:#123b2b;--g2:#1d6847;--gold:#d8b56d;--cream:#fbf8ef}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#213329;font-family:system-ui,sans-serif}header{background:var(--g);color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.mark{border:2px solid var(--gold);border-radius:12px;padding:8px 13px;color:var(--gold);font:700 24px Georgia}.brand strong{display:block;font:700 22px Georgia}.brand small{color:#e4d8bd}.top,.buy{display:inline-block;border-radius:11px;padding:11px 15px;background:var(--gold);color:#173829;text-decoration:none;font-weight:800}.hero{padding:55px 8%;background:linear-gradient(120deg,#123b2b,#1c6042);color:white}.kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:800}h1{font:700 clamp(36px,6vw,62px)/1.05 Georgia;max-width:650px;margin:12px 0}.hero p{line-height:1.7;max-width:550px;color:#e4eee7}.section{padding:42px 6%}.section h2{font:700 32px Georgia;color:var(--g);margin-bottom:6px}.sub{color:#6e7b72;margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}.card{background:white;border:1px solid #e8e1d1;border-radius:18px;padding:16px}.pic{height:175px;background:#f1f0e7;border-radius:14px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px}.pic img{width:100%;height:100%;object-fit:cover}.card h3{color:var(--g);margin:0 0 5px}.detail{color:#6e7b72;font-size:14px}.price{font-size:21px;font-weight:850;color:#a0782d;margin:14px 0}.buy{background:var(--g2);color:white;font-size:13px}.note{background:#f0eadb;padding:18px;border-radius:15px;line-height:1.6;margin-top:24px}footer{background:var(--g);color:#e6eee8;text-align:center;padding:28px}footer strong{color:var(--gold)}.empty{background:white;border:1px dashed #c8b98f;border-radius:16px;padding:26px;text-align:center;color:#647267}@media(max-width:500px){.top{width:100%;text-align:center}.hero{padding:42px 6%}}
+</style></head><body>
+<header><div class="brand"><div class="mark">L</div><div><strong id="storeName">Mercadito Doña Loly</strong><small id="tagline">Tu tienda de confianza</small></div></div><a class="top" id="headerWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener">WhatsApp · 52783094</a></header>
+<section class="hero"><div class="kicker">Bienvenidos a nuestra tienda</div><h1>Lo que necesitas, más cerca de ti.</h1><p>Alimentos, sazones y productos para el hogar. Explora el catálogo y escríbenos para confirmar disponibilidad y coordinar tu pedido.</p><a class="top" id="heroWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener">Hacer un pedido</a></section>
+<section class="section"><h2>Nuestro catálogo</h2><p class="sub">Precios en CUP. Confirma existencias antes de comprar.</p><div class="grid" id="products"><div class="empty">Cargando productos…</div></div><div class="note"><strong>¿Quieres comprar?</strong><br>Escríbenos al WhatsApp <span id="phoneText">+53 52783094</span> para confirmar disponibilidad y coordinar entrega. Esta página no procesa pagos.</div></section>
+<footer><strong id="footerName">Mercadito Doña Loly</strong><p>Gracias por preferirnos · Atención por WhatsApp</p></footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
+const grid=document.querySelector('#products');
+const fallback='5352783094';
+function waLink(phone,name){return 'https://wa.me/'+phone.replace(/\\D/g,'')+'?text='+encodeURIComponent('Hola, quiero consultar '+name);}
+async function load(){
+ try{
+  const [{data:settings},{data:products,error}]=await Promise.all([
+   supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
+   supabase.from('products').select('id,name,description,price_cup,image_path,stock').eq('active',true).order('sort_order').order('name')
+  ]);
+  if(settings){const phone=(settings.whatsapp||'+53 52783094');const clean=phone.replace(/\\D/g,'')||fallback;
+   document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';
+   document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';
+   document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';
+   document.querySelector('#phoneText').textContent=phone;
+   for(const id of ['headerWhats','heroWhats'])document.getElementById(id).href='https://wa.me/'+clean;
+  }
+  if(error)throw error;
+  if(!products?.length){grid.innerHTML='<div class="empty">Estamos preparando nuestro catálogo. Escríbenos por WhatsApp para consultar los productos disponibles.</div>';return;}
+  grid.innerHTML='';
+  for(const p of products){
+   const card=document.createElement('article');card.className='card';
+   const pic=document.createElement('div');pic.className='pic';
+   if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;pic.append(img);}else{pic.textContent='🛍️';pic.style.fontSize='52px';}
+   const h=document.createElement('h3');h.textContent=p.name;
+   const d=document.createElement('div');d.className='detail';d.textContent=p.description||'';
+   const price=document.createElement('div');price.className='price';price.textContent=new Intl.NumberFormat('es-ES').format(p.price_cup)+' CUP';
+   const a=document.createElement('a');a.className='buy';a.target='_blank';a.rel='noopener';a.href=waLink((document.querySelector('#phoneText').textContent||'+53 52783094'),p.name);a.textContent='Consultar por WhatsApp';
+   card.append(pic,h,d,price,a);grid.append(card);
+  }
+ }catch(e){console.error(e);grid.innerHTML='<div class="empty">No pudimos cargar el catálogo en este momento. Puedes consultarnos por WhatsApp.</div>';}
+}
+load();
+</script></body></html>
