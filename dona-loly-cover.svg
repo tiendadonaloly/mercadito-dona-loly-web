@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="t d">
-<title id="t">Mercadito Doña Loly</title><desc id="d">Ilustración de una bolsa de mercado con alimentos frescos sobre fondo menta y crema.</desc>
+<title id="t">Mercadito Doña Loly</title><desc id="d">Portada de Mercadito Doña Loly con ilustración de mercado, código QR de WhatsApp y dos números de contacto.</desc>
 <defs>
  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e1f5ec"/><stop offset=".55" stop-color="#fff9eb"/><stop offset="1" stop-color="#d8f0eb"/></linearGradient>
  <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf7f0"/></linearGradient>
@@ -10,7 +10,7 @@
 <rect width="900" height="620" rx="34" fill="url(#bg)"/>
 <path d="M0 0h900v85c-170 60-265-22-425 18C280 143 180 79 0 142Z" fill="#b9e7d8" opacity=".38"/>
 <path d="M0 550c170-70 260 30 430-5s290-85 470-10v85H0Z" fill="#a9dfd1" opacity=".38"/>
-<circle cx="450" cy="266" r="220" fill="#fff9ed" stroke="url(#green)" stroke-width="5"/>
+<g transform="translate(-15 90) scale(.66)"><circle cx="450" cy="266" r="220" fill="#fff9ed" stroke="url(#green)" stroke-width="5"/>
 <circle cx="450" cy="266" r="235" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="7 13" opacity=".7"/>
 <!-- leaves -->
 <g fill="#54b879"><path d="M184 175c-65-65-115-42-123-4 47 8 76 11 123 4Z"/><path d="M716 166c55-58 100-41 111-8-41 9-71 11-111 8Z"/><path d="M155 430c-44-51-87-39-99-7 35 8 64 10 99 7Z"/></g>
@@ -35,4 +35,24 @@
 </g>
 <text x="450" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="56" font-weight="bold" fill="#14553e">Mercadito</text>
 <text x="450" y="600" text-anchor="middle" font-family="Georgia,serif" font-size="57" font-style="italic" font-weight="bold" fill="#168d7b">Doña Loly</text>
+</g>
+<!-- WhatsApp contact panel -->
+<g filter="url(#shadow)">
+ <rect x="495" y="58" width="360" height="510" rx="30" fill="#ffffff" stroke="#d7eee3" stroke-width="3"/>
+ <rect x="520" y="82" width="310" height="56" rx="16" fill="#e8f7ef"/>
+ <circle cx="545" cy="110" r="8" fill="#20b47b"/>
+ <text x="565" y="116" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="#176b58" letter-spacing=".7">PEDIDOS POR WHATSAPP</text>
+ <text x="675" y="165" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="700" fill="#315f50">Escanea y haz tu pedido</text>
+ <rect x="578" y="180" width="194" height="194" rx="13" fill="#fff" stroke="#dcece3" stroke-width="2"/>
+ <image x="586" y="188" width="178" height="178" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMYAAADGCAIAAAAG+WgKAAADA0lEQVR42u3duY7cMBBAwdXC///L49DBJES7D5Kqir1zyA8kGhpJz+fz+YE8vw4BkkJSSAokhaSQFEgKSSEpkBSSQlJICiSFpJAUSApJISmQFJJCUvDPn6wXep5n8GusXI248gm/X+f7r2L/5o5jaJXCxoekQFJIindOfHUTRNZktDKp1c2AseOz2zG0SmHjQ1IgKSSFia96Uou9V9b0NHt3085jaJXCxoekQFJIChPfKVZmpf3nKasUkgJJISkkBSa+zkmt7nyiVQokhaSQFJKCUya+E+eg2Fm/rOv4TjyGVikkhaSQFEiKN0x8s3eeXJmVYufm6u7lsv8xtEohKSQFkkJSHOW59feHdbNS3dMZrFIgKSSFpJAU7Dnx1Z3nik1hnbNk3XMfTjw+VikkhaSQFEiK+ya+2GSU9VcrrxObueqetVd3DOtexyqFjQ9JgaSQFO+c+GKzUt00F5P1mWfP8c1OqVYpbHxICkmBpLhv4ovNgLOz0h0zaef/jlUKGx+SAkkhKUx8/zO71c2Au12x2Dm3ds6SVilsfEgKSYGk2Eba0xlufQJd569Vs64rnL2bqFUKSSEpJAWS4r6Jb3Z+2f9bZM22Wd/drzqx8SEpkBSSwsRXPT3VTWGxWenEs2xZT423SmHjQ1IgKSSFiS9X3aSW9e4rf7Xb3V1WPqFfdWLjQ1IgKSTFCzyzV8nNzpKzk2PncwatUtj4QFJICklh4uufsLJ0XgFX9wz02escXceHjQ9JgaSQFNdpvXNL2pga+i1obCo88axf5/xrlcLGh6SQFEiKd058s3NQ3eRYN6llTdau48PGB5JCUkgK+ie+WXVPRa87y7byeWbnVqsUNj4khaRAUpj4dtD5NIS614nNpJ7OgI0PJIWkkBQmvlNmrs7JaPaeMLv9DtYqhaSQFEgKSWHiy52Dst697q6kWdfxZR2x2SNvlUJSSApJgaTYxrXP48MqhaRAUkgKSSEphwBJISkkBZJCUkgKJIWkkBRICkkhKSQFkkJSSAokxQb+AkKajZAn6CY3AAAAAElFTkSuQmCC" />
+ <text x="675" y="407" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#7b9589" letter-spacing="1.2">CONTACTOS</text>
+ <rect x="520" y="424" width="310" height="54" rx="13" fill="#f0f8f3"/>
+ <circle cx="545" cy="451" r="9" fill="#20b47b"/>
+ <text x="565" y="447" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#6b897b">WHATSAPP PRINCIPAL</text>
+ <text x="565" y="466" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#176b58">+53 52783094</text>
+ <rect x="520" y="490" width="310" height="54" rx="13" fill="#fff8e9"/>
+ <circle cx="545" cy="517" r="9" fill="#e3ae45"/>
+ <text x="565" y="513" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#9b7b42">CONTACTO ALTERNATIVO</text>
+ <text x="565" y="532" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#765a2e">+53 59101314</text>
+</g>
 </svg>
