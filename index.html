@@ -245,6 +245,11 @@ footer strong{color:#176b58}
 .hero-art.has-photo img{display:block;width:100%;height:100%;min-height:300px;max-height:430px;object-fit:cover;border-radius:26px}
 @media(max-width:650px){.store-hero{grid-template-columns:1fr;gap:18px}.hero-art.has-photo{min-height:210px}.hero-art.has-photo img{min-height:210px;max-height:280px}}
 </style>
+<style id="product-image-centering">
+/* Mostrar las fotos completas y centradas, sin recortar el producto */
+.pic img{object-fit:contain;object-position:50% 50%;padding:8px;transform:none!important}
+.card:hover .pic img{transform:none!important}
+</style>
 </head>
 <body>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
