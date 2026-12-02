@@ -505,7 +505,7 @@ document.querySelector('#orderForm').addEventListener('submit',e=>{
   lines.push('Dirección: '+address.value.trim(),'Entregará: '+money(amount),'Vuelto que debemos llevar: '+money(amount-total));
  }
  lines.push('','Por favor, confirmen disponibilidad y coordinen la entrega.');
- playUiSound('pop');
+ playUiSound('send');
  window.open('https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
