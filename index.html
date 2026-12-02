@@ -393,12 +393,32 @@ function renderCart(){
  document.querySelector('#cashAmount').placeholder='Mínimo '+total+' CUP';
  updateChangePreview();
 }
+let uiAudioContext=null;
+function playUiSound(kind='pop'){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  if(!uiAudioContext)uiAudioContext=new AudioContextClass();
+  if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});
+  const ctx=uiAudioContext,now=ctx.currentTime;
+  const settings=kind==='cart'?{frequency:620,end:880,duration:.105,volume:.035}:{frequency:740,end:1040,duration:.075,volume:.028};
+  const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+  oscillator.type='sine';
+  oscillator.frequency.setValueAtTime(settings.frequency,now);
+  oscillator.frequency.exponentialRampToValueAtTime(settings.end,now+settings.duration);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(settings.volume,now+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+settings.duration);
+  oscillator.connect(gain);gain.connect(ctx.destination);
+  oscillator.start(now);oscillator.stop(now+settings.duration+.01);
+ }catch(_){}
+}
 function changeCart(id,delta){
- const product=allProducts.find(p=>String(p.id)===String(id));if(!product)return;
+ const product=allProducts.find(p=>String(p.id)===String(id));if(!product)return false;
  const next=(cart[id]?.qty||0)+delta;
- if(product.stock!==null&&product.stock!==undefined){const available=Number(product.stock);if(available<=0){alert('Este producto aparece agotado.');return;}if(next>available){alert('Solo quedan '+available+' unidades disponibles.');return;}}
+ if(product.stock!==null&&product.stock!==undefined){const available=Number(product.stock);if(available<=0){alert('Este producto aparece agotado.');return false;}if(next>available){alert('Solo quedan '+available+' unidades disponibles.');return false;}}
  if(next<=0)delete cart[id];else cart[id]={product,qty:next};
- renderCart();
+ renderCart();return true;
 }
 document.querySelector('#productSearch').addEventListener('input',draw);
 root.addEventListener('click',e=>{
@@ -424,7 +444,7 @@ function openProduct(p){
 }
 document.querySelector('#modalClose').addEventListener('click',()=>modal.classList.remove('open'));
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
-document.querySelector('#modalAdd').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;changeCart(id,1);modal.classList.remove('open');});
+document.querySelector('#modalAdd').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;if(changeCart(id,1))playUiSound('pop');modal.classList.remove('open');});
 document.querySelector('#floatingWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
 filters.addEventListener('click',e=>{
  const b=e.target.closest('button[data-category]');if(!b)return;
@@ -440,7 +460,7 @@ root.addEventListener('click',e=>{
  if(action==='minus')selected[id]=Math.max(1,(selected[id]||1)-1);
  if(action==='add'){
   const amount=Math.max(1,Number(selected[id]||1));
-  changeCart(id,amount);
+  if(changeCart(id,amount))playUiSound('pop');
   selected[id]=1;
   const card=b.closest('.card');if(card)card.querySelector('.qty span').textContent='1';
   b.textContent='¡Añadido!';setTimeout(()=>{b.textContent='Añadir al carrito';},1100);
@@ -449,7 +469,7 @@ root.addEventListener('click',e=>{
 document.querySelector('#cartItems').addEventListener('click',e=>{
  const b=e.target.closest('button[data-cart-action]');if(b)changeCart(b.dataset.id,b.dataset.cartAction==='plus'?1:-1);
 });
-document.querySelector('#cartJump').addEventListener('click',()=>document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'}));
+document.querySelector('#cartJump').addEventListener('click',()=>{playUiSound('cart');document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'});});
 const deliveryFields=document.querySelector('#deliveryFields'),address=document.querySelector('#customerAddress'),cash=document.querySelector('#cashAmount');
 function updateChangePreview(){
  const preview=document.querySelector('#changePreview');
@@ -480,6 +500,7 @@ document.querySelector('#orderForm').addEventListener('submit',e=>{
   lines.push('Dirección: '+address.value.trim(),'Entregará: '+money(amount),'Vuelto que debemos llevar: '+money(amount-total));
  }
  lines.push('','Por favor, confirmen disponibilidad y coordinen la entrega.');
+ playUiSound('pop');
  window.open('https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
