@@ -33,7 +33,7 @@ h1{font:700 clamp(30px,4.2vw,48px)/1.06 Georgia,serif;margin:10px 0;max-width:68
 .qty{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px 0}.qty button,.cart-line button{border:1px solid #dce7dc;border-radius:8px;background:#edf4ed;color:var(--forest);font-weight:900;width:31px;height:30px;font-size:17px;cursor:pointer}.qty span{font-size:13px;font-weight:850;min-width:15px;text-align:center}
 .add-cart{display:block;width:100%;border:0;border-radius:9px;padding:10px 4px;background:var(--forest2);color:white;font-weight:850;font-size:11px;cursor:pointer;transition:background .2s}.add-cart:hover{background:var(--forest)}
 .cart-panel{display:none;margin:25px 0 5px;background:white;border:1px solid #d9dfd3;border-radius:18px;padding:20px;box-shadow:var(--shadow)}.cart-panel.visible{display:block}.cart-panel h2{font:700 23px Georgia,serif;color:var(--forest);margin:0 0 12px}.cart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.cart-panel h2{margin:0}.clear-cart{border:1px solid #e5caca;background:#fff8f7;color:#a34747;border-radius:9px;padding:8px 11px;font:700 12px inherit;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}.clear-cart:hover{background:#ffeded;border-color:#d9aaaa}
-.cart-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #edf0e9;font-size:13px}.cart-line-name{flex:1;min-width:0}.cart-line-controls{display:flex;align-items:center;gap:7px;white-space:nowrap}.cart-line-controls span{font-weight:850}
+.cart-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #edf0e9;font-size:13px}.cart-line-name{flex:1;min-width:0}.cart-line-controls{display:flex;align-items:center;gap:7px;white-space:nowrap}.cart-line-controls span{font-weight:850}.cart-line-controls button{min-width:29px;height:29px;border:1px solid #dce5dc;border-radius:8px;background:#f8faf7;color:#24543b;font-size:17px;font-weight:800;cursor:pointer}.cart-line-controls .remove-item{margin-left:3px;border-color:#efd4d1;background:#fff7f6;color:#a34747;font-size:14px}.cart-line-controls .remove-item:hover{background:#ffeded}
 .cart-total{display:flex;justify-content:space-between;gap:10px;font-weight:900;color:var(--forest);padding:15px 0;font-size:17px}.checkout{display:block;width:100%;text-align:center;background:#1d6847;color:white;text-decoration:none;border:0;border-radius:10px;padding:14px;font-weight:900;cursor:pointer}
 .cart-empty{font-size:13px;color:#718076;padding:8px 0}.empty{background:white;border:1px dashed #c8b98f;border-radius:14px;padding:24px;text-align:center;color:#647267;grid-column:1/-1}
 footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-align:center;padding:30px 18px 24px;font-size:12px;border-top:4px solid var(--gold)}footer strong{color:var(--gold)}
@@ -387,7 +387,8 @@ function renderCart(){
   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.dataset.cartAction='minus';minus.dataset.id=item.product.id;
   const qty=document.createElement('span');qty.textContent=item.qty;
   const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.dataset.cartAction='plus';plus.dataset.id=item.product.id;
-  controls.append(minus,qty,plus);line.append(name,controls);items.append(line);
+  const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.textContent='🗑️';remove.title='Eliminar este producto';remove.setAttribute('aria-label','Eliminar '+item.product.name+' del carrito');remove.dataset.cartAction='remove';remove.dataset.id=item.product.id;
+  controls.append(minus,qty,plus,remove);line.append(name,controls);items.append(line);
  }
  document.querySelector('#cartTotal').textContent=money(total);
  document.querySelector('#cashAmount').min=String(total);
@@ -473,6 +474,7 @@ root.addEventListener('click',e=>{
 });
 document.querySelector('#cartItems').addEventListener('click',e=>{
   const b=e.target.closest('button[data-cart-action]');if(!b)return;
+  if(b.dataset.cartAction==='remove'){delete cart[b.dataset.id];renderCart();playUiSound('cart');return;}
   if(changeCart(b.dataset.id,b.dataset.cartAction==='plus'?1:-1))playUiSound('pop');
  });
  document.querySelector('#cartJump').addEventListener('click',()=>{playUiSound('cart');document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'});});
