@@ -464,9 +464,15 @@ async function load(){
   ]);
   if(settings){
    const heroArt=document.querySelector('.hero-art');
-   if(settings.hero_image_path&&heroArt){
-    const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);
-    const heroImg=document.createElement('img');heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);heroImg.alt='Imagen de portada de Mercadito Doña Loly';
+   if(heroArt){
+    const heroImg=document.createElement('img');
+    if(settings.hero_image_path){
+     const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);
+     heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);
+    }else{
+     heroImg.src='dona-loly-cover.svg';
+    }
+    heroImg.alt='Portada de Mercadito Doña Loly';
     heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);
    }
    storePhone=settings.whatsapp||fallback;
