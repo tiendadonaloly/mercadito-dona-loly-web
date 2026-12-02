@@ -212,6 +212,7 @@ footer strong{color:#176b58}
 .store-header{position:sticky;top:0;z-index:1000;background:#fff;color:#25483e;padding:13px max(4%,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid #e7efeb;box-shadow:0 7px 24px #173e3010}
 .store-header .brand{gap:11px;text-decoration:none}.store-header .brand-logo{width:52px;height:45px;padding:3px;background:#f0f8f4;border-radius:13px}.brand-copy strong{font-size:18px;color:#174e40}.brand-copy small{color:#84948d}
 .main-nav{display:flex;align-items:center;gap:27px}.main-nav a,.header-help{font-size:12px;color:#587269;text-decoration:none;font-weight:750}.main-nav a:hover,.header-help:hover{color:#16836d}
+.admin-entry{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 13px;border:1px solid #cfe5d9;border-radius:11px;background:#eff8f2;color:#176b58;text-decoration:none;font-size:12px;font-weight:850;white-space:nowrap;transition:background .2s,border-color .2s}.admin-entry:hover{background:#e0f2e7;border-color:#9bcdb4}.admin-entry span:first-child{font-size:15px}
 .header-actions{display:flex;align-items:center;gap:14px}.header-help span{color:#16836d}
 .store-header #cartJump{display:inline-flex;align-items:center;gap:7px;background:#16836d;color:white;border:0;border-radius:12px;padding:12px 17px;min-height:44px}
 .store-hero{max-width:none;min-height:420px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);align-items:center;gap:30px;padding:58px max(6%,calc((100% - 1160px)/2));background:linear-gradient(112deg,#e6f6ef 0%,#eff8f5 47%,#fff2df 100%);overflow:hidden}
@@ -234,7 +235,7 @@ footer strong{color:#176b58}
 .promo-ribbon>div{display:flex;align-items:center;gap:12px;justify-content:center}.promo-icon{width:43px;height:43px;display:grid;place-items:center;background:#eaf7f1;border-radius:14px;font-size:20px}.promo-ribbon strong,.promo-ribbon small{display:block}.promo-ribbon strong{font-size:11px;color:#31594c}.promo-ribbon small{font-size:10px;color:#87968f;margin-top:4px}
 #catalog{padding-top:36px}.catalog-head h2{font-size:27px}.category-block{margin-top:18px}
 @media(max-width:760px){
- .announcement{padding:8px 3%;font-size:9px}.store-header{padding:9px 3%;gap:8px}.store-header .brand-logo{width:42px;height:38px}.brand-copy strong{font-size:14px}.brand-copy small{font-size:9px}.main-nav{display:none}.header-help{display:none}.header-actions{margin-left:auto}.store-header #cartJump{padding:10px 11px;font-size:11px;min-height:40px}
+ .announcement{padding:8px 3%;font-size:9px}.store-header{padding:9px 3%;gap:7px}.store-header .brand-logo{width:42px;height:38px}.brand-copy strong{font-size:14px}.brand-copy small{font-size:9px}.main-nav{display:none}.header-help{display:none}.admin-entry{padding:8px 9px;font-size:10px;gap:4px}.admin-entry-label{font-size:10px}.header-actions{margin-left:auto}.store-header #cartJump{padding:10px 11px;font-size:11px;min-height:40px}
  .store-hero{grid-template-columns:1fr;gap:4px;padding:36px 5% 22px;min-height:0}.store-hero h1{font-size:clamp(34px,9vw,47px);max-width:520px}.store-hero p{font-size:13px}.hero-assurance{gap:9px;font-size:9px}.hero-art{min-height:245px;margin-top:4px}.art-orbit{width:225px}.art-bag{width:160px;height:168px;border-radius:22px 22px 34px 34px;padding:12px 8px 15px}.bag-handle{top:-19px;width:70px;height:37px;border-width:8px}.bag-items{gap:4px;margin-bottom:8px}.bag-items i{font-size:34px}.bag-items i:nth-child(2){font-size:40px}.art-bag strong{font-size:12px}.art-bag small{font-size:8px}.art-label{top:4%;right:3%;font-size:7px}.art-sticker{padding:8px 10px;font-size:10px}.sticker-one{left:0;top:28%}.sticker-two{right:0;bottom:10%}.promo-ribbon{margin:0 3% 8px;padding:12px;grid-template-columns:1fr;gap:9px;border-radius:16px}.promo-ribbon>div{justify-content:flex-start}.promo-icon{width:36px;height:36px;font-size:17px}.promo-ribbon strong{font-size:10px}.promo-ribbon small{font-size:9px}
 }
 </style>
@@ -250,6 +251,7 @@ footer strong{color:#176b58}
 <header class="store-header">
  <a class="brand" href="#" aria-label="Mercadito Doña Loly, inicio"><img class="brand-logo" src="afy-mark.svg?v=2" alt="Logotipo AFY"><span class="brand-copy"><strong id="storeName">Mercadito Doña Loly</strong><small id="tagline">Tu tienda de confianza</small></span></a>
  <nav class="main-nav" aria-label="Navegación principal"><a href="#catalog">Productos</a><a href="#rates">Tasas de cambio</a><a href="#footerName">Contacto</a></nav>
+ <a class="admin-entry" href="admin.html" aria-label="Abrir panel de control"><span>⚙</span><span class="admin-entry-label">Panel de control</span></a>
  <div class="header-actions"><a class="header-help" href="https://wa.me/5352783094" id="headerWhats" target="_blank" rel="noopener">Ayuda <span>↗</span></a><button class="top" id="cartJump" type="button">🛒 <span>Carrito</span> (0)</button></div>
 </header>
 <section class="hero store-hero">
