@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" role="img" aria-label="AFY">
-<rect x="3" y="3" width="154" height="94" rx="17" fill="#ffffff"/>
-<path d="M22 76 48 22h15l26 54H72l-5-12H43l-5 12H22zm27-24h13l-7-16-6 16z" fill="#00a653"/>
-<path d="M91 22h44v13h-30v9h25v12h-25v20H91z" fill="#101914"/>
-<path d="M121 22h17l-20 31v23h-15V53L83 22h17l10 17z" fill="#00a653" opacity=".0"/>
-<path d="M111 22h17l-16 25v29H97V47L81 22h17l7 12z" fill="#101914"/>
-<path d="M129 22h12l-16 24-9-8z" fill="#00a653"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" role="img" aria-label="AFY">
+<rect x="3" y="3" width="314" height="134" rx="22" fill="#ffffff"/>
+<text x="160" y="99" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="94" font-weight="900" letter-spacing="-5" fill="#103d2c">AFY</text>
+<path d="M48 116H272" stroke="#d8b56d" stroke-width="5" stroke-linecap="round"/>
 </svg>
