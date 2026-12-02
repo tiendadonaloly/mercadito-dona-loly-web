@@ -66,11 +66,20 @@ footer{background:var(--g);color:#e6eee8;text-align:center;padding:15px;font-siz
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:650px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 
+.rates-section{padding:18px 4%;background:#f1f5ef;border-bottom:1px solid #e1e8dc}.rates-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rates-head h2{font:700 22px Georgia;color:var(--g);margin:4px 0}.rates-head p{font-size:12px;color:#68786d;margin:0}.rates-link{background:var(--g);color:#fff;padding:10px 13px;border-radius:9px;text-decoration:none;font-weight:800;font-size:12px}.rates-note{margin:12px 0;padding:11px;border:1px solid #e0d3b0;background:#fffaf0;border-radius:9px;color:#655a42;font-size:12px;line-height:1.45}.converter{background:#fff;border:1px solid #e4e0d5;border-radius:12px;padding:13px}.converter h3{margin:0 0 10px;color:var(--g);font:700 18px Georgia}.converter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}.converter label{font-size:11px;font-weight:750;color:#526057}.converter input,.converter select{width:100%;margin-top:4px;padding:9px;border:1px solid #d7d9d1;border-radius:8px;background:white}.fx-result{margin:10px 0;padding:11px;background:#edf5ee;border-radius:8px;color:#17472f;font-weight:900}.converter small{color:#68786d;font-size:10px}@media(max-width:650px){.rates-section{padding:14px 3%}}
 </style>
 </head>
 <body>
 <header><div class="brand"><img class="brand-logo" src="afy-mark.svg?v=1" alt="Logotipo AFY"><div><strong id="storeName">Mercadito Doña Loly</strong><small id="tagline">Tu tienda de confianza</small></div></div><button class="top" id="cartJump" type="button">🛒 Carrito (0)</button></header>
 <section class="hero"><div class="kicker">Mercadito Doña Loly</div><h1>¡Tus productos, a buenos precios!</h1><p>Explora por categoría y consulta tu pedido directamente por WhatsApp.</p><a class="top" id="heroWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener">Hacer un pedido</a></section>
+<section class="rates-section">
+<div class="rates-head"><div><div class="kicker">Información para clientes</div><h2>Tasas de cambio en Cuba</h2><p>Consulta la referencia actual directamente en elTOQUE.</p></div><a class="rates-link" href="https://eltoque.com/" target="_blank" rel="noopener">Ver tasas en elTOQUE ↗</a></div>
+<div class="rates-note">La conexión automática de las tasas de USD, EUR y MLC requiere una clave API autorizada de elTOQUE. Mientras se habilita, consulta los valores actualizados en su página original.</div>
+<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
+<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
+<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
+<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Introduce la tasa consultada"></label>
+</div><div class="fx-result" id="fxResult" aria-live="polite">Introduce la tasa para calcular el equivalente en CUP.</div><small>Calculadora referencial. Actualiza la tasa consultándola en elTOQUE.</small></div></section>
 <section class="section">
 <div class="catalog-head"><h2>Nuestros productos</h2><span class="sub">Precios en CUP · Confirma existencias</span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
@@ -98,6 +107,11 @@ const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publi
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback;const selected={},cart={};
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
+function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
+recordEvent('page_view');
+const fxAmount=document.querySelector('#fxAmount'),fxRate=document.querySelector('#fxRate');
+function calcFx(){const amount=Number(fxAmount.value),rate=Number(fxRate.value);document.querySelector('#fxResult').textContent=fxAmount.value!==''&&fxRate.value!==''&&amount>=0&&rate>0?new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(amount*rate)+' CUP':'Introduce la tasa para calcular el equivalente en CUP.';}
+[fxAmount,fxRate].forEach(el=>el.addEventListener('input',calcFx));
 function productCard(p){
  const card=document.createElement('article');card.className='card';
  const pic=document.createElement('div');pic.className='pic';
@@ -162,6 +176,7 @@ filters.addEventListener('click',e=>{
 root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;
  const id=b.dataset.id,action=b.dataset.action;
+ recordEvent('product_view',id);
  if(action==='plus')selected[id]=(selected[id]||1)+1;
  if(action==='minus')selected[id]=Math.max(1,(selected[id]||1)-1);
  if(action==='add'){
@@ -235,6 +250,7 @@ async function load(){
   draw();renderCart();
  }catch(err){console.error(err);root.innerHTML='<div class="empty">No pudimos cargar el catálogo en este momento. Puedes consultarnos por WhatsApp.</div>';}
 }
+document.querySelector('#heroWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
 load();
 </script>
 </body></html>
