@@ -399,18 +399,22 @@ function playUiSound(kind='pop'){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return;
   if(!uiAudioContext)uiAudioContext=new AudioContextClass();
-  if(uiAudioContext.state==='suspended')uiAudioContext.resume().catch(()=>{});
-  const ctx=uiAudioContext,now=ctx.currentTime;
-  const settings=kind==='cart'?{frequency:620,end:880,duration:.105,volume:.035}:{frequency:740,end:1040,duration:.075,volume:.028};
-  const oscillator=ctx.createOscillator(),gain=ctx.createGain();
-  oscillator.type='sine';
-  oscillator.frequency.setValueAtTime(settings.frequency,now);
-  oscillator.frequency.exponentialRampToValueAtTime(settings.end,now+settings.duration);
-  gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(settings.volume,now+.012);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+settings.duration);
-  oscillator.connect(gain);gain.connect(ctx.destination);
-  oscillator.start(now);oscillator.stop(now+settings.duration+.01);
+  const ctx=uiAudioContext;
+  const play=()=>{
+   const now=ctx.currentTime;
+   const settings=kind==='cart'?{frequency:620,end:880,duration:.105,volume:.035}:kind==='send'?{frequency:560,end:820,duration:.12,volume:.032}:{frequency:740,end:1040,duration:.075,volume:.028};
+   const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+   oscillator.type='sine';
+   oscillator.frequency.setValueAtTime(settings.frequency,now);
+   oscillator.frequency.exponentialRampToValueAtTime(settings.end,now+settings.duration);
+   gain.gain.setValueAtTime(.0001,now);
+   gain.gain.exponentialRampToValueAtTime(settings.volume,now+.012);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+settings.duration);
+   oscillator.connect(gain);gain.connect(ctx.destination);
+   oscillator.start(now);oscillator.stop(now+settings.duration+.01);
+  };
+  if(ctx.state==='suspended'){ctx.resume().then(play).catch(()=>{});return;}
+  play();
  }catch(_){}
 }
 function changeCart(id,delta){
@@ -456,8 +460,8 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;
  const id=b.dataset.id,action=b.dataset.action;
  recordEvent('product_view',id);
- if(action==='plus')selected[id]=(selected[id]||1)+1;
- if(action==='minus')selected[id]=Math.max(1,(selected[id]||1)-1);
+ if(action==='plus'){selected[id]=(selected[id]||1)+1;playUiSound('pop');}
+ if(action==='minus'){selected[id]=Math.max(1,(selected[id]||1)-1);playUiSound('pop');}
  if(action==='add'){
   const amount=Math.max(1,Number(selected[id]||1));
   if(changeCart(id,amount))playUiSound('pop');
@@ -467,9 +471,10 @@ root.addEventListener('click',e=>{
  }else{const card=b.closest('.card');if(card)card.querySelector('.qty span').textContent=selected[id];}
 });
 document.querySelector('#cartItems').addEventListener('click',e=>{
- const b=e.target.closest('button[data-cart-action]');if(b)changeCart(b.dataset.id,b.dataset.cartAction==='plus'?1:-1);
-});
-document.querySelector('#cartJump').addEventListener('click',()=>{playUiSound('cart');document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'});});
+  const b=e.target.closest('button[data-cart-action]');if(!b)return;
+  if(changeCart(b.dataset.id,b.dataset.cartAction==='plus'?1:-1))playUiSound('pop');
+ });
+ document.querySelector('#cartJump').addEventListener('click',()=>{playUiSound('cart');document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'});});
 const deliveryFields=document.querySelector('#deliveryFields'),address=document.querySelector('#customerAddress'),cash=document.querySelector('#cashAmount');
 function updateChangePreview(){
  const preview=document.querySelector('#changePreview');
