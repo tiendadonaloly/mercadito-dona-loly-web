@@ -344,9 +344,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback;const selected={},cart={};
-const DELIVERY_FEE=200;\nfunction money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}\nfunction currentDeliveryFee(){return document.querySelector('input[name="delivery"]:checked')?.value==='home'?DELIVERY_FEE:0;}
-
-function showSeasonalDecoration(item){
+const DELIVERY_FEE=200;
+function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
+function currentDeliveryFee(){return document.querySelector('input[name="delivery"]:checked')?.value==='home'?DELIVERY_FEE:0;}
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge');if(!layer||!item)return;
  layer.replaceChildren();layer.className='active';const theme=item.decoration_theme||'festivo';
  if(theme==='navidad'){
@@ -512,7 +512,8 @@ const deliveryFields=document.querySelector('#deliveryFields'),address=document.
 function updateChangePreview(){
  const preview=document.querySelector('#changePreview');
  if(!preview)return;
- const total=Object.values(cart).reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
+ const subtotal=Object.values(cart).reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
+ const total=subtotal+currentDeliveryFee();
  const amount=Number(cash.value);
  preview.classList.remove('warning');
  if(!cash.value){preview.textContent='El vuelto que debemos llevar aparecerá aquí.';return;}
@@ -524,13 +525,17 @@ cash.addEventListener('input',updateChangePreview);
 document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListener('change',()=>{
  const home=document.querySelector('input[name="delivery"]:checked').value==='home';
  deliveryFields.hidden=!home;address.required=home;cash.required=home;
+  renderCart();
 }));
 const orderForm=document.querySelector('#orderForm');
 orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
 orderForm.addEventListener('submit',e=>{
  e.preventDefault();
  const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
- const total=entries.reduce((s,x)=>s+Number(x.product.price_cup)*x.qty,0);
+ const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);
+ const delivery=document.querySelector('input[name="delivery"]:checked').value;
+ const deliveryFee=delivery==='home'?DELIVERY_FEE:0;
+ const total=subtotal+deliveryFee;
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
  const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),...(deliveryFee?[ 'Domicilio: '+money(deliveryFee) ]:[]),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio':'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
