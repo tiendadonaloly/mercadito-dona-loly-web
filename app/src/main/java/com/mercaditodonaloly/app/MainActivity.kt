@@ -10,6 +10,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
@@ -19,8 +20,11 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(20, 66, 47)
-        window.navigationBarColor = Color.rgb(20, 66, 47)
+        // Mantener el contenido debajo de la barra de estado para que el encabezado
+        // de la tienda no quede tapado en teléfonos Android modernos.
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        window.statusBarColor = Color.rgb(18, 61, 45)
+        window.navigationBarColor = Color.rgb(18, 61, 45)
         window.decorView.systemUiVisibility = 0
 
         webView = WebView(this)
