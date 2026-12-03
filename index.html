@@ -420,7 +420,9 @@ function renderCart(){
   const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.textContent='🗑️';remove.title='Eliminar este producto';remove.setAttribute('aria-label','Eliminar '+item.product.name+' del carrito');remove.dataset.cartAction='remove';remove.dataset.id=item.product.id;
   controls.append(minus,qty,plus,remove);line.append(name,controls);items.append(line);
  }
- document.querySelector('#cartTotal').textContent=money(total);
+ const grandTotal=total+currentDeliveryFee();
+ document.querySelector('#cartTotal').textContent=money(grandTotal);
+ document.querySelector('#deliveryFeeNote').hidden=currentDeliveryFee()===0;
  document.querySelector('#cashAmount').min=String(total);
  document.querySelector('#cashAmount').placeholder='Mínimo '+total+' CUP';
  updateChangePreview();
