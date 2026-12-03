@@ -264,8 +264,23 @@ footer strong{color:#176b58}
  .modal-image img{max-height:68vh}
 }
 </style>
-\n<style id="subtle-photo-hint">.photo-hint{margin:-5px 0 8px;text-align:center;font-size:10px;line-height:1.2;color:#89948d;font-weight:400;letter-spacing:.1px;pointer-events:none}.photo-hint::first-letter{opacity:.85}@media(min-width:700px){.photo-hint{font-size:11px}}</style>\n</head>
-<body>
+\n<style id="subtle-photo-hint">.photo-hint{margin:-5px 0 8px;text-align:center;font-size:10px;line-height:1.2;color:#89948d;font-weight:400;letter-spacing:.1px;pointer-events:none}.photo-hint::first-letter{opacity:.85}@media(min-width:700px){.photo-hint{font-size:11px}}</style>\n<style id="seasonalDecorationStyles">
+/* Decoración de temporada, ligera y sin bloquear los controles */
+#seasonalLayer{position:fixed;inset:0;z-index:1002;pointer-events:none;overflow:hidden;display:none}
+#seasonalLayer.active{display:block}
+.seasonal-lights{position:absolute;top:0;left:0;width:100%;height:11px;display:flex;justify-content:space-around;align-items:flex-start;opacity:.9}
+.seasonal-lights i{width:6px;height:8px;border-radius:2px 2px 5px 5px;background:#e5c66f;box-shadow:0 0 7px currentColor;animation:seasonal-glow 2.8s ease-in-out infinite alternate}
+.seasonal-lights i:nth-child(3n){background:#8ac69b;animation-delay:.7s}.seasonal-lights i:nth-child(3n+1){background:#d98d86;animation-delay:1.2s}
+.seasonal-flake{position:absolute;top:-18px;color:#fff;font-size:11px;opacity:.75;text-shadow:0 1px 3px #6d8b7a;animation:seasonal-fall linear infinite}
+.seasonal-spark{position:absolute;color:#e3c478;font-size:13px;opacity:.7;animation:seasonal-twinkle 3s ease-in-out infinite}
+.seasonal-heart{position:absolute;color:#d98991;font-size:13px;opacity:.5;animation:seasonal-fall 11s linear infinite}
+.seasonal-badge{position:fixed;right:12px;bottom:84px;z-index:999;pointer-events:none;background:#103d2cdd;color:#fff;border:1px solid #d8b56d88;border-radius:999px;padding:6px 10px;font:700 10px system-ui;box-shadow:0 4px 12px #0002;opacity:.9}
+@keyframes seasonal-fall{to{transform:translate3d(22px,110vh,0) rotate(220deg)}}
+@keyframes seasonal-glow{from{opacity:.5;filter:brightness(.8)}to{opacity:1;filter:brightness(1.25)}}
+@keyframes seasonal-twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.8;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.seasonal-flake,.seasonal-heart,.seasonal-spark,.seasonal-lights i{animation:none!important}}
+</style></head>
+<body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
 <header class="store-header">
  <a class="brand" href="#" aria-label="Mercadito Doña Loly, inicio"><img class="brand-logo" src="afy-mark.svg?v=2" alt="Logotipo AFY"><span class="brand-copy"><strong id="storeName">Mercadito Doña Loly</strong><small id="tagline">Tu tienda de confianza</small></span></a>
@@ -330,6 +345,21 @@ const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publi
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback;const selected={},cart={};
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
+
+function showSeasonalDecoration(item){
+ const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge');if(!layer||!item)return;
+ layer.replaceChildren();layer.className='active';const theme=item.decoration_theme||'festivo';
+ if(theme==='navidad'){
+  const lights=document.createElement('div');lights.className='seasonal-lights';
+  for(let n=0;n<22;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}layer.append(lights);
+  for(let n=0;n<9;n++){const flake=document.createElement('span');flake.className='seasonal-flake';flake.textContent=n%3?'❄':'✳';flake.style.left=(5+n*11)+'%';flake.style.animationDuration=(13+(n%4)*3)+'s';flake.style.animationDelay=(-n*1.8)+'s';flake.style.fontSize=(8+(n%3)*2)+'px';layer.append(flake);}
+ }else{
+  const symbol=theme==='romantico'||theme==='madres'?'♥':theme==='ano-nuevo'?'✦':theme==='halloween'?'✧':theme==='verano'?'☀':theme==='escolar'?'✳':'✧';
+  for(let n=0;n<7;n++){const spark=document.createElement('span');spark.className=theme==='romantico'||theme==='madres'?'seasonal-heart':'seasonal-spark';spark.textContent=symbol;spark.style.left=(8+n*14)+'%';spark.style.top=(10+(n%3)*17)+'%';spark.style.animationDelay=(n*.4)+'s';layer.append(spark);}
+ }
+ if(item.name){badge.textContent=item.message||item.name;badge.hidden=false;}else badge.hidden=true;
+}
+
 function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
 recordEvent('page_view');
 const fxAmount=document.querySelector('#fxAmount'),fxRate=document.querySelector('#fxRate');
@@ -516,11 +546,13 @@ orderForm.addEventListener('submit',e=>{
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 async function load(){
  try{
-  const [{data:settings},{data:products,error},{data:cats}]=await Promise.all([
+  const [{data:settings},{data:products,error},{data:cats},{data:celebration}]=await Promise.all([
    supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
    supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id').eq('active',true).order('sort_order').order('name'),
-   supabase.from('categories').select('id,name').eq('active',true).order('name')
+   supabase.from('categories').select('id,name').eq('active',true).order('name'),
+   supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
   ]);
+  if(celebration)showSeasonalDecoration(celebration);
   if(settings){
    const heroArt=document.querySelector('.hero-art');
    if(heroArt){
