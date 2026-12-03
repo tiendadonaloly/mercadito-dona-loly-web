@@ -4,8 +4,8 @@
     <application
         android:allowBackup="false"
         android:label="Mercadito Doña Loly"
-        android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher"
+        android:icon="@drawable/logo_launcher_android"
+        android:roundIcon="@drawable/logo_launcher_android"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
         <activity
