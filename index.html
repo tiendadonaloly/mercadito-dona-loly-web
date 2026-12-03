@@ -423,8 +423,8 @@ function renderCart(){
  const grandTotal=total+currentDeliveryFee();
  document.querySelector('#cartTotal').textContent=money(grandTotal);
  document.querySelector('#deliveryFeeNote').hidden=currentDeliveryFee()===0;
- document.querySelector('#cashAmount').min=String(total);
- document.querySelector('#cashAmount').placeholder='Mínimo '+total+' CUP';
+ document.querySelector('#cashAmount').min=String(grandTotal);
+ document.querySelector('#cashAmount').placeholder='Mínimo '+grandTotal+' CUP';
  updateChangePreview();
 }
 let uiAudioContext=null;
