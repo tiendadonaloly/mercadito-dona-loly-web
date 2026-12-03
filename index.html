@@ -537,7 +537,6 @@ orderForm.addEventListener('submit',e=>{
  const deliveryFee=delivery==='home'?DELIVERY_FEE:0;
  const total=subtotal+deliveryFee;
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
- const delivery=document.querySelector('input[name="delivery"]:checked').value;
  const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),...(deliveryFee?[ 'Domicilio: '+money(deliveryFee) ]:[]),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio':'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
  if(delivery==='home'){
   const amount=Number(cash.value);
