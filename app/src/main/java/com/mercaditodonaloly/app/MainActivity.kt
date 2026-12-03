@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -12,7 +13,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.LinearLayout
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.core.view.ViewCompat
@@ -37,8 +38,7 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = deepGreen
         window.decorView.systemUiVisibility = 0
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        val root = FrameLayout(this).apply {
             setBackgroundColor(deepGreen)
             clipToPadding = false
         }
@@ -66,31 +66,40 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        root.addView(webView, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        root.addView(webView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
-        // Botón nativo siempre visible para compartir el enlace de la tienda.
+        // Botón compacto flotante: no ocupa una franja permanente de la tienda.
         val shareButton = Button(this).apply {
-            text = "Compartir app"
+            text = "Compartir"
             isAllCaps = false
-            textSize = 15f
+            textSize = 13f
+            minHeight = 0
+            minimumHeight = 0
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(dp(18), 0, dp(18), 0)
             setTextColor(deepGreen)
-            backgroundTintList = ColorStateList.valueOf(gold)
+            backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(24).toFloat()
+                setColor(gold)
+            }
+            elevation = dp(5).toFloat()
             contentDescription = "Compartir Mercadito Doña Loly"
             setOnClickListener { shareApp() }
         }
-        val shareBar = LinearLayout(this).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(4), dp(12), dp(4))
-            setBackgroundColor(deepGreen)
-            addView(shareButton, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(48)
-            ))
+        val shareParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            dp(40),
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        ).apply {
+            bottomMargin = dp(12)
         }
-        root.addView(shareBar, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(56)
-        ))
+        root.addView(shareButton, shareParams)
 
         setContentView(root)
         ViewCompat.requestApplyInsets(root)
