@@ -370,7 +370,7 @@ recordEvent('page_view');
 const fxAmount=document.querySelector('#fxAmount'),fxRate=document.querySelector('#fxRate');
 function calcFx(){const amount=Number(fxAmount.value),rate=Number(fxRate.value);document.querySelector('#fxResult').textContent=fxAmount.value!==''&&fxRate.value!==''&&amount>=0&&rate>0?new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(amount*rate)+' CUP':'Introduce la tasa para calcular el equivalente en CUP.';}
 [fxAmount,fxRate].forEach(el=>el.addEventListener('input',calcFx));
-function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')return {label:'Consultar disponibilidad',cls:''};const n=Number(p.stock);if(n<=0)return {label:'Agotado',cls:'out'};if(n<=3)return {label:'Pocas unidades',cls:'low'};return {label:'Disponible',cls:''};}
+function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')return {label:'Consultar disponibilidad',detail:'Disponibilidad por confirmar',cls:''};const n=Number(p.stock);if(n<=0)return {label:'Agotado',detail:'Sin existencias',cls:'out'};const countLabel=n===1?'Queda 1':'Quedan '+n;return {label:countLabel,detail:countLabel+' unidades en existencia',cls:n<=3?'low':''};}
 function productCard(p){
  const card=document.createElement('article');card.className='card';
  const pic=document.createElement('div');pic.className='pic';pic.dataset.productId=p.id;pic.tabIndex=0;pic.setAttribute('role','button');pic.setAttribute('aria-label','Ver foto y detalles de '+p.name);pic.title='Toca para ver la foto y los detalles';
@@ -505,7 +505,7 @@ function openProduct(p){
  document.querySelector('#modalTitle').textContent=p.name;
  document.querySelector('#modalDescription').textContent=p.description||'Consulta con nosotros cualquier detalle sobre este producto.';
  document.querySelector('#modalPrice').textContent=money(Number(p.price_cup));
- const st=stockInfo(p);document.querySelector('#modalStock').textContent=st.label;
+ const st=stockInfo(p);document.querySelector('#modalStock').textContent=st.detail;
  const add=document.querySelector('#modalAdd');add.disabled=p.stock!==null&&p.stock!==undefined&&Number(p.stock)<=0;add.textContent=add.disabled?'Producto agotado':'Añadir al carrito';add.dataset.id=p.id;
  modal.classList.add('open');recordEvent('product_view',p.id);
 }
