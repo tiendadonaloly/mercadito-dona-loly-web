@@ -108,6 +108,9 @@ footer{padding-top:36px}
  .float-wa{right:12px;bottom:12px;padding:11px 14px}.float-wa .wa-label{display:none}
  .modal-image{height:190px}
 }
+
+/* Desglose de compra y comprobante imprimible */
+.order-breakdown{margin:14px 0;padding:16px;border:1px solid #dcebe3;border-radius:16px;background:#f7fbf8;color:#234638}.order-breakdown h3{margin:0 0 12px;font-size:16px}.breakdown-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}.breakdown-row.total{border-top:1px solid #d4e5db;margin-top:8px;padding-top:12px;font-size:18px;font-weight:900;color:#087b59}.breakdown-row span:first-child{color:#667b70}.receipt-print{width:100%;margin:8px 0 10px;padding:13px 16px;border:1px solid #16876d;border-radius:12px;background:#fff;color:#12634f;font-weight:850;cursor:pointer}
 </style>
 
 <style>
@@ -321,7 +324,7 @@ footer strong{color:#176b58}
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
 <div id="products"><div class="empty">Cargando productos…</div></div>
-<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
+<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
 <form id="orderForm" class="order-form">
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
@@ -334,7 +337,7 @@ footer strong{color:#176b58}
 <small>Indica cuánto dinero entregarás para que podamos llevarte el vuelto. Si pagarás exacto, escribe el total del pedido.</small><div id="changePreview" class="change-preview" aria-live="polite">El vuelto que debemos llevar aparecerá aquí.</div>
 </div>
 <p class="cash-note">Pago en efectivo al recoger en tienda o al recibir el pedido a domicilio. No se aceptan pagos online.</p>
-<button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
+<button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
 </section>
 <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div class="modal-image" id="modalImage">🛍️</div><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-price" id="modalPrice"></div><div id="modalStock"></div><button class="checkout" id="modalAdd" type="button">Añadir al carrito</button></div></div>
@@ -422,13 +425,37 @@ function renderCart(){
   const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.textContent='🗑️';remove.title='Eliminar este producto';remove.setAttribute('aria-label','Eliminar '+item.product.name+' del carrito');remove.dataset.cartAction='remove';remove.dataset.id=item.product.id;
   controls.append(minus,qty,plus,remove);line.append(name,controls);items.append(line);
  }
- const grandTotal=total+currentDeliveryFee();
+ const deliveryFee=currentDeliveryFee(),grandTotal=total+deliveryFee;
  document.querySelector('#cartTotal').textContent=money(grandTotal);
+ document.querySelector('#breakdownSubtotal').textContent=money(total);
+ document.querySelector('#breakdownDeliveryLabel').textContent=deliveryFee?'Gasto de envío · Domicilio':'Envío · Recogida en tienda';
+ document.querySelector('#breakdownDelivery').textContent=deliveryFee?money(deliveryFee):'Gratis';
+ document.querySelector('#breakdownGrandTotal').textContent=money(grandTotal);
  document.querySelector('#deliveryFeeNote').hidden=currentDeliveryFee()===0;
  document.querySelector('#cashAmount').min=String(grandTotal);
  document.querySelector('#cashAmount').placeholder='Mínimo '+grandTotal+' CUP';
  updateChangePreview();
 }
+
+function escapeReceipt(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function printCurrentReceipt(){
+ const entries=Object.values(cart).filter(x=>x.qty>0);
+ if(!entries.length){alert('Añade productos al carrito antes de preparar el comprobante.');return;}
+ const delivery=document.querySelector('input[name="delivery"]:checked').value;
+ const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);
+ const deliveryFee=delivery==='home'?DELIVERY_FEE:0,total=subtotal+deliveryFee;
+ const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim(),address=document.querySelector('#customerAddress').value.trim();
+ const amount=delivery==='home'?Number(cash.value):0,orderId='MDL-'+Date.now().toString().slice(-8);
+ const date=new Intl.DateTimeFormat('es-CU',{dateStyle:'medium',timeStyle:'short'}).format(new Date());
+ const rows=entries.map(x=>'<tr><td>'+escapeReceipt(x.product.name)+'</td><td>'+x.qty+'</td><td>'+money(Number(x.product.price_cup))+'</td><td>'+money(Number(x.product.price_cup)*x.qty)+'</td></tr>').join('');
+ const w=window.open('','_blank');
+ if(!w){alert('El navegador bloqueó la ventana del comprobante. Permite las ventanas emergentes para esta página e inténtalo de nuevo.');return;}
+ w.document.open();
+ w.document.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobante '+orderId+'</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#20362a;margin:0;padding:24px;background:#fff}.receipt{max-width:720px;margin:auto;border:1px solid #dce8df;border-radius:16px;padding:26px}.brand{text-align:center;border-bottom:2px solid #16876d;padding-bottom:16px}.brand h1{margin:0;color:#12634f;font-size:25px}.brand p{margin:6px 0 0;color:#667b70}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}.tag{background:#eaf6ef;color:#12634f;border-radius:8px;padding:8px 10px;font-weight:bold}.note{font-size:13px;color:#69786f;margin:12px 0 18px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid #e6eee8}th{color:#61756a}td:nth-child(n+2),th:nth-child(n+2){text-align:right}.totals{max-width:360px;margin:18px 0 0 auto}.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.grand{border-top:2px solid #16876d;margin-top:8px;padding-top:12px;font-size:20px;font-weight:bold;color:#087b59}.details{margin-top:20px;padding:14px;background:#f6faf7;border-radius:10px;font-size:14px;line-height:1.65}.footer{text-align:center;border-top:1px solid #e6eee8;margin-top:22px;padding-top:14px;font-size:13px;color:#667b70}.actions{max-width:720px;margin:14px auto;display:flex;gap:10px}.actions button{flex:1;border:0;border-radius:10px;padding:14px;background:#16876d;color:white;font-weight:bold;font-size:15px}.actions button.secondary{background:#edf5ef;color:#12634f}@media print{body{padding:0}.receipt{border:0;border-radius:0;padding:8mm;max-width:none}.actions{display:none!important}}@page{size:A4;margin:10mm}</style></head><body><main class="receipt"><header class="brand"><h1>Mercadito Doña Loly</h1><p>Tu tienda de confianza · Pedidos por WhatsApp</p></header><div class="meta"><span class="tag">RESUMEN DE PEDIDO</span><span><b>Pedido:</b> '+orderId+'<br><b>Fecha:</b> '+escapeReceipt(date)+'</span></div><p class="note">Comprobante informativo de pedido. La compra queda pendiente de confirmación por WhatsApp.</p><h3>Productos</h3><table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Importe</th></tr></thead><tbody>'+rows+'</tbody></table><section class="totals"><div class="row"><span>Subtotal de productos</span><b>'+money(subtotal)+'</b></div><div class="row"><span>Descuentos</span><b>0 CUP</b></div><div class="row"><span>Envío · '+(delivery==='home'?'Domicilio':'Recogida en tienda')+'</span><b>'+(deliveryFee?money(deliveryFee):'Gratis')+'</b></div><div class="row grand"><span>TOTAL A PAGAR</span><span>'+money(total)+'</span></div></section><section class="details"><b>Datos del cliente</b><br>Nombre: '+escapeReceipt(name||'No indicado')+'<br>Teléfono: '+escapeReceipt(phone||'No indicado')+'<br>'+(delivery==='home'?'Dirección: '+escapeReceipt(address||'No indicada')+'<br>Efectivo que entregará: '+(amount?money(amount):'Pendiente')+'<br>Vuelto estimado: '+(amount>=total?money(amount-total):'Pendiente'):'Modalidad: Recogida en tienda')+'<br>Pago: efectivo al recibir o recoger</section><footer class="footer">Gracias por preferir Mercadito Doña Loly.<br>Consultas y confirmación: WhatsApp +53 52783094</footer></main><div class="actions"><button onclick="window.print()">Imprimir / Guardar como PDF</button><button class="secondary" onclick="window.close()">Cerrar</button></div><script>setTimeout(()=>window.print(),500)</script></body></html>');
+ w.document.close();
+}
+document.querySelector('#printReceipt').addEventListener('click',printCurrentReceipt);
+
 let uiAudioContext=null;
 function playUiSound(kind='pop'){
  try{
