@@ -3,6 +3,14 @@
 <style>
 :root{--g:#123b2b;--g2:#1d6847;--gold:#d8b56d;--cream:#fbf8ef}*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#26352d;font-family:system-ui,sans-serif}header{background:var(--g);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header strong{font:700 23px Georgia}main{max-width:1050px;margin:28px auto;padding:0 16px}.panel{background:white;border:1px solid #e4e0d5;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #183b2b0c}h2{margin-top:0;color:var(--g);font:700 25px Georgia}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:700;color:#526057;margin-bottom:5px}input,textarea,select{width:100%;padding:11px;border:1px solid #d7d9d1;border-radius:9px;font:inherit;background:#fff}textarea{min-height:72px}button,.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--g2);color:white;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block}button.secondary{background:#e8e4d8;color:#25382d}button.danger{background:#a23d35}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{color:#718076;font-size:13px}.status{padding:10px;border-radius:9px;background:#edf4ee;margin:12px 0}.hidden{display:none}.product{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}.product img{width:66px;height:66px;object-fit:cover;border-radius:10px;background:#eee}.product .grow{flex:1}.product strong{display:block;color:var(--g)}@media(max-width:540px){.product{align-items:flex-start}.product .actions{flex-direction:column}.product button{font-size:12px;padding:8px}}
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}.stat{padding:14px;background:#edf4ee;border:1px solid #dce8dd;border-radius:11px}.stat span{display:block;color:#607267;font-size:12px}.stat strong{display:block;color:var(--g);font-size:23px;margin-top:5px}.chart-wrap{height:260px;position:relative;margin:16px 0}.sales-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px}
+
+/* Control de celebraciones */
+.celebration-form{display:grid;gap:12px}.celebration-list{display:grid;gap:10px;margin-top:16px}
+.celebration-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e5e7df;border-radius:12px;background:#fffefa}
+.celebration-item strong{display:block;color:var(--g);margin-bottom:4px}.celebration-item small{color:#718076}
+.celebration-item .actions{margin:0}.celebration-item.active{border-color:#b9d7c1;background:#f2f8f2}
+.celebration-active{display:inline-block;padding:4px 8px;border-radius:999px;background:#dff1e3;color:#176443;font-size:11px;font-weight:800}
+@media(max-width:600px){.celebration-item{align-items:flex-start;flex-direction:column}.celebration-item .actions{width:100%}.celebration-item .actions button{flex:1}}
 </style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
 <main>
 <section class="panel" id="loginPanel"><h2>Acceso de administración</h2><p class="muted">Entra con el correo y la contraseña que registres en la autenticación de Supabase.</p><label>Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo"><br><br><label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="actions"><button id="login">Entrar</button></div><div id="loginStatus" class="status hidden"></div></section>
@@ -10,6 +18,24 @@
 <section class="panel"><div class="row"><div><h2>Panel de control</h2><p class="muted">Administra el catálogo de tu tienda desde el teléfono.</p></div><div class="actions"><button class="secondary" id="refresh">Actualizar</button><button class="danger" id="logout">Cerrar sesión</button></div></div><div id="status" class="status">Conectado.</div></section><section class="panel" id="analyticsPanel"><div class="row"><div><h2>Resumen del negocio</h2><p class="muted">Actividad de la tienda y ventas que registres.</p></div><div><label>Período</label><select id="analyticsRange"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div></div><div class="stats-grid"><div class="stat"><span>Visitas</span><strong id="statVisits">—</strong></div><div class="stat"><span>Clics WhatsApp</span><strong id="statWhats">—</strong></div><div class="stat"><span>Ventas confirmadas/entregadas</span><strong id="statSales">— CUP</strong></div><div class="stat"><span>Pedidos anotados</span><strong id="statOrders">—</strong></div></div><div class="chart-wrap"><canvas id="activityChart"></canvas></div><h3>Productos con más interacciones</h3><div id="topProducts" class="muted">Cargando…</div><p class="muted">El contador empieza desde esta actualización. Los pedidos enviados por WhatsApp no se confirman automáticamente: registra aquí las ventas reales.</p></section>
 <section class="panel"><h2>Registrar una venta o pedido</h2><div class="row"><div><label>Importe total (CUP)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Ej. 2500"></div><div><label>Estado</label><select id="saleStatus"><option value="confirmed">Confirmada</option><option value="pending">Pendiente</option><option value="delivered">Entregada</option><option value="cancelled">Cancelada</option></select></div><div><label>Nota (opcional)</label><input id="saleNote" maxlength="180" placeholder="Referencia breve"></div></div><div class="actions"><button id="addSale">Guardar registro</button><button class="secondary" id="refreshAnalytics">Actualizar estadísticas</button></div><div id="salesList"></div></section>
 <section class="panel"><h2>Datos de la tienda</h2><div class="row"><div><label>Nombre de la tienda</label><input id="sName"></div><div><label>Frase corta</label><input id="sTagline"></div><div><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="+5352783094"></div></div><div class="actions"><button id="saveSettings">Guardar datos</button></div></section>
+
+<section class="panel" id="celebrationsPanel">
+ <h2>Temporadas y celebraciones</h2>
+ <p class="muted">Elige una celebración para mostrar una decoración discreta en la tienda. Solo puede haber una activa a la vez. Puedes apagarla cuando quieras.</p>
+ <div class="celebration-form">
+  <input id="celebrationId" type="hidden">
+  <div class="row">
+   <div><label for="celebrationName">Nombre de la celebración</label><input id="celebrationName" maxlength="80" placeholder="Ej. Día de los Abuelos"></div>
+   <div><label for="celebrationDate">Fecha (opcional, formato MM-DD o texto)</label><input id="celebrationDate" maxlength="40" placeholder="Ej. 07-26 o 2.º domingo de mayo"></div>
+   <div><label for="celebrationTheme">Estilo de decoración</label><select id="celebrationTheme"><option value="navidad">Navidad · luces y nieve suave</option><option value="ano-nuevo">Año Nuevo · destellos dorados</option><option value="romantico">Cariño y amistad · corazones</option><option value="patrio">Celebración cubana · verde y dorado</option><option value="madres">Día de las Madres · flores suaves</option><option value="padres">Día de los Padres · detalles elegantes</option><option value="verano">Verano · sol y color</option><option value="escolar">Regreso a clases · estrellas</option><option value="halloween">Halloween · detalles naranjas</option><option value="festivo">Festivo · brillo discreto</option></select></div>
+  </div>
+  <div><label for="celebrationMessage">Mensaje corto (opcional)</label><input id="celebrationMessage" maxlength="120" placeholder="Ej. ¡Felices fiestas!"></div>
+  <div class="actions"><button id="saveCelebration">Guardar celebración</button><button class="secondary" id="cancelCelebrationEdit">Limpiar</button></div>
+  <div id="celebrationStatus" class="status hidden" aria-live="polite"></div>
+ </div>
+ <div id="celebrationList" class="celebration-list"><p class="muted">Cargando celebraciones…</p></div>
+</section>
+
 <section class="panel" id="heroImagePanel">
 <h2>Imagen de portada</h2>
 <p class="muted">Elige una fotografía guardada en tu teléfono. Puedes verla antes de publicarla y cambiarla cuando quieras.</p>
@@ -41,7 +67,7 @@ async function boot(){
  const {data:{user}}=await sb.auth.getUser();if(!user){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
  const {data:membership,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!membership){await sb.auth.signOut();loginSay('Este usuario todavía no tiene permiso de administrador. Debe añadirse a la tabla admins desde Supabase.');return;}
- $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales()]);
+ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadCelebrations()]);
 }
 let currentHeroPath=null,heroPreviewUrl=null;
 function heroSay(message){$('heroImageStatus').textContent=message;$('heroImageStatus').classList.remove('hidden');}
@@ -51,6 +77,49 @@ $('heroImageFile').onchange=()=>{const file=$('heroImageFile').files[0];if(heroP
 $('saveHeroImage').onclick=async()=>{const file=$('heroImageFile').files[0];if(!file){heroSay('Primero selecciona una fotografía de tu teléfono.');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){heroSay('La imagen debe ser JPG, PNG o WebP y no superar 5 MB.');return;}const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';const path='storefront/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;heroSay('Subiendo fotografía…');const {error:uploadError}=await sb.storage.from('store-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(uploadError){heroSay('No se pudo subir la imagen: '+uploadError.message);return;}const {error:updateError}=await sb.from('store_settings').update({hero_image_path:path}).eq('id',1);if(updateError){await sb.storage.from('store-images').remove([path]);heroSay('La imagen se subió, pero no se pudo guardar: '+updateError.message);return;}const oldPath=currentHeroPath;currentHeroPath=path;$('heroImageFile').value='';if(heroPreviewUrl){URL.revokeObjectURL(heroPreviewUrl);heroPreviewUrl=null;}const {data:u}=sb.storage.from('store-images').getPublicUrl(path);showHeroPreview(u.publicUrl+'?v='+Date.now());if(oldPath)await sb.storage.from('store-images').remove([oldPath]);heroSay('¡Portada guardada! Ya aparecerá en la tienda.');};
 $('removeHeroImage').onclick=async()=>{if(!currentHeroPath){heroSay('No hay ninguna fotografía de portada guardada.');return;}if(!confirm('¿Quieres quitar la fotografía de portada? La tienda volverá a mostrar su ilustración.'))return;const oldPath=currentHeroPath;const {error}=await sb.from('store_settings').update({hero_image_path:null}).eq('id',1);if(error){heroSay('No se pudo quitar la portada: '+error.message);return;}currentHeroPath=null;await sb.storage.from('store-images').remove([oldPath]);$('heroImageFile').value='';if(heroPreviewUrl){URL.revokeObjectURL(heroPreviewUrl);heroPreviewUrl=null;}$('heroImagePreview').textContent='Todavía no hay una fotografía de portada.';heroSay('Fotografía quitada. La tienda mostrará su ilustración original.');};
 $('saveSettings').onclick=async()=>{const {error}=await sb.from('store_settings').update({store_name:$('sName').value.trim(),tagline:$('sTagline').value.trim(),whatsapp:$('sWhatsapp').value.trim()}).eq('id',1);say(error?error.message:'Datos de la tienda guardados.');};
+
+function celebrationSay(message){$('celebrationStatus').textContent=message;$('celebrationStatus').classList.remove('hidden');}
+function clearCelebrationForm(){$('celebrationId').value='';$('celebrationName').value='';$('celebrationDate').value='';$('celebrationTheme').value='festivo';$('celebrationMessage').value='';$('saveCelebration').textContent='Guardar celebración';}
+async function loadCelebrations(){
+ const {data,error}=await sb.from('store_celebrations').select('*').order('sort_order').order('name');
+ if(error){$('celebrationList').textContent='No se pudieron cargar las celebraciones: '+error.message;return;}
+ const list=$('celebrationList');list.innerHTML='';
+ if(!data?.length){list.innerHTML='<p class="muted">Todavía no hay celebraciones.</p>';return;}
+ for(const item of data){
+  const row=document.createElement('div');row.className='celebration-item'+(item.is_active?' active':'');
+  const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.name;
+  const meta=document.createElement('small');meta.textContent=(item.celebration_date||'Fecha flexible')+' · '+item.decoration_theme;
+  info.append(title,meta);if(item.is_active){const badge=document.createElement('span');badge.className='celebration-active';badge.textContent='ACTIVA EN LA TIENDA';info.append(document.createTextNode(' '),badge);}
+  const actions=document.createElement('div');actions.className='actions';
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_active?'Desactivar':'Activar';toggle.className=item.is_active?'secondary':'';
+  toggle.onclick=()=>setCelebrationActive(item);
+  const editButton=document.createElement('button');editButton.type='button';editButton.textContent='Editar';editButton.className='secondary';editButton.onclick=()=>editCelebration(item);
+  const del=document.createElement('button');del.type='button';del.textContent='Eliminar';del.className='danger';del.onclick=()=>deleteCelebration(item);
+  actions.append(toggle,editButton,del);row.append(info,actions);list.append(row);
+ }
+}
+async function setCelebrationActive(item){
+ if(item.is_active){const {error}=await sb.from('store_celebrations').update({is_active:false}).eq('id',item.id);if(error){celebrationSay(error.message);return;}celebrationSay('Decoración desactivada.');}
+ else{
+  const off=await sb.from('store_celebrations').update({is_active:false}).eq('is_active',true);if(off.error){celebrationSay(off.error.message);return;}
+  const on=await sb.from('store_celebrations').update({is_active:true}).eq('id',item.id);if(on.error){celebrationSay(on.error.message);return;}
+  celebrationSay('¡'+item.name+' está activa en la tienda! Los clientes verán la decoración.');
+ }
+ await loadCelebrations();
+}
+function editCelebration(item){$('celebrationId').value=item.id;$('celebrationName').value=item.name;$('celebrationDate').value=item.celebration_date||'';$('celebrationTheme').value=item.decoration_theme||'festivo';$('celebrationMessage').value=item.message||'';$('saveCelebration').textContent='Guardar cambios';$('celebrationsPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+$('cancelCelebrationEdit').onclick=clearCelebrationForm;
+$('saveCelebration').onclick=async()=>{
+ const name=$('celebrationName').value.trim();if(name.length<2){celebrationSay('Escribe un nombre de al menos 2 caracteres.');return;}
+ const record={name,celebration_date:$('celebrationDate').value.trim()||null,decoration_theme:$('celebrationTheme').value,message:$('celebrationMessage').value.trim()};
+ const id=$('celebrationId').value;
+ const result=id?await sb.from('store_celebrations').update(record).eq('id',id):await sb.from('store_celebrations').insert({...record,slug:'custom-'+crypto.randomUUID(),is_active:false,sort_order:500});
+ if(result.error){celebrationSay('No se pudo guardar: '+result.error.message);return;}
+ celebrationSay(id?'Celebración actualizada.':'Celebración añadida. Ahora puedes activarla cuando quieras.');
+ clearCelebrationForm();await loadCelebrations();
+};
+async function deleteCelebration(item){if(!confirm('¿Eliminar la celebración «'+item.name+'»?'))return;const {error}=await sb.from('store_celebrations').delete().eq('id',item.id);if(error){celebrationSay(error.message);return;}celebrationSay('Celebración eliminada.');await loadCelebrations();}
+
 async function loadCategories(){const {data,error}=await sb.from('categories').select('*').order('sort_order').order('name');if(error){say(error.message);return;}cats=data||[];$('pCategory').innerHTML='<option value="">Sin categoría</option>'+cats.map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join('');$('categoryList').textContent=cats.map(c=>c.name).join(' · ')||'Todavía no hay categorías.';}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('sort_order').order('name');if(error){say(error.message);return;}$('count').textContent=data.length;$('productList').innerHTML='';for(const p of data){let img='';if(p.image_path){const {data:u}=sb.storage.from('store-images').getPublicUrl(p.image_path);img='<img src="'+u.publicUrl+'" alt="">';}const el=document.createElement('div');el.className='product';el.innerHTML=img+'<div class="grow"><strong>'+escapeHtml(p.name)+'</strong><span class="muted">'+Number(p.price_cup).toLocaleString('es-ES')+' CUP · '+(p.active?'Visible':'Oculto')+'</span></div><div class="actions"><button class="secondary edit">Editar</button><button class="danger delete">Eliminar</button></div>';$('productList').append(el);el.querySelector('.edit').type='button';el.querySelector('.edit').onclick=(event)=>{event.preventDefault();event.stopPropagation();edit(p);};el.querySelector('.delete').onclick=()=>removeProduct(p);}}
