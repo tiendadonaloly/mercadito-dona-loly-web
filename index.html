@@ -320,7 +320,7 @@ footer strong{color:#176b58}
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
 <div id="products"><div class="empty">Cargando productos…</div></div>
-<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div>
+<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
 <form id="orderForm" class="order-form">
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
@@ -344,7 +344,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback;const selected={},cart={};
-function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
+const DELIVERY_FEE=200;\nfunction money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}\nfunction currentDeliveryFee(){return document.querySelector('input[name="delivery"]:checked')?.value==='home'?DELIVERY_FEE:0;}
 
 function showSeasonalDecoration(item){
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge');if(!layer||!item)return;
@@ -533,10 +533,10 @@ orderForm.addEventListener('submit',e=>{
  const total=entries.reduce((s,x)=>s+Number(x.product.price_cup)*x.qty,0);
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
- const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','TOTAL: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio':'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
+ const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),...(deliveryFee?[ 'Domicilio: '+money(deliveryFee) ]:[]),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio':'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
  if(delivery==='home'){
   const amount=Number(cash.value);
-  if(!address.value.trim()||!amount||amount<total){playUiSound('negative');alert('Para la entrega a domicilio, escribe la dirección y un importe igual o superior al total del pedido.');return;}
+  if(!address.value.trim()||!amount||amount<total){playUiSound('negative');alert('Para la entrega a domicilio, escribe la dirección y un importe igual o superior al total con el costo de domicilio ('+money(total)+').');return;}
   lines.push('Dirección: '+address.value.trim(),'Entregará: '+money(amount),'Vuelto que debemos llevar: '+money(amount-total));
  }
  lines.push('','Por favor, confirmen disponibilidad y coordinen la entrega.');
