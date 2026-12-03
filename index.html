@@ -347,6 +347,7 @@ const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback
 const DELIVERY_FEE=200;
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
 function currentDeliveryFee(){return document.querySelector('input[name="delivery"]:checked')?.value==='home'?DELIVERY_FEE:0;}
+function showSeasonalDecoration(item){
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge');if(!layer||!item)return;
  layer.replaceChildren();layer.className='active';const theme=item.decoration_theme||'festivo';
  if(theme==='navidad'){
