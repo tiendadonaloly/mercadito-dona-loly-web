@@ -11,13 +11,76 @@
 .celebration-item .actions{margin:0}.celebration-item.active{border-color:#b9d7c1;background:#f2f8f2}
 .celebration-active{display:inline-block;padding:4px 8px;border-radius:999px;background:#dff1e3;color:#176443;font-size:11px;font-weight:800}
 @media(max-width:600px){.celebration-item{align-items:flex-start;flex-direction:column}.celebration-item .actions{width:100%}.celebration-item .actions button{flex:1}}
+
+/* Rediseño visual: panel verde, oro y navegación lateral */
+:root{--g:#103b2b;--g2:#1b6547;--gold:#d9b66e;--cream:#f8f5eb;--ink:#20352b;--muted:#75847a}
+body{background:radial-gradient(ellipse at 92% 0%,#e6eee5 0,transparent 34%),#f2f3ed;color:var(--ink)}
+header{min-height:78px;padding:14px clamp(16px,3vw,42px);background:linear-gradient(110deg,#0d3024,#174b36 72%,#235c43);border-bottom:3px solid var(--gold);box-shadow:0 7px 24px #102d201c;position:relative;z-index:5}
+header strong{font:700 22px Georgia;letter-spacing:.2px}
+header strong:before{content:"DL";display:inline-grid;place-items:center;width:37px;height:37px;margin-right:11px;border:1px solid #d9b66e;border-radius:11px;color:#f2d99f;font:700 14px Georgia;vertical-align:middle}
+header .btn{background:#e1c27d;color:#183b2c;border-radius:10px}
+main{max-width:none;margin:0;padding:26px clamp(14px,2.5vw,38px)}
+#dashboard{display:grid;grid-template-columns:248px minmax(0,1fr);gap:18px;align-items:start}
+#dashboard.hidden{display:none}
+#dashboard>.panel{grid-column:2;min-width:0;border:1px solid #e1e7dc;border-radius:17px;padding:clamp(16px,2vw,25px);box-shadow:0 9px 28px #183b2b0b}
+.admin-sidebar{grid-column:1;grid-row:1 / span 30;position:sticky;top:18px;align-self:start;min-height:calc(100vh - 36px);padding:18px 13px;border:1px solid #dce5d9;border-radius:18px;background:linear-gradient(180deg,#123b2b,#0d3024);color:#f7f5e9;box-shadow:0 12px 30px #123b2b20;display:flex;flex-direction:column;gap:7px}
+.sidebar-brand{display:flex;align-items:center;gap:11px;padding:7px 8px 19px;border-bottom:1px solid #ffffff24;margin-bottom:10px}
+.brand-mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:#f0d79d;font:700 15px Georgia}
+.sidebar-brand strong,.sidebar-brand small{display:block}.sidebar-brand strong{font:700 17px Georgia;color:#fff}.sidebar-brand small{font-size:10px;color:#c3d3c4;margin-top:3px}
+.sidebar-label{padding:9px 10px 5px;color:#d8bd7e;font-size:10px;font-weight:850;letter-spacing:1.3px}
+.side-link{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;color:#e6eee5;text-decoration:none;font-size:13px;font-weight:650;transition:background .18s}
+.side-link span{width:20px;text-align:center;color:#e1c27d;font-size:17px}
+.side-link:hover,.side-link.current{background:#ffffff18;color:#fff}.side-link.current{box-shadow:inset 3px 0 #dfc17c}
+.sidebar-note{margin-top:auto;padding:13px 10px 4px;border-top:1px solid #ffffff24;color:#c8d8ca;font-size:11px}
+.live-dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#86d7a2;box-shadow:0 0 0 4px #86d7a222}
+.panel h2{font-size:23px;letter-spacing:-.3px}
+#analyticsPanel{background:linear-gradient(135deg,#fff 0%,#fbfcf8 100%)}
+#analyticsPanel .stat{background:linear-gradient(145deg,#f3f7f0,#e9f1e8);border:1px solid #dce8dc;border-radius:14px;padding:17px}
+#analyticsPanel .stat strong{font:700 25px Georgia;color:#174b36}
+#analyticsPanel .stat span{font-weight:700;letter-spacing:.2px}
+button,.btn{border-radius:10px;box-shadow:0 3px 8px #123b2b12}
+button:hover,.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+button.secondary{background:#e8eee5;color:#244533}
+button.danger{background:#a5463e}
+input,textarea,select{border-color:#d8e0d5;border-radius:10px}
+input:focus,textarea:focus,select:focus{outline:2px solid #c8a85e55;border-color:#b8954c}
+#status{border-left:3px solid var(--gold)}
+@media(max-width:850px){
+ main{padding:14px}
+ #dashboard{grid-template-columns:minmax(0,1fr);gap:12px}
+ .admin-sidebar{grid-column:1;grid-row:auto;position:static;min-height:0;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;align-items:center;padding:10px;gap:5px}
+ .sidebar-brand{display:none}
+ .sidebar-label,.sidebar-note{display:none}
+ .side-link{white-space:nowrap;flex:0 0 auto;padding:10px;font-size:12px}
+ #dashboard>.panel{grid-column:1}
+}
+@media(max-width:540px){
+ header{padding:12px 14px}header strong{font-size:18px}header .btn{padding:9px 11px;font-size:12px}
+ main{padding:10px}
+ #dashboard>.panel{padding:15px;border-radius:14px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat strong{font-size:20px!important}
+ .chart-wrap{height:220px}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
 <main>
 <section class="panel" id="loginPanel"><h2>Acceso de administración</h2><p class="muted">Entra con el correo y la contraseña que registres en la autenticación de Supabase.</p><label>Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo"><br><br><label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="actions"><button id="login">Entrar</button></div><div id="loginStatus" class="status hidden"></div></section>
-<div id="dashboard" class="hidden">
+<div id="dashboard" class="hidden"><aside class="admin-sidebar" aria-label="Navegación de administración">
+  <div class="sidebar-brand"><span class="brand-mark">DL</span><div><strong>Doña Loly</strong><small>Centro de administración</small></div></div>
+  <div class="sidebar-label">MENÚ PRINCIPAL</div>
+  <a class="side-link current" href="#analyticsPanel"><span>⌂</span> Resumen del negocio</a>
+  <a class="side-link" href="#salesPanel"><span>▤</span> Ventas y pedidos</a>
+  <a class="side-link" href="#storeSettingsPanel"><span>⚙</span> Datos de la tienda</a>
+  <a class="side-link" href="#celebrationsPanel"><span>✧</span> Temporadas</a>
+  <a class="side-link" href="#heroImagePanel"><span>▧</span> Imagen de portada</a>
+  <a class="side-link" href="#productFormPanel"><span>＋</span> Añadir producto</a>
+  <a class="side-link" href="#productsPanel"><span>▦</span> Inventario</a>
+  <a class="side-link" href="#categoriesPanel"><span>☷</span> Categorías</a>
+  <div class="sidebar-note"><span class="live-dot"></span> Tu tienda está conectada</div>
+</aside>
 <section class="panel"><div class="row"><div><h2>Panel de control</h2><p class="muted">Administra el catálogo de tu tienda desde el teléfono.</p></div><div class="actions"><button class="secondary" id="refresh">Actualizar</button><button class="danger" id="logout">Cerrar sesión</button></div></div><div id="status" class="status">Conectado.</div></section><section class="panel" id="analyticsPanel"><div class="row"><div><h2>Resumen del negocio</h2><p class="muted">Actividad de la tienda y ventas que registres.</p></div><div><label>Período</label><select id="analyticsRange"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div></div><div class="stats-grid"><div class="stat"><span>Visitas</span><strong id="statVisits">—</strong></div><div class="stat"><span>Clics WhatsApp</span><strong id="statWhats">—</strong></div><div class="stat"><span>Ventas confirmadas/entregadas</span><strong id="statSales">— CUP</strong></div><div class="stat"><span>Pedidos anotados</span><strong id="statOrders">—</strong></div></div><div class="chart-wrap"><canvas id="activityChart"></canvas></div><h3>Productos con más interacciones</h3><div id="topProducts" class="muted">Cargando…</div><p class="muted">El contador empieza desde esta actualización. Los pedidos enviados por WhatsApp no se confirman automáticamente: registra aquí las ventas reales.</p></section>
-<section class="panel"><h2>Registrar una venta o pedido</h2><div class="row"><div><label>Importe total (CUP)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Ej. 2500"></div><div><label>Estado</label><select id="saleStatus"><option value="confirmed">Confirmada</option><option value="pending">Pendiente</option><option value="delivered">Entregada</option><option value="cancelled">Cancelada</option></select></div><div><label>Nota (opcional)</label><input id="saleNote" maxlength="180" placeholder="Referencia breve"></div></div><div class="actions"><button id="addSale">Guardar registro</button><button class="secondary" id="refreshAnalytics">Actualizar estadísticas</button></div><div id="salesList"></div></section>
-<section class="panel"><h2>Datos de la tienda</h2><div class="row"><div><label>Nombre de la tienda</label><input id="sName"></div><div><label>Frase corta</label><input id="sTagline"></div><div><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="+5352783094"></div></div><div class="actions"><button id="saveSettings">Guardar datos</button></div></section>
+<section class="panel" id="salesPanel"><h2>Registrar una venta o pedido</h2><div class="row"><div><label>Importe total (CUP)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Ej. 2500"></div><div><label>Estado</label><select id="saleStatus"><option value="confirmed">Confirmada</option><option value="pending">Pendiente</option><option value="delivered">Entregada</option><option value="cancelled">Cancelada</option></select></div><div><label>Nota (opcional)</label><input id="saleNote" maxlength="180" placeholder="Referencia breve"></div></div><div class="actions"><button id="addSale">Guardar registro</button><button class="secondary" id="refreshAnalytics">Actualizar estadísticas</button></div><div id="salesList"></div></section>
+<section class="panel" id="storeSettingsPanel"><h2>Datos de la tienda</h2><div class="row"><div><label>Nombre de la tienda</label><input id="sName"></div><div><label>Frase corta</label><input id="sTagline"></div><div><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="+5352783094"></div></div><div class="actions"><button id="saveSettings">Guardar datos</button></div></section>
 
 <section class="panel" id="celebrationsPanel">
  <h2>Temporadas y celebraciones</h2>
@@ -48,8 +111,8 @@
 <div id="heroImageStatus" class="status hidden" aria-live="polite"></div>
 </section>
 <section class="panel" id="productFormPanel"><h2 id="formTitle">Añadir producto</h2><input id="productId" type="hidden"><div class="row"><div><label>Nombre del producto</label><input id="pName" required></div><div><label>Precio (CUP)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div><label>Existencias (opcional)</label><input id="pStock" type="number" min="0"></div><div><label>Categoría</label><select id="pCategory"><option value="">Sin categoría</option></select></div></div><br><label>Descripción</label><textarea id="pDescription"></textarea><div class="row"><div><label>Foto del producto</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp"></div><div><label>Visibilidad</label><select id="pActive"><option value="true">Visible en la tienda</option><option value="false">Oculto</option></select></div></div><div class="actions"><button id="saveProduct">Guardar producto</button><button class="secondary" id="cancelEdit">Limpiar</button></div></section>
-<section class="panel"><div class="row"><div><h2>Productos</h2><p class="muted">Edita, oculta o elimina artículos del catálogo.</p></div><div><h2 id="count">0</h2><p class="muted">Productos registrados</p></div></div><div id="productList"></div></section>
-<section class="panel"><h2>Categorías</h2><div class="row"><div><label>Nueva categoría</label><input id="catName" placeholder="Ej. Alimentos"></div><div><label>Identificador corto</label><input id="catSlug" placeholder="alimentos"></div></div><div class="actions"><button id="addCategory">Crear categoría</button></div><div id="categoryList" class="muted"></div></section>
+<section class="panel" id="productsPanel"><div class="row"><div><h2>Productos</h2><p class="muted">Edita, oculta o elimina artículos del catálogo.</p></div><div><h2 id="count">0</h2><p class="muted">Productos registrados</p></div></div><div id="productList"></div></section>
+<section class="panel" id="categoriesPanel"><h2>Categorías</h2><div class="row"><div><label>Nueva categoría</label><input id="catName" placeholder="Ej. Alimentos"></div><div><label>Identificador corto</label><input id="catSlug" placeholder="alimentos"></div></div><div class="actions"><button id="addCategory">Crear categoría</button></div><div id="categoryList" class="muted"></div></section>
 </div></main>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
