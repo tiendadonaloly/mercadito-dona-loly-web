@@ -617,6 +617,7 @@ orderForm.addEventListener('submit',e=>{
  const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
  const deliveryFee=delivery==='home'?currentDeliveryFee():0;
+ if(delivery==='home'&&!Object.prototype.hasOwnProperty.call(deliveryZoneFees,zoneSelect.value)){playUiSound('negative');alert('Selecciona una zona de entrega válida para calcular el coste.');return;}
  const total=subtotal+deliveryFee;
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
  const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),...(deliveryFee?[ 'Domicilio: '+money(deliveryFee) ]:[]),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
@@ -652,9 +653,12 @@ async function load(){
     heroImg.alt='Portada de Mercadito Doña Loly';
     heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);
    }
-   storeSettings=settings;deliveryZoneFees={};String(settings.delivery_zone_fees||'Cojímar: 200\nCamilo: 400\nBahía: 400').split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*$/);if(m)deliveryZoneFees[m[1].trim()]=Number(m[2]);});storePhone=settings.whatsapp||fallback;
+   storeSettings=settings;deliveryZoneFees={};String(settings.delivery_zone_fees||'Cojímar: 200\nCamilo: 400\nBahía: 400').split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*$/);if(m)deliveryZoneFees[m[1].trim()]=Number(m[2]);});
+   zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
+   Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
+   storePhone=settings.whatsapp||fallback;
    const deliveryCard=document.querySelector('#deliveryInfoCard');if(deliveryCard){const zone=settings.delivery_zones||'Consulta las zonas disponibles por WhatsApp';const hours=settings.delivery_hours||'Horario por confirmar';const fee=Object.entries(deliveryZoneFees).map(([z,v])=>z+': '+money(v)).join(' · ')||'Se confirma por WhatsApp';const pickup=settings.pickup_info||'Coordina la recogida por WhatsApp';const details=settings.delivery_info||'Confirma disponibilidad y horario antes de enviar tu pedido.';deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>'+escapeHtml(zone)+'</span></div><div><strong>🕒 Horarios</strong><span>'+escapeHtml(hours)+'</span></div><div><strong>💵 Coste de entrega</strong><span>'+escapeHtml(fee)+'</span></div><div><strong>🏪 Recogida</strong><span>'+escapeHtml(pickup)+'</span></div></div><p>'+escapeHtml(details)+'</p>';}
-   document.querySelector('#deliveryFeeNote').textContent='El total incluye '+money(deliveryFeeConfigured)+' adicionales por entrega a domicilio.';
+   document.querySelector('#deliveryFeeNote').textContent='El coste de entrega depende de la zona que selecciones.';
    const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
    const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
    document.querySelector('#footerQrLink').href=waUrl;
