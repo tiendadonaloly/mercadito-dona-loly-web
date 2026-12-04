@@ -664,16 +664,6 @@ async function load(){
    draw();renderCart();
   }catch(err){console.error('Error cargando catálogo:',err);root.innerHTML='<div class="empty">No pudimos cargar el catálogo: '+escapeHtml(err.message||'Error de conexión')+'. Puedes consultarnos por WhatsApp.</div>';}
 }
-document.querySelector('#heroWhats').href='https://wa.me/'+storePhone.replace(/\D/g,'');
-   document.querySelector('#floatingWhats').href=waUrl;
-  }
-  if(error)throw error;
-  allProducts=products||[];categories=cats||[];
-  filters.innerHTML='<button class="filter active" data-category="all">Todas las categorías</button>';
-  for(const c of categories){const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.category=c.id;b.textContent=c.name;filters.append(b);}
-  draw();renderCart();
- }catch(err){console.error(err);root.innerHTML='<div class="empty">No pudimos cargar el catálogo en este momento. Puedes consultarnos por WhatsApp.</div>';}
-}
 document.querySelector('#heroWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
 load();
 </script>
