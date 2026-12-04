@@ -57,7 +57,7 @@ footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-ali
 .rate-value{display:inline-block;color:#172536;font:700 clamp(20px,4.8vw,27px) Georgia,serif;line-height:1.15;white-space:nowrap}
 .rate-unit{display:inline-block;margin-left:6px;color:#25384b;font:700 12px Georgia,serif}
 .rates-foot{border-top:1px solid #dfe4ea;background:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#5b6877;font:italic 12px Georgia,serif}
-.rates-link{display:inline-block;background:#4384bd!important;color:#fff!important;text-decoration:none;font-weight:800;padding:9px 13px;border-radius:9px;text-align:center;line-height:1.25;box-shadow:0 2px 6px #173b5a18}.rates-link:visited{color:#fff!important}.rates-updated{color:#596879}
+.rates-link{position:relative;z-index:5;display:inline-block;pointer-events:auto;touch-action:manipulation;background:#4384bd!important;color:#fff!important;text-decoration:none;font-weight:800;padding:9px 13px;border-radius:9px;text-align:center;line-height:1.25;box-shadow:0 2px 6px #173b5a18;cursor:pointer}.rates-link:visited{color:#fff!important}.rates-updated{color:#596879}
 @media(max-width:420px){.rates-card-head h2{font-size:19px}.rate-item{min-height:60px;grid-template-columns:minmax(88px,.9fr) minmax(0,1.4fr);gap:8px;padding:9px 3px}.rate-label{font-size:14px}.rate-value{font-size:21px}.rates-foot{font-size:11px}}
 .converter{background:#fff;border:1px solid #e4e0d5;border-radius:15px;padding:16px;box-shadow:0 4px 15px #123b2b08}.converter h3{margin:0 0 12px;color:var(--forest);font:700 19px Georgia,serif}
 .converter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px}.converter label{font-size:11px;font-weight:800;color:#526057}
@@ -324,7 +324,7 @@ footer strong{color:#176b58}
     <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
     <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
   </div>
-  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener">Fuente: elTOQUE ↗</a></div>
+  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_self" rel="noopener" role="link" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
 </div>
 <div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
 <label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
