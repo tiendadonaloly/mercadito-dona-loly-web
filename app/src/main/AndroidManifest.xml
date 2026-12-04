@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="Mercadito Doña Loly"
+        android:label="Doña Loly"
         android:icon="@drawable/logo_launcher_android"
         android:roundIcon="@drawable/logo_launcher_android"
         android:theme="@style/AppTheme"
