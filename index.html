@@ -45,10 +45,20 @@ footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-ali
 .footer-brand{display:grid;justify-items:center;gap:9px;margin-top:18px}.footer-brand img{width:116px;height:116px;object-fit:contain;background:#fff;border:5px solid #fff;border-radius:14px;padding:5px}.footer-brand a{color:#f2d99f;font-weight:800;text-decoration:none}
 .footer-note{max-width:520px;margin:10px auto 0;line-height:1.6;color:#e6eee8}.category-block{margin:20px 0 28px;scroll-margin-top:90px}.category-title{font:700 21px Georgia,serif;color:var(--forest);margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid #e3d6b7}
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.rates-section{padding:24px max(4%,calc((100% - 1200px)/2));background:#f0f5ed;border-top:1px solid #e4eadf;border-bottom:1px solid #e1e8dc}
-.rates-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.rates-head h2{font:700 24px Georgia,serif;color:var(--forest);margin:5px 0}.rates-head p{font-size:12px;color:#68786d;margin:0}
-.rates-link{background:var(--forest);color:#fff;padding:11px 15px;border-radius:9px;text-decoration:none;font-weight:850;font-size:12px}
-.rates-note{margin:14px 0;padding:13px 15px;border:1px solid #e0d3b0;background:#fffaf0;border-radius:11px;color:#655a42;font-size:12px;line-height:1.55}
+.rates-section{padding:20px max(4%,calc((100% - 1200px)/2));background:#f7f8fa;border-top:1px solid #e4e7eb;border-bottom:1px solid #e4e7eb}
+.rates-card{overflow:hidden;background:#fff;color:#182536;border:1px solid #dfe4ea;border-radius:15px;box-shadow:0 5px 18px #172b430d}
+.rates-card-head{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center;background:#4384bd;color:#fff;padding:18px 14px}
+.rates-card-head h2{font:700 21px Georgia,serif;margin:0;color:#fff}
+.rates-status{font-size:10px;font-weight:800;color:#eaf5ff;background:#326fa8;border:1px solid #8bb5dc;border-radius:99px;padding:5px 9px;white-space:nowrap}
+.rates-grid{display:flex;flex-direction:column;padding:5px 15px;background:#f8f9fb}
+.rate-item{display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,1.45fr);align-items:center;gap:12px;min-height:65px;padding:10px 7px;border-bottom:1px solid #dce1e7}
+.rate-item:last-child{border-bottom:0}
+.rate-label{display:block;color:#26384c;font:700 16px Georgia,serif}
+.rate-value{display:inline-block;color:#172536;font:700 clamp(20px,4.8vw,27px) Georgia,serif;line-height:1.15;white-space:nowrap}
+.rate-unit{display:inline-block;margin-left:6px;color:#25384b;font:700 12px Georgia,serif}
+.rates-foot{border-top:1px solid #dfe4ea;background:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#5b6877;font:italic 12px Georgia,serif}
+.rates-link{color:#347bb5;text-decoration:none;font-weight:700}.rates-updated{color:#596879}
+@media(max-width:420px){.rates-card-head h2{font-size:19px}.rate-item{min-height:60px;grid-template-columns:minmax(88px,.9fr) minmax(0,1.4fr);gap:8px;padding:9px 3px}.rate-label{font-size:14px}.rate-value{font-size:21px}.rates-foot{font-size:11px}}
 .converter{background:#fff;border:1px solid #e4e0d5;border-radius:15px;padding:16px;box-shadow:0 4px 15px #123b2b08}.converter h3{margin:0 0 12px;color:var(--forest);font:700 19px Georgia,serif}
 .converter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px}.converter label{font-size:11px;font-weight:800;color:#526057}
 .converter input,.converter select{width:100%;margin-top:5px;padding:10px;border:1px solid #d7d9d1;border-radius:8px;background:white}
@@ -307,13 +317,20 @@ footer strong{color:#176b58}
 </section>
 <div class="promo-ribbon"><div><span class="promo-icon">🛒</span><span><strong>Arma tu compra</strong><small>Todo en un mismo lugar</small></span></div><div><span class="promo-icon">🚚</span><span><strong>Recibe como prefieras</strong><small>Recogida o entrega a domicilio</small></span></div><div><span class="promo-icon">💵</span><span><strong>Paga en efectivo</strong><small>Sin pagos online</small></span></div></div>
 <section class="rates-section" id="rates">
-<div class="rates-head"><div><div class="kicker">Información para clientes</div><h2>Tasas de cambio en Cuba</h2><p>Consulta la referencia actual directamente en elTOQUE.</p></div><a class="rates-link" href="https://eltoque.com/" target="_blank" rel="noopener">Consultar tasas actualizadas ↗</a></div>
-<div class="rates-note"><strong>Fuente: elTOQUE.</strong> Consulta allí las tasas de USD, EUR y MLC y su hora de publicación. Esta página todavía no recibe los valores en directo: la actualización automática se activará cuando elTOQUE autorice nuestra aplicación. Para evitar confusiones, la calculadora de abajo requiere que introduzcas manualmente la tasa que consultaste.</div>
+<div class="rates-card">
+  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
+  <div class="rates-grid">
+    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
+  </div>
+  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/" target="_blank" rel="noopener">Fuente: elTOQUE ↗</a></div>
+</div>
 <div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
 <label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
 <label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
-<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Introduce la tasa consultada"></label>
-</div><div class="fx-result" id="fxResult" aria-live="polite">Introduce la tasa para calcular el equivalente en CUP.</div><small>Calculadora referencial. Actualiza la tasa consultándola en elTOQUE.</small></div></section>
+<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
+</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
 <div class="delivery-strip"><div class="delivery-card">
  <div class="delivery-item"><span class="delivery-icon">🛍️</span><span><strong>Compra fácil</strong>Elige tus productos desde el móvil</span></div>
  <div class="delivery-item"><span class="delivery-icon">🚚</span><span><strong>Recogida o domicilio</strong>Selecciona cómo recibir tu pedido</span></div>
@@ -367,9 +384,41 @@ function showSeasonalDecoration(item){
 
 function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
 recordEvent('page_view');
-const fxAmount=document.querySelector('#fxAmount'),fxRate=document.querySelector('#fxRate');
-function calcFx(){const amount=Number(fxAmount.value),rate=Number(fxRate.value);document.querySelector('#fxResult').textContent=fxAmount.value!==''&&fxRate.value!==''&&amount>=0&&rate>0?new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(amount*rate)+' CUP':'Introduce la tasa para calcular el equivalente en CUP.';}
-[fxAmount,fxRate].forEach(el=>el.addEventListener('input',calcFx));
+const fxAmount=document.querySelector('#fxAmount'),fxRate=document.querySelector('#fxRate'),fxCurrency=document.querySelector('#fxCurrency');
+let liveRates={};
+const rateFormat=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+function calcFx(){const amount=Number(fxAmount.value),rate=Number(fxRate.value);document.querySelector('#fxResult').textContent=fxAmount.value!==''&&fxRate.value!==''&&amount>=0&&rate>0?rateFormat.format(amount*rate)+' CUP':'Esperando una tasa válida de elTOQUE.';}
+function selectFxRate(){const rate=liveRates[fxCurrency.value];fxRate.value=Number.isFinite(rate)?String(rate):'';calcFx();}
+function renderElToqueRates(payload){
+ const tasas=payload?.tasas||payload?.data?.tasas||payload?.rates||{};
+ const usd=Number(tasas.USD),eur=Number(tasas.ECU??tasas.EUR),mlc=Number(tasas.MLC);
+ if(![usd,eur,mlc].every(v=>Number.isFinite(v)&&v>0))throw new Error('Formato de tasas no reconocido');
+ liveRates={USD:usd,EUR:eur,MLC:mlc};
+ document.querySelector('#rateUSD').textContent=rateFormat.format(usd);
+ document.querySelector('#rateEUR').textContent=rateFormat.format(eur);
+ document.querySelector('#rateMLC').textContent=rateFormat.format(mlc);
+ const date=payload.date||payload.data?.date||'';
+ const hour=[payload.hour,payload.minutes,payload.seconds].filter(v=>v!==undefined&&v!==null).map(v=>String(v).padStart(2,'0')).join(':');
+ document.querySelector('#ratesUpdated').textContent='Publicada: '+(date?date+(hour?' · '+hour:''):'hora no informada');
+ document.querySelector('#ratesStatus').textContent='Datos recibidos';
+ selectFxRate();
+}
+async function loadElToqueRates(){
+ const status=document.querySelector('#ratesStatus');
+ try{
+  const {data,error}=await supabase.functions.invoke('eltoque-rates',{method:'GET'});
+  if(error)throw error;
+  renderElToqueRates(data);
+ }catch(error){
+  console.warn('No se pudieron cargar las tasas de elTOQUE',error);
+  status.textContent='No disponible';
+  document.querySelector('#ratesUpdated').textContent='No se pudo consultar la fuente. Intenta más tarde.';
+  document.querySelector('#fxResult').textContent='La calculadora estará disponible cuando se reciban las tasas.';
+ }
+}
+fxAmount.addEventListener('input',calcFx);fxCurrency.addEventListener('change',selectFxRate);
+loadElToqueRates();
+setInterval(loadElToqueRates,60*60*1000);
 function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')return {label:'Consultar disponibilidad',detail:'Disponibilidad por confirmar',cls:''};const n=Number(p.stock);if(n<=0)return {label:'Agotado',detail:'Sin existencias',cls:'out'};const countLabel=n===1?'Queda 1':'Quedan '+n;return {label:countLabel,detail:countLabel+' unidades en existencia',cls:n<=3?'low':''};}
 function productCard(p){
  const card=document.createElement('article');card.className='card';
