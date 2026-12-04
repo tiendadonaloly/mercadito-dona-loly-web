@@ -589,7 +589,8 @@ document.querySelector('#cartItems').addEventListener('click',e=>{
   if(changeCart(b.dataset.id,b.dataset.cartAction==='plus'?1:-1))playUiSound('pop');
  });
  document.querySelector('#cartJump').addEventListener('click',()=>{playUiSound('cart');document.querySelector('#cartPanel').scrollIntoView({behavior:'smooth',block:'center'});});
-const deliveryFields=document.querySelector('#deliveryFields'),address=document.querySelector('#customerAddress'),cash=document.querySelector('#cashAmount'),zoneSelect=document.querySelector('#customerDeliveryZone');\nzoneSelect.addEventListener('change',()=>{renderCart();updateChangePreview();});
+const deliveryFields=document.querySelector('#deliveryFields'),address=document.querySelector('#customerAddress'),cash=document.querySelector('#cashAmount'),zoneSelect=document.querySelector('#customerDeliveryZone');
+zoneSelect.addEventListener('change',()=>{renderCart();updateChangePreview();});
 function updateChangePreview(){
  const preview=document.querySelector('#changePreview');
  if(!preview)return;
