@@ -14,9 +14,11 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebSettings
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.Toast
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -25,6 +27,7 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private lateinit var loadingView: TextView
     private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
 
     // Abre el selector de imágenes del teléfono y devuelve el archivo elegido
@@ -64,6 +67,7 @@ class MainActivity : ComponentActivity() {
             setBackgroundColor(Color.WHITE)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
             settings.loadsImagesAutomatically = true
             settings.javaScriptCanOpenWindowsAutomatically = true
             settings.setSupportMultipleWindows(false)
@@ -98,9 +102,39 @@ class MainActivity : ComponentActivity() {
                     if (url.scheme == "https" && url.host == storeHost) return false
                     return openExternal(url.toString())
                 }
+
+                override fun onPageCommitVisible(view: WebView?, url: String?) {
+                    loadingView.visibility = View.GONE
+                }
+
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: android.webkit.WebResourceError?
+                ) {
+                    if (request?.isForMainFrame == true) {
+                        loadingView.text = "No se pudo conectar. Comprueba la conexión a Internet."
+                        loadingView.visibility = View.VISIBLE
+                    }
+                }
             }
         }
         root.addView(webView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        // Pantalla local inmediata: la aplicación muestra algo útil mientras carga la tienda.
+        loadingView = TextView(this).apply {
+            text = "MERCADITO DOÑA LOLY\n\nConectando con la tienda…"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setLineSpacing(dp(5).toFloat(), 1f)
+            setBackgroundColor(deepGreen)
+            elevation = dp(2).toFloat()
+        }
+        root.addView(loadingView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ))
