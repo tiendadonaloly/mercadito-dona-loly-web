@@ -343,7 +343,7 @@ footer strong{color:#176b58}
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
 <div id="products"><div class="empty">Cargando productos…</div></div>
-<section class="cart-panel customer-account" id="customerAccountPanel"><div class="cart-heading"><h2>Mi cuenta y mis pedidos</h2></div><p class="account-note">Regístrate con tu teléfono y contraseña para guardar pedidos y consultar su estado.</p><div id="accountLoggedOut"><label>Nombre completo<input id="accountName" maxlength="90" autocomplete="name" placeholder="Tu nombre"></label><label>Teléfono con código de país<input id="accountPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+53..."></label><label>Contraseña<input id="accountPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label><div class="account-actions"><button type="button" class="checkout" id="accountRegister">Crear cuenta</button><button type="button" class="receipt-print" id="accountLogin">Entrar</button></div><div id="accountOtpArea" hidden><label>Código SMS de verificación<input id="accountOtp" inputmode="numeric" maxlength="8" placeholder="Código SMS"></label><button type="button" class="checkout" id="accountVerify">Verificar teléfono</button></div></div><div id="accountLoggedIn" hidden><p id="accountWelcome" class="account-note"></p><button type="button" class="receipt-print" id="accountLogout">Cerrar sesión</button><h3>Historial de pedidos</h3><div id="customerOrderHistory">Cargando pedidos…</div></div><div id="accountStatus" class="account-note" aria-live="polite"></div></section><section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
+<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
 <form id="orderForm" class="order-form">
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
@@ -369,19 +369,6 @@ const root=document.querySelector('#products'),filters=document.querySelector('#
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback,storeSettings={},deliveryFeeConfigured=0,deliveryZoneFees={},activeCategory='all';const selected={},cart={};
 function normalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();}
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
-
-let customerAuthUser=null;
-const accountStatus=document.querySelector('#accountStatus');
-function accountSay(message){accountStatus.textContent=message;}
-function phoneForAuth(v){return String(v||'').replace(/[\s()-]/g,'');}
-function accountShow(user){customerAuthUser=user;document.querySelector('#accountLoggedOut').hidden=!!user;document.querySelector('#accountLoggedIn').hidden=!user;if(user){document.querySelector('#accountWelcome').textContent='Sesión iniciada: '+(user.phone||'teléfono verificado');const p=document.querySelector('#customerPhone'),n=document.querySelector('#customerName');if(user.phone){p.value=user.phone;p.readOnly=true;}if(user.user_metadata?.full_name&&!n.value)n.value=user.user_metadata.full_name;loadCustomerOrders();}else{document.querySelector('#customerPhone').readOnly=false;document.querySelector('#customerOrderHistory').textContent='Inicia sesión para consultar tus pedidos.';}}
-async function loadCustomerOrders(){const box=document.querySelector('#customerOrderHistory');box.textContent='Cargando pedidos…';const {data,error}=await supabase.from('customer_orders').select('id,tracking_code,status,total_cup,delivery_method,delivery_zone,created_at,customer_order_items(product_name,quantity,line_total_cup)').order('created_at',{ascending:false});if(error){box.textContent='No se pudo cargar el historial: '+error.message;return;}box.replaceChildren();if(!data?.length){box.textContent='Todavía no tienes pedidos registrados.';return;}const labels={pending:'Pendiente',confirmed:'Confirmado',preparing:'Preparando',ready:'Listo para recoger',out_for_delivery:'En camino',delivered:'Entregado',cancelled:'Cancelado'};data.forEach(o=>{const card=document.createElement('div');card.className='account-order';const title=document.createElement('strong');title.textContent=o.tracking_code+' · '+(labels[o.status]||o.status);const detail=document.createElement('small');detail.textContent=new Date(o.created_at).toLocaleString('es-CU')+' · '+money(o.total_cup)+' · '+(o.delivery_method==='home'?'Domicilio · '+(o.delivery_zone||''):'Recogida');const items=document.createElement('small');items.textContent=(o.customer_order_items||[]).map(i=>i.quantity+' × '+i.product_name).join(' · ');card.append(title,detail,items);box.append(card);});}
-document.querySelector('#accountRegister').addEventListener('click',async()=>{const phone=phoneForAuth(document.querySelector('#accountPhone').value),password=document.querySelector('#accountPassword').value,name=document.querySelector('#accountName').value.trim();if(!name||!/^\+[1-9]\d{7,14}$/.test(phone)||password.length<8){accountSay('Escribe tu nombre, teléfono internacional (ej. +535...) y contraseña de al menos 8 caracteres.');return;}accountSay('Enviando código SMS…');const {data,error}=await supabase.auth.signUp({phone,password,options:{data:{full_name:name}}});if(error){accountSay(error.message);return;}if(data.session){accountShow(data.user);accountSay('Cuenta creada y teléfono verificado.');}else{document.querySelector('#accountOtpArea').hidden=false;accountSay('Te enviamos un código SMS. Introdúcelo para verificar el teléfono.');}});
-document.querySelector('#accountVerify').addEventListener('click',async()=>{const phone=phoneForAuth(document.querySelector('#accountPhone').value),token=document.querySelector('#accountOtp').value.trim();if(!token){accountSay('Escribe el código SMS.');return;}const {data,error}=await supabase.auth.verifyOtp({phone,token,type:'sms'});if(error){accountSay(error.message);return;}accountShow(data.user);accountSay('Teléfono verificado. ¡Tu cuenta está lista!');});
-document.querySelector('#accountLogin').addEventListener('click',async()=>{const phone=phoneForAuth(document.querySelector('#accountPhone').value),password=document.querySelector('#accountPassword').value;if(!phone||!password){accountSay('Escribe tu teléfono y contraseña.');return;}const {data,error}=await supabase.auth.signInWithPassword({phone,password});if(error){accountSay(error.message);return;}accountShow(data.user);accountSay('Has iniciado sesión.');});
-document.querySelector('#accountLogout').addEventListener('click',async()=>{await supabase.auth.signOut();accountShow(null);accountSay('Sesión cerrada.');});
-supabase.auth.getUser().then(({data})=>accountShow(data.user||null));
-supabase.auth.onAuthStateChange((_event,session)=>accountShow(session?.user||null));
 
 function currentDeliveryFee(){if(document.querySelector('input[name="delivery"]:checked')?.value!=='home')return 0;const zone=document.querySelector('#customerDeliveryZone')?.value||'';return Number(deliveryZoneFees[zone]??0);}
 function showSeasonalDecoration(item){
@@ -625,63 +612,59 @@ document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListene
 }));
 const orderForm=document.querySelector('#orderForm');
 orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
-orderForm.addEventListener('submit',async e=>{
- e.preventDefault();
- const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
- if(!customerAuthUser){playUiSound('negative');alert('Primero crea tu cuenta o inicia sesión en «Mi cuenta y mis pedidos».');document.querySelector('#customerAccountPanel').scrollIntoView({behavior:'smooth'});return;}
- const delivery=document.querySelector('input[name="delivery"]:checked').value;
- const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim(),amount=delivery==='home'?Number(cash.value):null;
- if(delivery==='home'&&(!address.value.trim()||!amount||amount<Number(document.querySelector('#cashAmount').min))){playUiSound('negative');alert('Completa la dirección y un efectivo igual o mayor al total.');return;}
- const waWindow=window.open('about:blank','_blank');
- accountSay('Guardando tu pedido de forma segura…');
- const {data:order,error}=await supabase.rpc('create_customer_order',{p_customer_name:name,p_customer_phone:phone,p_delivery_method:delivery,p_delivery_zone:delivery==='home'?zoneSelect.value:null,p_delivery_address:delivery==='home'?address.value.trim():null,p_cash_tendered:amount,p_items:entries.map(x=>({product_id:x.product.id,quantity:x.qty}))});
- if(error){if(waWindow)waWindow.close();accountSay('No se pudo guardar el pedido: '+error.message);alert('No se pudo registrar el pedido. '+error.message);return;}
- const subtotal=Number(order.subtotal_cup),deliveryFee=Number(order.delivery_fee_cup),total=Number(order.total_cup);
- const lines=['Hola, quiero confirmar mi pedido en Mercadito Doña Loly.','Pedido: '+order.tracking_code,'',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),'Envío: '+money(deliveryFee),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
- if(delivery==='home')lines.push('Dirección: '+address.value.trim(),'Entregará: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(order.change_due_cup));
- lines.push('','Por favor, confirmen el pedido. Gracias.');
- playUiSound('success');const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));accountSay('Pedido guardado. Código: '+order.tracking_code+'.');
- if(waWindow){waWindow.location.href=waUrl;}else{const link=document.createElement('a');link.href=waUrl;link.target='_blank';link.rel='noopener';link.textContent='Abrir WhatsApp para confirmar el pedido';accountStatus.append(document.createTextNode(' '),link);}
- Object.keys(cart).forEach(k=>delete cart[k]);renderCart();await loadCustomerOrders();
+orderForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const entries=Object.values(cart).filter(x=>x.qty>0);
+  if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
+  const delivery=document.querySelector('input[name="delivery"]:checked').value;
+  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
+  const amount=delivery==='home'?Number(cash.value):null;
+  const subtotal=entries.reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
+  const deliveryFee=currentDeliveryFee(),total=subtotal+deliveryFee;
+  if(delivery==='home'&&(!zoneSelect.value||!address.value.trim()||!amount||amount<total)){playUiSound('negative');alert('Comprueba la zona, la dirección y que el efectivo sea igual o mayor que el total ('+money(total)+').');return;}
+  const lines=['Hola, quiero hacer un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),'Envío: '+money(deliveryFee),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
+  if(delivery==='home')lines.push('Dirección: '+address.value.trim(),'Pagará con: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(amount-total));
+  lines.push('','Por favor, confirmen disponibilidad y el pedido. Gracias.');
+  const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
+  playUiSound('success');window.open(waUrl,'_blank','noopener');
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 async function load(){
- try{
-  const [{data:settings},{data:products,error},{data:cats},{data:celebration}]=await Promise.all([
-   supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
-   supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id,featured').eq('active',true).order('sort_order').order('name'),
-   supabase.from('categories').select('id,name').eq('active',true).order('name'),
-   supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
-  ]);
-  if(celebration)showSeasonalDecoration(celebration);
-  if(settings){
-   const heroArt=document.querySelector('.hero-art');
-   if(heroArt){
-    const heroImg=document.createElement('img');
-    if(settings.hero_image_path){
-     const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);
-     heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);
-    }else{
-     heroImg.src='dona-loly-cover.svg';
-    }
-    heroImg.alt='Portada de Mercadito Doña Loly';
-    heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);
-   }
-   storeSettings=settings;deliveryZoneFees={};String(settings.delivery_zone_fees||'Cojímar: 200\nCamilo: 400\nBahía: 400').split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*$/);if(m)deliveryZoneFees[m[1].trim()]=Number(m[2]);});
-   zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
-   Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
-   storePhone=settings.whatsapp||fallback;
-   const deliveryCard=document.querySelector('#deliveryInfoCard');if(deliveryCard){const zone=settings.delivery_zones||'Consulta las zonas disponibles por WhatsApp';const hours=settings.delivery_hours||'Horario por confirmar';const fee=Object.entries(deliveryZoneFees).map(([z,v])=>z+': '+money(v)).join(' · ')||'Se confirma por WhatsApp';const pickup=settings.pickup_info||'Coordina la recogida por WhatsApp';const details=settings.delivery_info||'Confirma disponibilidad y horario antes de enviar tu pedido.';deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>'+escapeHtml(zone)+'</span></div><div><strong>🕒 Horarios</strong><span>'+escapeHtml(hours)+'</span></div><div><strong>💵 Coste de entrega</strong><span>'+escapeHtml(fee)+'</span></div><div><strong>🏪 Recogida</strong><span>'+escapeHtml(pickup)+'</span></div></div><p>'+escapeHtml(details)+'</p>';}
-   document.querySelector('#deliveryFeeNote').textContent='El coste de entrega depende de la zona que selecciones.';
-   const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
-   const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
-   document.querySelector('#footerQrLink').href=waUrl;
-   document.querySelector('#footerPhone').href=waUrl;
-   document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
-   document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';
-   document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';
-   document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';
-   document.querySelector('#heroWhats').href='https://wa.me/'+storePhone.replace(/\D/g,'');
+  root.innerHTML='<div class="empty">Cargando productos…</div>';
+  try{
+   const productsResult=await supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id,featured').eq('active',true).order('sort_order').order('name');
+   if(productsResult.error)throw new Error('Productos: '+productsResult.error.message+' ('+productsResult.error.code+')');
+   allProducts=productsResult.data||[];
+   const [settingsResult,catsResult,celebrationResult]=await Promise.allSettled([
+    supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
+    supabase.from('categories').select('id,name').eq('active',true).order('name'),
+    supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
+   ]);
+   if(celebrationResult.status==='fulfilled'&&!celebrationResult.value.error&&celebrationResult.value.data)showSeasonalDecoration(celebrationResult.value.data);
+   if(catsResult.status==='fulfilled'&&!catsResult.value.error)categories=catsResult.value.data||[];
+   else console.warn('No se pudieron cargar categorías:',catsResult.reason||catsResult.value?.error);
+   if(settingsResult.status==='fulfilled'&&!settingsResult.value.error&&settingsResult.value.data){
+    const settings=settingsResult.value.data,heroArt=document.querySelector('.hero-art');
+    if(heroArt){const heroImg=document.createElement('img');if(settings.hero_image_path){const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);}else heroImg.src='dona-loly-cover.svg';heroImg.alt='Portada de Mercadito Doña Loly';heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);}
+    storeSettings=settings;deliveryZoneFees={};
+    String(settings.delivery_zone_fees||'Cojímar: 200\nCamilo: 400\nBahía: 400').split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*$/);if(m)deliveryZoneFees[m[1].trim()]=Number(m[2]);});
+    zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
+    Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
+    storePhone=settings.whatsapp||fallback;
+    const deliveryCard=document.querySelector('#deliveryInfoCard');
+    if(deliveryCard){const zone=settings.delivery_zones||'Consulta las zonas disponibles por WhatsApp',hours=settings.delivery_hours||'Horario por confirmar',fee=Object.entries(deliveryZoneFees).map(([z,v])=>z+': '+money(v)).join(' · ')||'Se confirma por WhatsApp',pickup=settings.pickup_info||'Coordina la recogida por WhatsApp',details=settings.delivery_info||'Confirma disponibilidad y horario antes de enviar tu pedido';deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>'+escapeHtml(zone)+'</span></div><div><strong>🕒 Horarios</strong><span>'+escapeHtml(hours)+'</span></div><div><strong>💵 Coste de entrega</strong><span>'+escapeHtml(fee)+'</span></div><div><strong>🏪 Recogida</strong><span>'+escapeHtml(pickup)+'</span></div></div><p>'+escapeHtml(details)+'</p>';}
+    document.querySelector('#deliveryFeeNote').textContent='El coste de entrega depende de la zona que selecciones.';
+    const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
+    const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
+    document.querySelector('#footerQrLink').href=waUrl;document.querySelector('#footerPhone').href=waUrl;document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
+    document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';document.querySelector('#heroWhats').href=waUrl;document.querySelector('#floatingWhats').href=waUrl;
+   }else console.warn('No se pudieron cargar ajustes de tienda:',settingsResult.reason||settingsResult.value?.error);
+   filters.innerHTML='<button class="filter active" data-category="all">Todos</button>';
+   for(const cat of categories){const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.category=cat.id;b.textContent=cat.name;filters.append(b);}
+   draw();renderCart();
+  }catch(err){console.error('Error cargando catálogo:',err);root.innerHTML='<div class="empty">No pudimos cargar el catálogo: '+escapeHtml(err.message||'Error de conexión')+'. Puedes consultarnos por WhatsApp.</div>';}
+}
+document.querySelector('#heroWhats').href='https://wa.me/'+storePhone.replace(/\D/g,'');
    document.querySelector('#floatingWhats').href=waUrl;
   }
   if(error)throw error;
