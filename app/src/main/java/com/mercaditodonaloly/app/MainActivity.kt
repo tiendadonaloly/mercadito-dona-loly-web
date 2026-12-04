@@ -5,9 +5,11 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -16,12 +18,22 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
+    private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
+
+    // Abre el selector de imágenes del teléfono y devuelve el archivo elegido
+    // al campo <input type="file"> de la página cargada en el WebView.
+    private val imagePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        pendingFileCallback?.onReceiveValue(uri?.let { arrayOf(it) })
+        pendingFileCallback = null
+    }
+
     private val storeUrl = "https://tiendadonaloly.github.io/mercadito-dona-loly-web/"
     private val storeHost = "tiendadonaloly.github.io"
     private val deepGreen = Color.rgb(20, 66, 47)
@@ -57,7 +69,29 @@ class MainActivity : ComponentActivity() {
             settings.setSupportMultipleWindows(false)
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
-            webChromeClient = WebChromeClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    // Cerrar una selección anterior si el usuario vuelve a abrir el selector.
+                    pendingFileCallback?.onReceiveValue(null)
+                    pendingFileCallback = filePathCallback
+
+                    if (filePathCallback == null) return false
+
+                    return try {
+                        imagePickerLauncher.launch("image/*")
+                        true
+                    } catch (_: Exception) {
+                        pendingFileCallback?.onReceiveValue(null)
+                        pendingFileCallback = null
+                        Toast.makeText(this@MainActivity, "No se pudo abrir la galería", Toast.LENGTH_SHORT).show()
+                        false
+                    }
+                }
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val url = request?.url ?: return false
