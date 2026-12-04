@@ -632,19 +632,30 @@ document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 async function load(){
   root.innerHTML='<div class="empty">Cargando productos…</div>';
   try{
-   const productsRequest=supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id,featured').eq('active',true).order('sort_order').order('name');
-   const timeoutRequest=new Promise((_,reject)=>setTimeout(()=>reject(new Error('La conexión con el catálogo está tardando demasiado. Comprueba la conexión e inténtalo de nuevo.')),12000));
-   const productsResult=await Promise.race([productsRequest,timeoutRequest]);
+   const productsResult=await supabase.from('products')
+    .select('id,name,description,price_cup,image_path,stock,category_id,featured')
+    .eq('active',true).order('sort_order').order('name');
    if(productsResult.error)throw new Error('Productos: '+productsResult.error.message+' ('+productsResult.error.code+')');
    allProducts=productsResult.data||[];
+   // Mostrar el catálogo inmediatamente: no esperar ajustes, categorías ni adornos.
+   categories=[];
+   filters.innerHTML='<button class="filter active" data-category="all">Todos</button>';
+   draw();
+   renderCart();
+   root.dataset.catalogLoaded='true';
+   // Cargar datos secundarios sin bloquear el catálogo.
    const [settingsResult,catsResult,celebrationResult]=await Promise.allSettled([
     supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
     supabase.from('categories').select('id,name').eq('active',true).order('name'),
     supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
    ]);
+   if(catsResult.status==='fulfilled'&&!catsResult.value.error){
+    categories=catsResult.value.data||[];
+    filters.innerHTML='<button class="filter active" data-category="all">Todos</button>';
+    for(const cat of categories){const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.category=cat.id;b.textContent=cat.name;filters.append(b);}
+    draw();
+   }else console.warn('Categorías:',catsResult.reason||catsResult.value?.error);
    if(celebrationResult.status==='fulfilled'&&!celebrationResult.value.error&&celebrationResult.value.data)showSeasonalDecoration(celebrationResult.value.data);
-   if(catsResult.status==='fulfilled'&&!catsResult.value.error)categories=catsResult.value.data||[];
-   else console.warn('No se pudieron cargar categorías:',catsResult.reason||catsResult.value?.error);
    if(settingsResult.status==='fulfilled'&&!settingsResult.value.error&&settingsResult.value.data){
     const settings=settingsResult.value.data,heroArt=document.querySelector('.hero-art');
     if(heroArt){const heroImg=document.createElement('img');if(settings.hero_image_path){const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);}else heroImg.src='dona-loly-cover.svg';heroImg.alt='Portada de Mercadito Doña Loly';heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);}
@@ -660,11 +671,11 @@ async function load(){
     const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
     document.querySelector('#footerQrLink').href=waUrl;document.querySelector('#footerPhone').href=waUrl;document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
     document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';document.querySelector('#heroWhats').href=waUrl;document.querySelector('#floatingWhats').href=waUrl;
-   }else console.warn('No se pudieron cargar ajustes de tienda:',settingsResult.reason||settingsResult.value?.error);
-   filters.innerHTML='<button class="filter active" data-category="all">Todos</button>';
-   for(const cat of categories){const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.category=cat.id;b.textContent=cat.name;filters.append(b);}
-   draw();renderCart();
-  }catch(err){console.error('Error cargando catálogo:',err);root.innerHTML='<div class="empty">No pudimos cargar el catálogo: '+escapeHtml(err.message||'Error de conexión')+'. Puedes consultarnos por WhatsApp.</div>';}
+   }else console.warn('Ajustes:',settingsResult.reason||settingsResult.value?.error);
+  }catch(err){
+   console.error('Error cargando catálogo:',err);
+   root.innerHTML='<div class="empty">No pudimos mostrar los productos: '+escapeHtml(err.message||'Error de conexión')+'. Escríbenos por WhatsApp.</div>';
+  }
 }
 document.querySelector('#heroWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
 load();
