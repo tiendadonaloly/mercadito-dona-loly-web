@@ -632,7 +632,9 @@ document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 async function load(){
   root.innerHTML='<div class="empty">Cargando productos…</div>';
   try{
-   const productsResult=await supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id,featured').eq('active',true).order('sort_order').order('name');
+   const productsRequest=supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id,featured').eq('active',true).order('sort_order').order('name');
+   const timeoutRequest=new Promise((_,reject)=>setTimeout(()=>reject(new Error('La conexión con el catálogo está tardando demasiado. Comprueba la conexión e inténtalo de nuevo.')),12000));
+   const productsResult=await Promise.race([productsRequest,timeoutRequest]);
    if(productsResult.error)throw new Error('Productos: '+productsResult.error.message+' ('+productsResult.error.code+')');
    allProducts=productsResult.data||[];
    const [settingsResult,catsResult,celebrationResult]=await Promise.allSettled([
