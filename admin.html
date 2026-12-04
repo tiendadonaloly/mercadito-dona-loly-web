@@ -17,7 +17,7 @@
 <div id="dashboard" class="hidden">
 <section class="panel"><div class="row"><div><h2>Panel de control</h2><p class="muted">Administra el catálogo de tu tienda desde el teléfono.</p></div><div class="actions"><button class="secondary" id="refresh">Actualizar</button><button class="danger" id="logout">Cerrar sesión</button></div></div><div id="status" class="status">Conectado.</div></section><section class="panel" id="analyticsPanel"><div class="row"><div><h2>Resumen del negocio</h2><p class="muted">Actividad de la tienda y ventas que registres.</p></div><div><label>Período</label><select id="analyticsRange"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div></div><div class="stats-grid"><div class="stat"><span>Visitas</span><strong id="statVisits">—</strong></div><div class="stat"><span>Clics WhatsApp</span><strong id="statWhats">—</strong></div><div class="stat"><span>Ventas confirmadas/entregadas</span><strong id="statSales">— CUP</strong></div><div class="stat"><span>Pedidos anotados</span><strong id="statOrders">—</strong></div></div><div class="chart-wrap"><canvas id="activityChart"></canvas></div><h3>Productos más consultados</h3><div id="topProducts" class="muted">Cargando…</div><p class="muted">El contador refleja consultas de fichas de producto, no ventas confirmadas. Para calcular los más vendidos de verdad y mostrar el historial/seguimiento de pedidos, la siguiente etapa será registrar pedidos y sus productos desde la tienda.</p></section>
 <section class="panel"><h2>Registrar una venta o pedido</h2><div class="row"><div><label>Importe total (CUP)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Ej. 2500"></div><div><label>Estado</label><select id="saleStatus"><option value="confirmed">Confirmada</option><option value="pending">Pendiente</option><option value="delivered">Entregada</option><option value="cancelled">Cancelada</option></select></div><div><label>Nota (opcional)</label><input id="saleNote" maxlength="180" placeholder="Referencia breve"></div></div><div class="actions"><button id="addSale">Guardar registro</button><button class="secondary" id="refreshAnalytics">Actualizar estadísticas</button></div><div id="salesList"></div></section>
-<section class="panel" id="customerOrdersPanel"><h2>Pedidos de clientes</h2><p class="muted">Pedidos registrados desde la tienda. Cambia el estado para actualizar el seguimiento del cliente.</p><div id="bestSellersReal"></div><div id="customerOrdersList" class="muted">Cargando pedidos…</div></section>
+
 <section class="panel"><h2>Datos de la tienda</h2><div class="row"><div><label>Nombre de la tienda</label><input id="sName"></div><div><label>Frase corta</label><input id="sTagline"></div><div><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="+5352783094"></div></div><div class="actions"><button id="saveSettings">Guardar datos</button></div></section>
 <section class="panel" id="deliverySettingsPanel"><h2>Información de entrega y recogida</h2><p class="muted">Estos datos aparecerán en la tienda. Escribe solo las zonas y condiciones que realmente ofreces.</p><div class="row"><div><label>Zonas de reparto</label><textarea id="sDeliveryZones" placeholder="Ej. Repartimos en... "></textarea></div><div><label>Horarios de entrega</label><textarea id="sDeliveryHours" placeholder="Ej. Lunes a sábado, de... "></textarea></div><div><label>Precio por zona (una zona por línea)</label><textarea id="sDeliveryZoneFees" placeholder="Cojímar: 200&#10;Camilo: 400&#10;Bahía: 400"></textarea><small class="muted">Escribe cada zona y su precio en CUP, por ejemplo: Cojímar: 200</small></div><div><label>Información de recogida</label><textarea id="sPickupInfo" placeholder="Dirección o instrucciones para recoger"></textarea></div></div><label>Detalles adicionales para el cliente</label><textarea id="sDeliveryInfo" placeholder="Cómo se confirma el pedido, tiempos aproximados, condiciones..."></textarea><div class="actions"><button id="saveDeliverySettings">Guardar información de entrega</button></div><div id="deliverySettingsStatus" class="status hidden"></div></section>
 
@@ -28,7 +28,7 @@
   <input id="celebrationId" type="hidden">
   <div class="row">
    <div><label for="celebrationName">Nombre de la celebración</label><input id="celebrationName" maxlength="80" placeholder="Ej. Día de los Abuelos"></div>
-   <div><label for="celebrationDate">Fecha (opcional, formato MM-DD o texto)</label><input id="celebrationDate" maxlength="40" placeholder="Ej. 07-26 o 2.º domingo de mayo"></div>
+   <div><label for="celebrationDate">Fecha (opcional)</label><input id="celebrationDate" maxlength="40" placeholder="Ej. 26 de julio o 12-24 al 12-31"></div>
    <div><label for="celebrationTheme">Estilo de decoración</label><select id="celebrationTheme"><option value="navidad">Navidad · luces y nieve suave</option><option value="ano-nuevo">Año Nuevo · destellos dorados</option><option value="romantico">Cariño y amistad · corazones</option><option value="patrio">Celebración cubana · verde y dorado</option><option value="madres">Día de las Madres · flores suaves</option><option value="padres">Día de los Padres · detalles elegantes</option><option value="verano">Verano · sol y color</option><option value="escolar">Regreso a clases · estrellas</option><option value="halloween">Halloween · detalles naranjas</option><option value="festivo">Festivo · brillo discreto</option></select></div>
   </div>
   <div><label for="celebrationMessage">Mensaje corto (opcional)</label><input id="celebrationMessage" maxlength="120" placeholder="Ej. ¡Felices fiestas!"></div>
@@ -69,7 +69,7 @@ async function boot(){
  const {data:{user}}=await sb.auth.getUser();if(!user){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
  const {data:membership,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!membership){await sb.auth.signOut();loginSay('Este usuario todavía no tiene permiso de administrador. Debe añadirse a la tabla admins desde Supabase.');return;}
- $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadOrders(),loadCelebrations()]);
+ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadCelebrations()]);
 }
 let currentHeroPath=null,heroPreviewUrl=null;
 function heroSay(message){$('heroImageStatus').textContent=message;$('heroImageStatus').classList.remove('hidden');}
@@ -81,6 +81,16 @@ $('removeHeroImage').onclick=async()=>{if(!currentHeroPath){heroSay('No hay ning
 $('saveSettings').onclick=async()=>{const {error}=await sb.from('store_settings').update({store_name:$('sName').value.trim(),tagline:$('sTagline').value.trim(),whatsapp:$('sWhatsapp').value.trim()}).eq('id',1);say(error?error.message:'Datos de la tienda guardados.');};
 $('saveDeliverySettings').onclick=async()=>{const zoneFees=$('sDeliveryZoneFees').value.trim();const invalid=zoneFees.split(/\n/).filter(line=>line.trim()&&!/^.+:\s*\d+(?:\.\d+)?$/.test(line.trim()));if(invalid.length){$('deliverySettingsStatus').textContent='Revisa los precios: usa una línea por zona con el formato Zona: 200';$('deliverySettingsStatus').classList.remove('hidden');return;}const {error}=await sb.from('store_settings').update({delivery_zones:$('sDeliveryZones').value.trim(),delivery_hours:$('sDeliveryHours').value.trim(),delivery_zone_fees:zoneFees,pickup_info:$('sPickupInfo').value.trim(),delivery_info:$('sDeliveryInfo').value.trim()}).eq('id',1);$('deliverySettingsStatus').textContent=error?'No se pudo guardar: '+error.message:'Información de entrega guardada.';$('deliverySettingsStatus').classList.remove('hidden');};
 
+function formatCelebrationDate(value){
+ const raw=String(value||'').trim();if(!raw)return 'Fecha flexible';
+ const monthNames=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ const formatOne=(month,day)=>{const m=Number(month),d=Number(day);return m>=1&&m<=12&&d>=1&&d<=31?d+' de '+monthNames[m-1]:null;};
+ const range=raw.match(/^(\\d{1,2})-(\\d{1,2})\\s+(?:al|a)\\s+(\\d{1,2})-(\\d{1,2})$/i);
+ if(range){const a=formatOne(range[1],range[2]),b=formatOne(range[3],range[4]);if(a&&b)return a+' al '+b;}
+ const single=raw.match(/^(\\d{1,2})-(\\d{1,2})$/);
+ if(single){const formatted=formatOne(single[1],single[2]);if(formatted)return formatted;}
+ return raw;
+}
 function celebrationSay(message){$('celebrationStatus').textContent=message;$('celebrationStatus').classList.remove('hidden');}
 function clearCelebrationForm(){$('celebrationId').value='';$('celebrationName').value='';$('celebrationDate').value='';$('celebrationTheme').value='festivo';$('celebrationMessage').value='';$('saveCelebration').textContent='Guardar celebración';}
 async function loadCelebrations(){
@@ -91,7 +101,7 @@ async function loadCelebrations(){
  for(const item of data){
   const row=document.createElement('div');row.className='celebration-item'+(item.is_active?' active':'');
   const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.name;
-  const meta=document.createElement('small');meta.textContent=(item.celebration_date||'Fecha flexible')+' · '+item.decoration_theme;
+  const meta=document.createElement('small');meta.textContent=formatCelebrationDate(item.celebration_date)+' · '+item.decoration_theme;
   info.append(title,meta);if(item.is_active){const badge=document.createElement('span');badge.className='celebration-active';badge.textContent='ACTIVA EN LA TIENDA';info.append(document.createTextNode(' '),badge);}
   const actions=document.createElement('div');actions.className='actions';
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_active?'Desactivar':'Activar';toggle.className=item.is_active?'secondary':'';
@@ -149,24 +159,7 @@ async function loadAnalytics(){
  const counts={};ev.filter(x=>x.event_type==='product_view').forEach(x=>counts[x.product_id]=(counts[x.product_id]||0)+1);const names=Object.fromEntries((products||[]).map(p=>[p.id,p.name]));const top=Object.entries(counts).sort((x,y)=>y[1]-x[1]).slice(0,8);$('topProducts').textContent=top.length?top.map(([id,n])=>(names[id]||'Producto')+' · '+n+' interacciones').join(' | '):'Todavía no hay interacciones registradas.';
 }
 
-const orderStatusLabels={pending:'Pendiente',confirmed:'Confirmado',preparing:'Preparando',ready:'Listo para recoger',out_for_delivery:'En camino',delivered:'Entregado',cancelled:'Cancelado'};
-async function loadOrders(){
- const box=$('customerOrdersList');box.textContent='Cargando pedidos…';
- const {data,error}=await sb.from('customer_orders').select('id,tracking_code,customer_name,customer_phone,delivery_method,delivery_zone,delivery_address,subtotal_cup,delivery_fee_cup,total_cup,cash_tendered_cup,change_due_cup,status,created_at,customer_order_items(product_name,quantity,unit_price_cup,line_total_cup)').order('created_at',{ascending:false}).limit(100);
- if(error){box.textContent='No se pudieron cargar los pedidos: '+error.message;return;}
- const counts={};(data||[]).filter(o=>o.status!=='cancelled').forEach(o=>(o.customer_order_items||[]).forEach(i=>counts[i.product_name]=(counts[i.product_name]||0)+Number(i.quantity)));
- const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
- $('bestSellersReal').innerHTML='<h3>Productos más vendidos</h3>'+(top.length?top.map(([n,q],i)=>'<div class="sales-item"><span>'+(i+1)+'. '+escapeHtml(n)+'</span><strong>'+q+' unidades</strong></div>').join(''):'<p class="muted">Todavía no hay ventas registradas desde los pedidos.</p>');
- box.replaceChildren();if(!data?.length){box.textContent='Todavía no hay pedidos de clientes.';return;}
- data.forEach(o=>{
-  const card=document.createElement('div');card.className='panel';card.style.margin='12px 0';card.style.boxShadow='none';
-  const heading=document.createElement('div');heading.className='row';
-  const details=document.createElement('div');details.innerHTML='<strong>'+escapeHtml(o.tracking_code)+' · '+escapeHtml(o.customer_name)+'</strong><p class="muted">'+new Date(o.created_at).toLocaleString('es-ES')+' · '+escapeHtml(o.customer_phone)+'</p><p>'+((o.customer_order_items||[]).map(i=>escapeHtml(i.quantity+' × '+i.product_name+' — '+Number(i.line_total_cup).toLocaleString('es-ES')+' CUP')).join('<br>'))+'</p><p class="muted">'+(o.delivery_method==='home'?'Domicilio · '+escapeHtml(o.delivery_zone||'')+' · '+escapeHtml(o.delivery_address||''):'Recogida en tienda')+'</p><p><strong>Total: '+Number(o.total_cup).toLocaleString('es-ES')+' CUP</strong>'+(o.delivery_method==='home'?'<br>Efectivo: '+Number(o.cash_tendered_cup).toLocaleString('es-ES')+' CUP · Llevar vuelto: <strong>'+Number(o.change_due_cup).toLocaleString('es-ES')+' CUP</strong>':'')+'</p>';
-  const controls=document.createElement('div');const label=document.createElement('label');label.textContent='Estado del pedido';const select=document.createElement('select');
-  Object.entries(orderStatusLabels).forEach(([v,t])=>{const op=document.createElement('option');op.value=v;op.textContent=t;select.append(op);});select.value=o.status;select.addEventListener('change',async()=>{select.disabled=true;const {error}=await sb.from('customer_orders').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',o.id);select.disabled=false;if(error){say('No se pudo actualizar el pedido: '+error.message);select.value=o.status;return;}say('Estado actualizado para '+o.tracking_code+'.');await loadOrders();});
-  label.append(select);controls.append(label);heading.append(details,controls);card.append(heading);box.append(card);
- });
-}
+
 
 async function loadSales(){const {data,error}=await sb.from('sales_records').select('*').order('sale_date',{ascending:false}).limit(20);if(error){say(error.message);return;}$('salesList').innerHTML=(data||[]).map(x=>'<div class="sales-item"><span><strong>'+Number(x.amount_cup).toLocaleString('es-ES')+' CUP</strong><br><span class="muted">'+new Date(x.sale_date).toLocaleString('es-ES')+' · '+escapeHtml(x.note||'Sin nota')+'</span></span><span>'+({pending:'Pendiente',confirmed:'Confirmada',delivered:'Entregada',cancelled:'Cancelada'}[x.status]||x.status)+'</span></div>').join('')||'<p class="muted">Todavía no hay ventas anotadas.</p>';}
 sb.auth.onAuthStateChange(()=>{});
