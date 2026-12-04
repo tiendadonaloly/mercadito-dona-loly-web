@@ -45,21 +45,24 @@ footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-ali
 .footer-brand{display:grid;justify-items:center;gap:9px;margin-top:18px}.footer-brand img{width:116px;height:116px;object-fit:contain;background:#fff;border:5px solid #fff;border-radius:14px;padding:5px}.footer-brand a{color:#f2d99f;font-weight:800;text-decoration:none}
 .footer-note{max-width:520px;margin:10px auto 0;line-height:1.6;color:#e6eee8}.category-block{margin:20px 0 28px;scroll-margin-top:90px}.category-title{font:700 21px Georgia,serif;color:var(--forest);margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid #e3d6b7}
 .category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.rates-section{padding:20px max(4%,calc((100% - 1200px)/2));background:#f0f5ed;border-top:1px solid #e4eadf;border-bottom:1px solid #e1e8dc}
-.rates-card{background:#1d291f;color:#edf3e9;border:1px solid #394638;border-radius:20px;padding:19px 20px;box-shadow:0 8px 22px #10271918}
-.rates-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.rates-card-head h2{font:700 20px Georgia,serif;margin:0;color:#f0f3e9}
-.rates-status{font-size:10px;font-weight:850;color:#b9d8c2;background:#294a35;border:1px solid #3e7652;border-radius:99px;padding:6px 9px;white-space:nowrap}
-.rates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.rate-item{min-width:0}.rate-label{display:block;color:#b7c4b6;font-size:12px;font-weight:750;margin-bottom:5px}
-.rate-value{display:block;color:#58bd83;font-size:clamp(23px,5vw,34px);font-weight:900;line-height:1.1;white-space:nowrap}
-.rate-unit{font-size:11px;color:#54ae7b;font-weight:850}
-.rates-foot{border-top:1px solid #3c493d;margin-top:14px;padding-top:11px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#b7c4b6;font-size:11px}
-.rates-link{color:#c9dfb5;text-decoration:none;font-weight:850}.rates-updated{color:#aebbaa}
-.converter{margin-top:14px;background:#fff;border:1px solid #e4e0d5;border-radius:15px;padding:16px;box-shadow:0 4px 15px #123b2b08}.converter h3{margin:0 0 12px;color:var(--forest);font:700 19px Georgia,serif}
+.rates-section{padding:20px max(4%,calc((100% - 1200px)/2));background:#f7f8fa;border-top:1px solid #e4e7eb;border-bottom:1px solid #e4e7eb}
+.rates-card{overflow:hidden;background:#fff;color:#182536;border:1px solid #dfe4ea;border-radius:15px;box-shadow:0 5px 18px #172b430d}
+.rates-card-head{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center;background:#4384bd;color:#fff;padding:18px 14px}
+.rates-card-head h2{font:700 21px Georgia,serif;margin:0;color:#fff}
+.rates-status{font-size:10px;font-weight:800;color:#eaf5ff;background:#326fa8;border:1px solid #8bb5dc;border-radius:99px;padding:5px 9px;white-space:nowrap}
+.rates-grid{display:flex;flex-direction:column;padding:5px 15px;background:#f8f9fb}
+.rate-item{display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,1.45fr);align-items:center;gap:12px;min-height:65px;padding:10px 7px;border-bottom:1px solid #dce1e7}
+.rate-item:last-child{border-bottom:0}
+.rate-label{display:block;color:#26384c;font:700 16px Georgia,serif}
+.rate-value{display:inline-block;color:#172536;font:700 clamp(20px,4.8vw,27px) Georgia,serif;line-height:1.15;white-space:nowrap}
+.rate-unit{display:inline-block;margin-left:6px;color:#25384b;font:700 12px Georgia,serif}
+.rates-foot{border-top:1px solid #dfe4ea;background:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#5b6877;font:italic 12px Georgia,serif}
+.rates-link{color:#347bb5;text-decoration:none;font-weight:700}.rates-updated{color:#596879}
+.converter{margin-top:14px;background:#fff;border:1px solid #dfe4ea;border-radius:15px;padding:16px;box-shadow:0 4px 15px #123b2b08}.converter h3{margin:0 0 12px;color:var(--forest);font:700 19px Georgia,serif}
 .converter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px}.converter label{font-size:11px;font-weight:800;color:#526057}
 .converter input,.converter select{width:100%;margin-top:5px;padding:10px;border:1px solid #d7d9d1;border-radius:8px;background:white}
 .fx-result{margin:12px 0;padding:12px;background:#edf5ee;border-radius:9px;color:#17472f;font-weight:900}.converter small{color:#68786d;font-size:10px}
-@media(max-width:420px){.rates-card{padding:16px 13px}.rates-card-head h2{font-size:18px}.rate-label{font-size:11px}.rate-value{font-size:23px}}
+@media(max-width:420px){.rates-card-head h2{font-size:19px}.rate-item{min-height:60px;grid-template-columns:minmax(88px,.9fr) minmax(0,1.4fr);gap:8px;padding:9px 3px}.rate-label{font-size:14px}.rate-value{font-size:21px}.rates-foot{font-size:11px}}
 @media(max-width:650px){header{padding:9px 3%;gap:8px}.brand{gap:8px}.brand strong{font-size:15px}.brand small{font-size:9px}.brand-logo{width:48px;height:38px}.top{padding:9px 11px;font-size:11px}#cartJump{font-size:12px;padding:10px 12px;min-height:42px}
 .hero{padding:32px 5% 35px;min-height:0}.hero:after{right:-140px;top:-150px}h1{font-size:31px}.hero p{font-size:12px;max-width:340px}
 .section{padding:22px 3% 28px}.section h2{font-size:23px}.grid,.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:8px;border-radius:13px}.pic{height:112px}.card h3{font-size:12px;min-height:32px}.price{font-size:13px;padding:6px 8px}.add-cart{font-size:10px;padding:9px 3px}.qty{gap:7px}.qty button{width:29px;height:28px}
@@ -315,11 +318,11 @@ footer strong{color:#176b58}
 <div class="promo-ribbon"><div><span class="promo-icon">🛒</span><span><strong>Arma tu compra</strong><small>Todo en un mismo lugar</small></span></div><div><span class="promo-icon">🚚</span><span><strong>Recibe como prefieras</strong><small>Recogida o entrega a domicilio</small></span></div><div><span class="promo-icon">💵</span><span><strong>Paga en efectivo</strong><small>Sin pagos online</small></span></div></div>
 <section class="rates-section" id="rates">
 <div class="rates-card">
-  <div class="rates-card-head"><h2>Tasa de elTOQUE · Hoy</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
+  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
   <div class="rates-grid">
-    <div class="rate-item"><span class="rate-label">Dólar (USD)</span><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div>
-    <div class="rate-item"><span class="rate-label">Euro (EUR)</span><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div>
-    <div class="rate-item"><span class="rate-label">MLC</span><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div>
+    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
   </div>
   <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/" target="_blank" rel="noopener">Fuente: elTOQUE ↗</a></div>
 </div>
