@@ -94,9 +94,23 @@ class MainActivity : ComponentActivity() {
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val url = request?.url ?: return false
-                    if (url.scheme == "https" && url.host == storeHost) return false
-                    return openExternal(url.toString())
+                    val uri = request?.url ?: return false
+                    val host = uri.host?.lowercase()
+                    // Mantener la tienda dentro de la app y abrir elTOQUE
+                    // y cualquier otro sitio externo en el navegador del teléfono.
+                    if (uri.scheme == "https" && host == storeHost) return false
+                    if (host == "eltoque.com" || host == "www.eltoque.com") {
+                        return openExternal(uri.toString())
+                    }
+                    return openExternal(uri.toString())
+                }
+
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                    val address = url ?: return false
+                    val uri = Uri.parse(address)
+                    if (uri.scheme == "https" && uri.host == storeHost) return false
+                    return openExternal(address)
                 }
             }
         }
