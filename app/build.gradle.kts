@@ -25,4 +25,14 @@ android {
         versionCode = 2
         versionName = "1.1.0"
     }
+
+    // APK optimizada: elimina código y recursos no utilizados sin cambiar la app.
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
 }
