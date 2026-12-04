@@ -76,7 +76,7 @@ footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-ali
 .hero p{font-size:15px;max-width:530px}
 .hero .top{box-shadow:0 9px 22px #061b1240}
 .header-actions{display:flex;align-items:center;gap:10px}
- .delivery-info-card{max-width:1200px;margin:18px auto 22px;padding:17px 19px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px #123b2b08;color:#52675e}.delivery-info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.delivery-info-grid div{display:grid;gap:5px;font-size:12px}.delivery-info-grid strong{color:#176b58;font-size:13px}.delivery-info-card p{font-size:12px;line-height:1.5;margin:12px 0 0}.cart-actions{display:flex;gap:7px;flex-wrap:wrap}.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:15px 0 8px}
+ .featured-section{margin:12px 0 22px;padding:16px;background:#fff;border:1px solid #dcebe3;border-radius:18px}.featured-section h3{margin:0 0 13px;color:#176b58;font-size:20px}.featured-pill{position:absolute;right:8px;top:8px;border-radius:999px;padding:5px 8px;background:#fff0c9;color:#815a16;font-size:10px;font-weight:900;box-shadow:0 2px 7px #0001}.delivery-info-card{max-width:1200px;margin:18px auto 22px;padding:17px 19px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px #123b2b08;color:#52675e}.delivery-info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.delivery-info-grid div{display:grid;gap:5px;font-size:12px}.delivery-info-grid strong{color:#176b58;font-size:13px}.delivery-info-card p{font-size:12px;line-height:1.5;margin:12px 0 0}.cart-actions{display:flex;gap:7px;flex-wrap:wrap}.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:15px 0 8px}
 .search-wrap{position:relative}
 .search-wrap input{width:100%;border:1px solid #d8e1d7;border-radius:12px;padding:14px 15px 14px 42px;background:#fffefa;color:var(--ink);font:inherit;font-size:14px;box-shadow:0 5px 15px #123b2b08;outline:none}
 .search-wrap input:focus{border-color:var(--emerald);box-shadow:0 0 0 3px #23875a18}
@@ -426,7 +426,7 @@ function productCard(p){
  const card=document.createElement('article');card.className='card';
  const pic=document.createElement('div');pic.className='pic';pic.dataset.productId=p.id;pic.tabIndex=0;pic.setAttribute('role','button');pic.setAttribute('aria-label','Ver foto y detalles de '+p.name);pic.title='Toca para ver la foto y los detalles';
  if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;pic.append(img);}else{pic.textContent='🛍️';pic.style.fontSize='42px';}
- const stock=stockInfo(p);const pill=document.createElement('span');pill.className='stock-pill '+stock.cls; pill.textContent=stock.label;pic.append(pill);
+ const stock=stockInfo(p);const pill=document.createElement('span');pill.className='stock-pill '+stock.cls; pill.textContent=stock.label;pic.append(pill);if(p.featured){const featured=document.createElement('span');featured.className='featured-pill';featured.textContent='★ Destacado';pic.append(featured);}
  const h=document.createElement('h3');h.textContent=p.name;
  const d=document.createElement('div');d.className='detail';d.textContent=p.description||'';
  const price=document.createElement('div');price.className='price';price.textContent=money(Number(p.price_cup));
@@ -448,6 +448,7 @@ function draw(){
  const shown=allProducts.filter(p=>{const haystack=normalizeSearch([p.name,p.description].join(' '));const categoryMatch=activeCategory==='all'||String(p.category_id)===String(activeCategory);return categoryMatch&&terms.every(term=>haystack.includes(term));});
  document.querySelector('#catalogCount').textContent=shown.length+' producto'+(shown.length===1?'':'s');
 
+ const featuredProducts=shown.filter(p=>p.featured);if(featuredProducts.length&&activeCategory==='all'&&!query){const featuredSection=document.createElement('section');featuredSection.className='featured-section';const heading=document.createElement('h3');heading.textContent='Productos destacados';const grid=document.createElement('div');grid.className='category-grid';featuredProducts.forEach(p=>grid.append(productCard(p)));featuredSection.append(heading,grid);root.append(featuredSection);}
  const groups=categories.length?categories.map(c=>({id:c.id,name:c.name,products:shown.filter(p=>String(p.category_id)===String(c.id))})): [{id:'all',name:'Productos',products:shown}];
  for(const group of groups){
   if(!group.products.length)continue;
