@@ -76,7 +76,7 @@ footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-ali
 .hero p{font-size:15px;max-width:530px}
 .hero .top{box-shadow:0 9px 22px #061b1240}
 .header-actions{display:flex;align-items:center;gap:10px}
-.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:15px 0 8px}
+ .delivery-info-card{max-width:1200px;margin:18px auto 22px;padding:17px 19px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px #123b2b08;color:#52675e}.delivery-info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.delivery-info-grid div{display:grid;gap:5px;font-size:12px}.delivery-info-grid strong{color:#176b58;font-size:13px}.delivery-info-card p{font-size:12px;line-height:1.5;margin:12px 0 0}.cart-actions{display:flex;gap:7px;flex-wrap:wrap}.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:15px 0 8px}
 .search-wrap{position:relative}
 .search-wrap input{width:100%;border:1px solid #d8e1d7;border-radius:12px;padding:14px 15px 14px 42px;background:#fffefa;color:var(--ink);font:inherit;font-size:14px;box-shadow:0 5px 15px #123b2b08;outline:none}
 .search-wrap input:focus{border-color:var(--emerald);box-shadow:0 0 0 3px #23875a18}
@@ -111,6 +111,7 @@ footer{background:linear-gradient(135deg,#0d3526,#15583b);color:#e6eee8;text-ali
 .cart-total{font-size:19px}
 footer{padding-top:36px}
 @media(max-width:650px){
+ .delivery-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.delivery-info-card{margin:14px 3%;padding:13px}
  .catalog-tools{grid-template-columns:1fr;gap:7px}.catalog-count{padding-left:3px}
  .delivery-strip{padding:0 3% 5px}.delivery-card{grid-template-columns:1fr;gap:3px;padding:10px}.delivery-item{padding:5px}
  .category-block{padding:10px;margin:12px 0 16px;border-radius:15px}.category-grid{gap:9px}
@@ -337,11 +338,12 @@ footer strong{color:#176b58}
  <div class="delivery-item"><span class="delivery-icon">💵</span><span><strong>Pago en efectivo</strong>Pagas al recoger o recibir</span></div>
 </div></div>
 <section class="section" id="catalog">
+<div class="delivery-info-card" id="deliveryInfoCard"><div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Consulta disponibilidad</span></div><div><strong>🕒 Horarios</strong><span>Consulta por WhatsApp</span></div><div><strong>💵 Coste de entrega</strong><span>Se confirma al pedir</span></div><div><strong>🏪 Recogida</strong><span>Coordina por WhatsApp</span></div></div><p>La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p></div>
 <div class="catalog-head"><h2>Nuestros productos</h2><span class="sub">Precios en CUP · Disponibilidad según inventario</span></div>
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
 <div id="products"><div class="empty">Cargando productos…</div></div>
-<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
+<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
 <form id="orderForm" class="order-form">
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
@@ -364,10 +366,10 @@ footer strong{color:#176b58}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
-const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback;const selected={},cart={};
-const DELIVERY_FEE=200;
+const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback,storeSettings={},deliveryFeeConfigured=200,activeCategory='all';const selected={},cart={};
+function normalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();}
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
-function currentDeliveryFee(){return document.querySelector('input[name="delivery"]:checked')?.value==='home'?DELIVERY_FEE:0;}
+function currentDeliveryFee(){return document.querySelector('input[name="delivery"]:checked')?.value==='home'?deliveryFeeConfigured:0;}
 function showSeasonalDecoration(item){
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge');if(!layer||!item)return;
  layer.replaceChildren();layer.className='active';const theme=item.decoration_theme||'festivo';
@@ -441,8 +443,9 @@ function productCard(p){
 }
 function draw(){
  root.innerHTML='';
- const query=(document.querySelector('#productSearch')?.value||'').trim().toLocaleLowerCase('es');
- const shown=allProducts.filter(p=>!query||(p.name+' '+(p.description||'')).toLocaleLowerCase('es').includes(query));
+ const query=normalizeSearch(document.querySelector('#productSearch')?.value||'');
+ const terms=query.split(/\s+/).filter(Boolean);
+ const shown=allProducts.filter(p=>{const haystack=normalizeSearch([p.name,p.description].join(' '));const categoryMatch=activeCategory==='all'||String(p.category_id)===String(activeCategory);return categoryMatch&&terms.every(term=>haystack.includes(term));});
  document.querySelector('#catalogCount').textContent=shown.length+' producto'+(shown.length===1?'':'s');
 
  const groups=categories.length?categories.map(c=>({id:c.id,name:c.name,products:shown.filter(p=>String(p.category_id)===String(c.id))})): [{id:'all',name:'Productos',products:shown}];
@@ -456,6 +459,7 @@ function draw(){
  }
  if(!root.children.length)root.innerHTML='<div class="empty">'+(query?'No encontramos productos con esa búsqueda. Prueba con otra palabra.':'No hay productos disponibles por el momento.')+'</div>';
 }
+document.querySelector('#shareCart').addEventListener('click',()=>{const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){alert('Añade productos al carrito antes de compartirlo.');return;}const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);const lines=['Hola, te comparto mi carrito de Mercadito Doña Loly:','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal: '+money(subtotal),'','Tienda: '+location.href];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');});
 document.querySelector('#clearCart').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(!confirm('¿Seguro que quieres vaciar todo el carrito?'))return;for(const id of Object.keys(cart))delete cart[id];renderCart();playUiSound('cart');});
 function renderCart(){
  const panel=document.querySelector('#cartPanel'),items=document.querySelector('#cartItems');
@@ -492,7 +496,7 @@ function printCurrentReceipt(){
  if(!entries.length){alert('Añade productos al carrito antes de preparar el comprobante.');return;}
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
  const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);
- const deliveryFee=delivery==='home'?DELIVERY_FEE:0,total=subtotal+deliveryFee;
+ const deliveryFee=delivery==='home'?deliveryFeeConfigured:0,total=subtotal+deliveryFee;
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim(),address=document.querySelector('#customerAddress').value.trim();
  const amount=delivery==='home'?Number(cash.value):0,orderId='MDL-'+Date.now().toString().slice(-8);
  const date=new Intl.DateTimeFormat('es-CU',{dateStyle:'medium',timeStyle:'short'}).format(new Date());
@@ -562,12 +566,8 @@ document.querySelector('#modalClose').addEventListener('click',()=>modal.classLi
 modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
 document.querySelector('#modalAdd').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;if(changeCart(id,1))playUiSound('pop');modal.classList.remove('open');});
 document.querySelector('#floatingWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
-filters.addEventListener('click',e=>{
- const b=e.target.closest('button[data-category]');if(!b)return;
- filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
- if(b.dataset.category==='all')window.scrollTo({top:document.querySelector('.section').offsetTop,behavior:'smooth'});
- else document.querySelector('#category-'+b.dataset.category)?.scrollIntoView({behavior:'smooth',block:'start'});
-});
+filters.addEventListener('click',e=>{const b=e.target.closest('button[data-category]');if(!b)return;activeCategory=b.dataset.category;filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));draw();document.querySelector('#products').scrollIntoView({behavior:'smooth',block:'start'});});
+document.querySelector('#productSearch').addEventListener('input',draw);
 root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;
  const id=b.dataset.id,action=b.dataset.action;
@@ -614,7 +614,7 @@ orderForm.addEventListener('submit',e=>{
  const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
  const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
- const deliveryFee=delivery==='home'?DELIVERY_FEE:0;
+ const deliveryFee=delivery==='home'?deliveryFeeConfigured:0;
  const total=subtotal+deliveryFee;
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
  const lines=['Hola, quiero realizar un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),...(deliveryFee?[ 'Domicilio: '+money(deliveryFee) ]:[]),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio':'Recogida en tienda'),'Pago: efectivo '+(delivery==='home'?'al recibir':'en tienda')];
@@ -632,7 +632,7 @@ async function load(){
  try{
   const [{data:settings},{data:products,error},{data:cats},{data:celebration}]=await Promise.all([
    supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
-   supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id').eq('active',true).order('sort_order').order('name'),
+   supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id,featured').eq('active',true).order('sort_order').order('name'),
    supabase.from('categories').select('id,name').eq('active',true).order('name'),
    supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
   ]);
@@ -650,7 +650,9 @@ async function load(){
     heroImg.alt='Portada de Mercadito Doña Loly';
     heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);
    }
-   storePhone=settings.whatsapp||fallback;
+   storeSettings=settings;deliveryFeeConfigured=Number(settings.delivery_fee_cup??200);storePhone=settings.whatsapp||fallback;
+   const deliveryCard=document.querySelector('#deliveryInfoCard');if(deliveryCard){const zone=settings.delivery_zones||'Consulta las zonas disponibles por WhatsApp';const hours=settings.delivery_hours||'Horario por confirmar';const fee=deliveryFeeConfigured===0?'Sin coste adicional':money(deliveryFeeConfigured)+' por pedido';const pickup=settings.pickup_info||'Coordina la recogida por WhatsApp';const details=settings.delivery_info||'Confirma disponibilidad y horario antes de enviar tu pedido.';deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>'+escapeHtml(zone)+'</span></div><div><strong>🕒 Horarios</strong><span>'+escapeHtml(hours)+'</span></div><div><strong>💵 Coste de entrega</strong><span>'+escapeHtml(fee)+'</span></div><div><strong>🏪 Recogida</strong><span>'+escapeHtml(pickup)+'</span></div></div><p>'+escapeHtml(details)+'</p>';}
+   document.querySelector('#deliveryFeeNote').textContent='El total incluye '+money(deliveryFeeConfigured)+' adicionales por entrega a domicilio.';
    const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
    const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
    document.querySelector('#footerQrLink').href=waUrl;
