@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b2b"><title>Mercadito Doña Loly</title>
+<meta name="theme-color" content="#123b2b"><link rel="preconnect" href="https://apxoykrfasxgurysnqen.supabase.co"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="dns-prefetch" href="//api.qrserver.com"><title>Mercadito Doña Loly</title>
 <style>
 :root{--forest:#103d2c;--forest2:#176443;--emerald:#218354;--gold:#d8b56d;--cream:#fbf8f0;--paper:#fffefa;--ink:#20362a;--muted:#738076;--line:#e8e2d4;--shadow:0 12px 30px rgba(16,61,44,.09)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -374,7 +374,7 @@ function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')retur
 function productCard(p){
  const card=document.createElement('article');card.className='card';
  const pic=document.createElement('div');pic.className='pic';pic.dataset.productId=p.id;pic.tabIndex=0;pic.setAttribute('role','button');pic.setAttribute('aria-label','Ver foto y detalles de '+p.name);pic.title='Toca para ver la foto y los detalles';
- if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;pic.append(img);}else{pic.textContent='🛍️';pic.style.fontSize='42px';}
+ if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;img.loading='lazy';img.decoding='async';pic.append(img);}else{pic.textContent='🛍️';pic.style.fontSize='42px';}
  const stock=stockInfo(p);const pill=document.createElement('span');pill.className='stock-pill '+stock.cls; pill.textContent=stock.label;pic.append(pill);
  const h=document.createElement('h3');h.textContent=p.name;
  const d=document.createElement('div');d.className='detail';d.textContent=p.description||'';
@@ -581,13 +581,20 @@ orderForm.addEventListener('submit',e=>{
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 async function load(){
  try{
-  const [{data:settings},{data:products,error},{data:cats},{data:celebration}]=await Promise.all([
+  // No esperar a las decoraciones para mostrar los productos: catálogo primero.
+  const [{data:settings},{data:products,error},{data:cats}]=await Promise.all([
    supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
    supabase.from('products').select('id,name,description,price_cup,image_path,stock,category_id').eq('active',true).order('sort_order').order('name'),
-   supabase.from('categories').select('id,name').eq('active',true).order('name'),
-   supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
+   supabase.from('categories').select('id,name').eq('active',true).order('name')
   ]);
-  if(celebration)showSeasonalDecoration(celebration);
+  if(error)throw error;
+  allProducts=products||[];categories=cats||[];
+  filters.innerHTML='<button class="filter active" data-category="all">Todas las categorías</button>';
+  for(const c of categories){const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.category=c.id;b.textContent=c.name;filters.append(b);}
+  draw();renderCart();
+  // La decoración es secundaria: se carga después sin retrasar el catálogo.
+  supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
+   .then(({data})=>{if(data)showSeasonalDecoration(data);});
   if(settings){
    const heroArt=document.querySelector('.hero-art');
    if(heroArt){
@@ -598,12 +605,12 @@ async function load(){
     }else{
      heroImg.src='dona-loly-cover.svg';
     }
-    heroImg.alt='Portada de Mercadito Doña Loly';
+    heroImg.alt='Portada de Mercadito Doña Loly';heroImg.loading='eager';heroImg.decoding='async';heroImg.fetchPriority='high';
     heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);
    }
    storePhone=settings.whatsapp||fallback;
    const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
-   const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
+   const qr=document.querySelector('#footerQr');qr.loading='lazy';qr.decoding='async';qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
    document.querySelector('#footerQrLink').href=waUrl;
    document.querySelector('#footerPhone').href=waUrl;
    document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
@@ -613,11 +620,6 @@ async function load(){
    document.querySelector('#heroWhats').href='https://wa.me/'+storePhone.replace(/\D/g,'');
    document.querySelector('#floatingWhats').href=waUrl;
   }
-  if(error)throw error;
-  allProducts=products||[];categories=cats||[];
-  filters.innerHTML='<button class="filter active" data-category="all">Todas las categorías</button>';
-  for(const c of categories){const b=document.createElement('button');b.type='button';b.className='filter';b.dataset.category=c.id;b.textContent=c.name;filters.append(b);}
-  draw();renderCart();
  }catch(err){console.error(err);root.innerHTML='<div class="empty">No pudimos cargar el catálogo en este momento. Puedes consultarnos por WhatsApp.</div>';}
 }
 document.querySelector('#heroWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
