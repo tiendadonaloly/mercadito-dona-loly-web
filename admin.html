@@ -85,9 +85,9 @@ function formatCelebrationDate(value){
  const raw=String(value||'').trim();if(!raw)return 'Fecha flexible';
  const monthNames=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
  const formatOne=(month,day)=>{const m=Number(month),d=Number(day);return m>=1&&m<=12&&d>=1&&d<=31?d+' de '+monthNames[m-1]:null;};
- const range=raw.match(/^(\\d{1,2})-(\\d{1,2})\\s+(?:al|a)\\s+(\\d{1,2})-(\\d{1,2})$/i);
+ const range=raw.match(/^(\d{1,2})-(\d{1,2})\s+(?:al|a)\s+(\d{1,2})-(\d{1,2})$/i);
  if(range){const a=formatOne(range[1],range[2]),b=formatOne(range[3],range[4]);if(a&&b)return a+' al '+b;}
- const single=raw.match(/^(\\d{1,2})-(\\d{1,2})$/);
+ const single=raw.match(/^(\d{1,2})-(\d{1,2})$/);
  if(single){const formatted=formatOne(single[1],single[2]);if(formatted)return formatted;}
  return raw;
 }
