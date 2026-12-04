@@ -632,15 +632,16 @@ orderForm.addEventListener('submit',async e=>{
  const delivery=document.querySelector('input[name="delivery"]:checked').value;
  const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim(),amount=delivery==='home'?Number(cash.value):null;
  if(delivery==='home'&&(!address.value.trim()||!amount||amount<Number(document.querySelector('#cashAmount').min))){playUiSound('negative');alert('Completa la dirección y un efectivo igual o mayor al total.');return;}
+ const waWindow=window.open('about:blank','_blank');
  accountSay('Guardando tu pedido de forma segura…');
  const {data:order,error}=await supabase.rpc('create_customer_order',{p_customer_name:name,p_customer_phone:phone,p_delivery_method:delivery,p_delivery_zone:delivery==='home'?zoneSelect.value:null,p_delivery_address:delivery==='home'?address.value.trim():null,p_cash_tendered:amount,p_items:entries.map(x=>({product_id:x.product.id,quantity:x.qty}))});
- if(error){accountSay('No se pudo guardar el pedido: '+error.message);alert('No se pudo registrar el pedido. '+error.message);return;}
+ if(error){if(waWindow)waWindow.close();accountSay('No se pudo guardar el pedido: '+error.message);alert('No se pudo registrar el pedido. '+error.message);return;}
  const subtotal=Number(order.subtotal_cup),deliveryFee=Number(order.delivery_fee_cup),total=Number(order.total_cup);
  const lines=['Hola, quiero confirmar mi pedido en Mercadito Doña Loly.','Pedido: '+order.tracking_code,'',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),'Envío: '+money(deliveryFee),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
  if(delivery==='home')lines.push('Dirección: '+address.value.trim(),'Entregará: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(order.change_due_cup));
  lines.push('','Por favor, confirmen el pedido. Gracias.');
- playUiSound('success');accountSay('Pedido guardado. Código: '+order.tracking_code+'. Abriendo WhatsApp para confirmarlo.');
- window.open('https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');
+ playUiSound('success');const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));accountSay('Pedido guardado. Código: '+order.tracking_code+'.');
+ if(waWindow){waWindow.location.href=waUrl;}else{const link=document.createElement('a');link.href=waUrl;link.target='_blank';link.rel='noopener';link.textContent='Abrir WhatsApp para confirmar el pedido';accountStatus.append(document.createTextNode(' '),link);}
  Object.keys(cart).forEach(k=>delete cart[k]);renderCart();await loadCustomerOrders();
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
