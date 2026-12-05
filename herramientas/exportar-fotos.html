@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b58">
+<title>Exportar fotos · Mercadito Doña Loly</title>
+<style>
+:root{color-scheme:light;--green:#176b58;--mint:#eaf6f0;--gold:#f3bd52;--ink:#25443a;--muted:#71847b}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:#f5f8f6;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto}
+header,.panel{background:#fff;border:1px solid #e3ede7;border-radius:20px;padding:22px;box-shadow:0 10px 28px #244c3b0b}
+header{margin-bottom:16px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.15;margin:0 0 8px;color:var(--green)}
+p{margin:7px 0;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:12px;padding:13px 18px;background:var(--green);color:#fff;font:800 14px system-ui;cursor:pointer;min-height:46px}
+button.secondary{background:#edf5f0;color:var(--green);border:1px solid #d9e9df}
+button:disabled{opacity:.55;cursor:wait}
+#status{padding:12px 14px;border-radius:12px;background:#f2f7f4;color:#35594a;font-weight:700}
+#status.error{background:#fff1ed;color:#9c4635}
+#status.success{background:#e8f7ee;color:#176b48}
+#progress{height:9px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#16836d,#f3bd52);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:18px}
+figure{margin:0;padding:9px;border:1px solid #e7eee9;border-radius:13px;background:#fff;min-width:0}
+figure img{width:100%;height:116px;object-fit:contain;background:#f5f8f6;border-radius:9px}
+figcaption{font-size:11px;font-weight:750;color:#476458;margin-top:7px;overflow-wrap:anywhere}
+small{display:block;color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:520px){body{padding:13px 10px}.panel,header{padding:16px;border-radius:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}figure img{height:105px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Exportador de fotografías</h1>
+<p>Mercadito Doña Loly · Herramienta de lectura: no modifica productos ni elimina archivos.</p>
+</header>
+<section class="panel">
+<p>Esta página consulta los productos activos y prepara un ZIP con sus fotografías originales del almacenamiento público de la tienda.</p>
+<div class="actions">
+<button id="load" type="button">Cargar fotografías</button>
+<button id="download" class="secondary" type="button" disabled>Descargar todas en ZIP</button>
+</div>
+<div id="status" role="status" aria-live="polite">Pulsa «Cargar fotografías» para comenzar.</div>
+<div id="progress" aria-hidden="true"><div id="bar"></div></div>
+<div id="gallery" class="grid"></div>
+<small>Nota: las fotos de este catálogo ya son públicas en la tienda. El ZIP se genera en tu navegador y se guarda en tu dispositivo; esta herramienta no envía los archivos a ChatGPT ni a terceros.</small>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
+
+const supabase = createClient(
+  'https://apxoykrfasxgurysnqen.supabase.co',
+  'sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki'
+);
+const loadButton = document.querySelector('#load');
+const downloadButton = document.querySelector('#download');
+const statusBox = document.querySelector('#status');
+const gallery = document.querySelector('#gallery');
+const bar = document.querySelector('#bar');
+let products = [];
+
+function setStatus(message, type='') {
+  statusBox.textContent = message;
+  statusBox.className = type;
+}
+function safeName(value) {
+  return String(value || 'producto').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-|-$/g,'').slice(0,70) || 'producto';
+}
+function extensionFrom(path, type='') {
+  const ext = String(path).split('.').pop().split('?')[0].toLowerCase();
+  if (/^(jpg|jpeg|png|webp|gif|avif)$/.test(ext)) return ext === 'jpeg' ? 'jpg' : ext;
+  if (type.includes('png')) return 'png';
+  if (type.includes('webp')) return 'webp';
+  if (type.includes('gif')) return 'gif';
+  return 'jpg';
+}
+async function loadProducts() {
+  loadButton.disabled = true;
+  downloadButton.disabled = true;
+  gallery.replaceChildren();
+  bar.style.width = '0%';
+  setStatus('Consultando el catálogo…');
+  try {
+    const { data, error } = await supabase.from('products')
+      .select('id,name,image_path')
+      .eq('active', true)
+      .not('image_path', 'is', null)
+      .order('name');
+    if (error) throw error;
+    products = (data || []).filter(p => typeof p.image_path === 'string' && p.image_path.trim());
+    if (!products.length) {
+      setStatus('No se encontraron fotografías asociadas a productos activos.', 'error');
+      return;
+    }
+    for (const product of products) {
+      const { data: publicData } = supabase.storage.from('store-images').getPublicUrl(product.image_path);
+      const figure = document.createElement('figure');
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = product.name || 'Fotografía del producto';
+      img.src = publicData.publicUrl;
+      const caption = document.createElement('figcaption');
+      caption.textContent = product.name || 'Producto sin nombre';
+      figure.append(img, caption);
+      gallery.append(figure);
+    }
+    downloadButton.disabled = false;
+    setStatus('Listo: ' + products.length + ' productos con fotografía. Puedes descargar el ZIP.');
+  } catch (error) {
+    console.error(error);
+    setStatus('No se pudo consultar el catálogo: ' + (error.message || 'error de conexión'), 'error');
+  } finally {
+    loadButton.disabled = false;
+  }
+}
+async function downloadZip() {
+  if (!products.length) return;
+  downloadButton.disabled = true;
+  loadButton.disabled = true;
+  bar.style.width = '0%';
+  const zip = new JSZip();
+  const folder = zip.folder('fotos-mercadito-dona-loly');
+  const failed = [];
+  let done = 0;
+  setStatus('Descargando las fotografías desde Supabase…');
+  for (const product of products) {
+    try {
+      const { data: publicData } = supabase.storage.from('store-images').getPublicUrl(product.image_path);
+      const response = await fetch(publicData.publicUrl, { mode: 'cors', cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const blob = await response.blob();
+      const ext = extensionFrom(product.image_path, blob.type);
+      folder.file(String(product.id) + '-' + safeName(product.name) + '.' + ext, blob);
+    } catch (error) {
+      failed.push((product.name || product.id) + ': ' + (error.message || 'no disponible'));
+    }
+    done++;
+    bar.style.width = Math.round(done / products.length * 100) + '%';
+    setStatus('Procesadas ' + done + ' de ' + products.length + ' fotografías…');
+  }
+  try {
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fotos-mercadito-dona-loly.zip';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (failed.length) {
+      setStatus('ZIP creado. ' + (products.length - failed.length) + ' fotos incluidas; ' + failed.length + ' no se pudieron descargar: ' + failed.join(' · '), 'error');
+    } else {
+      setStatus('¡Listo! Se descargó el ZIP con las ' + products.length + ' fotografías originales.', 'success');
+    }
+  } catch (error) {
+    console.error(error);
+    setStatus('Las fotos se consultaron, pero no se pudo crear el ZIP: ' + (error.message || 'error'), 'error');
+  } finally {
+    downloadButton.disabled = false;
+    loadButton.disabled = false;
+  }
+}
+loadButton.addEventListener('click', loadProducts);
+downloadButton.addEventListener('click', downloadZip);
+</script>
+</body>
+</html>
