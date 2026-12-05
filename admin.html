@@ -67,8 +67,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  },true);
 });
 </script>
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const createClient=window.supabase&&window.supabase.createClient;
+if(!createClient){const st=document.getElementById('loginStatus');if(st){st.textContent='No se pudo cargar la biblioteca de acceso. Comprueba tu conexión a Internet e inténtalo más tarde.';st.classList.remove('hidden');}}
 const sb=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const $=id=>document.getElementById(id);
 const say=(msg)=>{$('status').textContent=msg;$('status').classList.remove('hidden')};
