@@ -558,6 +558,59 @@ footer strong{color:#176b58}
   .promo-ribbon>div{transition:none}
 }
 </style>
+
+<style id="product-photo-presentation">
+/* Marco uniforme, ligero y elegante para las fotos del catálogo */
+.pic{
+  position:relative;
+  isolation:isolate;
+  background:linear-gradient(145deg,#fbfaf5 0%,#eef4ed 100%);
+  border:1px solid #e4ebe2;
+  border-radius:13px;
+}
+.pic:after{
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:1px solid #ffffffb8;
+  border-radius:9px;
+  pointer-events:none;
+  z-index:0;
+}
+.pic img{
+  position:relative;
+  z-index:1;
+  display:block;
+  object-fit:contain!important;
+  object-position:center;
+  padding:9px;
+  transition:transform .22s ease;
+}
+.pic[data-product-id]:hover img{transform:scale(1.035)!important}
+.pic .stock-pill,.pic .featured-pill{z-index:2}
+.pic.image-missing{
+  background:radial-gradient(circle at 50% 40%,#fff 0%,#f0f5ef 72%);
+  color:#8ca293;
+}
+.image-fallback{
+  position:relative;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:58px;height:58px;
+  border-radius:18px;
+  background:#e6f0e8;
+  font-size:30px;
+  box-shadow:0 5px 16px #244c3b10;
+}
+@media(max-width:760px){
+  .pic{border-radius:12px}
+  .pic img{padding:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pic img{transition:none}
+}
+</style>
 </head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
@@ -701,7 +754,7 @@ function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')retur
 function productCard(p){
  const card=document.createElement('article');card.className='card';
  const pic=document.createElement('div');pic.className='pic';pic.dataset.productId=p.id;pic.tabIndex=0;pic.setAttribute('role','button');pic.setAttribute('aria-label','Ver foto y detalles de '+p.name);pic.title='Toca para ver la foto y los detalles';
- if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;pic.append(img);}else{pic.textContent='🛍️';pic.style.fontSize='42px';}
+ if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.remove();pic.classList.add('image-missing');const fallback=document.createElement('span');fallback.className='image-fallback';fallback.textContent='🛍️';pic.prepend(fallback);},{once:true});pic.append(img);}else{pic.classList.add('image-missing');const fallback=document.createElement('span');fallback.className='image-fallback';fallback.textContent='🛍️';pic.append(fallback);}
  const stock=stockInfo(p);const pill=document.createElement('span');pill.className='stock-pill '+stock.cls; pill.textContent=stock.label;pic.append(pill);if(p.featured){const featured=document.createElement('span');featured.className='featured-pill';featured.textContent='★ Destacado';pic.append(featured);}
  const h=document.createElement('h3');h.textContent=p.name;
  const d=document.createElement('div');d.className='detail';d.textContent=p.description||'';
