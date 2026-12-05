@@ -330,6 +330,22 @@ footer strong{color:#176b58}
  <a class="admin-entry" href="admin.html" aria-label="Abrir panel de control"><span>⚙</span><span class="admin-entry-label">Panel de control</span></a>
  <div class="header-actions"><a class="header-help" href="https://wa.me/5352783094" id="headerWhats" target="_blank" rel="noopener">Ayuda <span>↗</span></a><button class="top" id="cartJump" type="button">🛒 <span>Carrito</span> (0)</button></div>
 </header>
+<section class="rates-section" id="rates">
+<div class="rates-card">
+  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
+  <div class="rates-grid">
+    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
+  </div>
+  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
+</div>
+<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
+<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
+<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
+<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
+</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
+
 <section class="hero store-hero">
  <div class="hero-copy"><div class="kicker"><span class="live-dot"></span> BIENVENIDOS A DOÑA LOLY</div>
  <h1>Todo lo que tu hogar necesita, <em>más cerca de ti.</em></h1>
@@ -368,21 +384,7 @@ footer strong{color:#176b58}
 <button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
 </section>
-<section class="rates-section" id="rates">
-<div class="rates-card">
-  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
-  <div class="rates-grid">
-    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
-  </div>
-  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
-</div>
-<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
-<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
-<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
-<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
-</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
+
 <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div class="modal-image" id="modalImage">🛍️</div><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-price" id="modalPrice"></div><div id="modalStock"></div><button class="checkout" id="modalAdd" type="button">Añadir al carrito</button></div></div>
 <a class="float-wa" id="floatingWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener"><span>☏</span><span class="wa-label">¿Necesitas ayuda? WhatsApp</span></a>
 <footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
