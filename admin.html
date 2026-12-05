@@ -23,6 +23,12 @@
 <section class="panel"><h2>Datos de la tienda</h2><div class="row"><div><label>Nombre de la tienda</label><input id="sName"></div><div><label>Frase corta</label><input id="sTagline"></div><div><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="+5352783094"></div></div><div class="actions"><button id="saveSettings">Guardar datos</button></div></section>
 <section class="panel" id="deliverySettingsPanel"><h2>Información de entrega y recogida</h2><p class="muted">Estos datos aparecerán en la tienda. Escribe solo las zonas y condiciones que realmente ofreces.</p><div class="row"><div><label>Zonas de reparto</label><textarea id="sDeliveryZones" placeholder="Ej. Repartimos en... "></textarea></div><div><label>Horarios de entrega</label><textarea id="sDeliveryHours" placeholder="Ej. Lunes a sábado, de... "></textarea></div><div><label>Precio por zona (una zona por línea)</label><textarea id="sDeliveryZoneFees" placeholder="Cojímar: 200&#10;Camilo: 400&#10;Bahía: 400"></textarea><small class="muted">Escribe cada zona y su precio en CUP, por ejemplo: Cojímar: 200</small></div><div><label>Información de recogida</label><textarea id="sPickupInfo" placeholder="Dirección o instrucciones para recoger"></textarea></div></div><label>Detalles adicionales para el cliente</label><textarea id="sDeliveryInfo" placeholder="Cómo se confirma el pedido, tiempos aproximados, condiciones..."></textarea><div class="actions"><button id="saveDeliverySettings">Guardar información de entrega</button></div><div id="deliverySettingsStatus" class="status hidden"></div></section>
 
+<section class="panel" id="reviewsAdminPanel">
+ <h2>Opiniones de clientes</h2>
+ <p class="muted">Revisa las valoraciones antes de publicarlas. Solo las opiniones aprobadas aparecerán en la tienda.</p>
+ <div class="stats-grid"><div class="stat"><span>Pendientes de revisión</span><strong id="reviewsPendingCount">—</strong></div><div class="stat"><span>Publicadas</span><strong id="reviewsApprovedCount">—</strong></div></div>
+ <div id="adminReviewsList" class="celebration-list"><p class="muted">Cargando opiniones…</p></div>
+</section>
 <section class="panel" id="celebrationsPanel">
  <h2>Temporadas y celebraciones</h2>
  <p class="muted">Elige una celebración para mostrar una decoración discreta en la tienda. Solo puede haber una activa a la vez. Puedes apagarla cuando quieras.</p>
@@ -96,11 +102,48 @@ $('logout').onclick=async()=>{await sb.auth.signOut();location.reload();};
 $('refresh').onclick=boot;
 $('analyticsRange').onchange=loadAnalytics;$('refreshAnalytics').onclick=async()=>{await loadAnalytics();await loadSales();};
 $('addSale').onclick=async()=>{const amount=Number($('saleAmount').value);if($('saleAmount').value===''||!Number.isFinite(amount)||amount<0){say('Escribe un importe válido.');return;}const {error}=await sb.from('sales_records').insert({amount_cup:amount,status:$('saleStatus').value,note:$('saleNote').value.trim()});if(error){say(error.message);return;}say('Registro guardado.');$('saleAmount').value='';$('saleNote').value='';await loadAnalytics();await loadSales();};
+async function loadReviews(){
+ const host=$('adminReviewsList');host.innerHTML='<p class="muted">Cargando opiniones…</p>';
+ const {data,error}=await sb.from('customer_reviews').select('id,display_name,rating,comment,status,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='No se pudieron cargar las opiniones: '+error.message;return;}
+ const rows=data||[];
+ $('reviewsPendingCount').textContent=rows.filter(r=>r.status==='pending').length;
+ $('reviewsApprovedCount').textContent=rows.filter(r=>r.status==='approved').length;
+ host.innerHTML='';
+ if(!rows.length){host.textContent='Todavía no hay valoraciones recibidas.';return;}
+ for(const r of rows){
+  const item=document.createElement('article');item.className='celebration-item';
+  const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+  const title=document.createElement('strong');title.textContent=(r.display_name||'Cliente')+' · '+'★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating));
+  const comment=document.createElement('p');comment.style.cssText='margin:6px 0;color:#526057;font-size:13px;overflow-wrap:anywhere';comment.textContent=r.comment;
+  const meta=document.createElement('small');meta.textContent=new Intl.DateTimeFormat('es-CU',{dateStyle:'medium',timeStyle:'short'}).format(new Date(r.created_at))+' · '+(r.status==='pending'?'Pendiente':r.status==='approved'?'Publicada':'Rechazada');
+  info.append(title,comment,meta);item.append(info);
+  if(r.status!=='approved'){
+   const actions=document.createElement('div');actions.className='actions';
+   const approve=document.createElement('button');approve.type='button';approve.textContent='Publicar';approve.dataset.reviewId=r.id;approve.dataset.reviewStatus='approved';
+   actions.append(approve);
+   if(r.status==='pending'){const reject=document.createElement('button');reject.type='button';reject.className='danger';reject.textContent='Rechazar';reject.dataset.reviewId=r.id;reject.dataset.reviewStatus='rejected';actions.append(reject);}
+   item.append(actions);
+  }else{
+   const actions=document.createElement('div');actions.className='actions';
+   const hide=document.createElement('button');hide.type='button';hide.className='secondary';hide.textContent='Retirar publicación';hide.dataset.reviewId=r.id;hide.dataset.reviewStatus='rejected';actions.append(hide);item.append(actions);
+  }
+  host.append(item);
+ }
+}
+$('adminReviewsList').addEventListener('click',async e=>{
+ const button=e.target.closest('button[data-review-id]');if(!button)return;
+ button.disabled=true;
+ const {error}=await sb.from('customer_reviews').update({status:button.dataset.reviewStatus}).eq('id',button.dataset.reviewId);
+ if(error){say('No se pudo actualizar la opinión: '+error.message);button.disabled=false;return;}
+ say(button.dataset.reviewStatus==='approved'?'Opinión publicada en la tienda.':'Opinión retirada o rechazada.');
+ await loadReviews();
+});
 async function boot(){
  const {data:{user}}=await sb.auth.getUser();if(!user){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
  const {data:membership,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!membership){await sb.auth.signOut();loginSay('Este usuario todavía no tiene permiso de administrador. Debe añadirse a la tabla admins desde Supabase.');return;}
- $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadCelebrations()]);
+ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadCelebrations(),loadReviews()]);
 }
 let currentHeroPath=null,heroPreviewUrl=null;
 function heroSay(message){$('heroImageStatus').textContent=message;$('heroImageStatus').classList.remove('hidden');}
