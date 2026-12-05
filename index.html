@@ -434,6 +434,38 @@ footer strong{color:#176b58}
 }
 </style>
 
+
+<style id="mobile-category-navigation">
+/* Navegación por categorías optimizada para pantallas táctiles */
+@media(max-width:760px){
+ #filters{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+  gap:8px;padding:7px 2px 12px;margin:0 -1px 5px;
+  scroll-snap-type:x proximity;scroll-padding-inline:8px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  scrollbar-width:none;
+ }
+ #filters::-webkit-scrollbar{display:none}
+ #filters .filter{
+  flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;
+  min-height:40px;padding:9px 13px;border-radius:999px;
+  font-size:11px;line-height:1.2;
+ }
+ #filters .filter.active{box-shadow:0 4px 11px #16836d2a}
+ #productSearch{min-height:48px}
+ #catalog{scroll-margin-top:76px}
+ .category-block{scroll-margin-top:78px}
+ .catalog-count{font-variant-numeric:tabular-nums}
+}
+@media(max-width:360px){
+ #filters{gap:6px}
+ #filters .filter{padding:8px 11px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ #filters{scroll-behavior:auto}
+}
+</style>
+
 </head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
