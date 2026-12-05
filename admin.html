@@ -5,12 +5,16 @@
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}.stat{padding:14px;background:#edf4ee;border:1px solid #dce8dd;border-radius:11px}.stat span{display:block;color:#607267;font-size:12px}.stat strong{display:block;color:var(--g);font-size:23px;margin-top:5px}.chart-wrap{height:260px;position:relative;margin:16px 0}.sales-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px}
 
 /* Control de celebraciones */
-.celebration-form{display:grid;gap:12px}.celebration-list{display:grid;gap:10px;margin-top:16px}
-.celebration-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e5e7df;border-radius:12px;background:#fffefa}
-.celebration-item strong{display:block;color:var(--g);margin-bottom:4px}.celebration-item small{color:#718076}
-.celebration-item .actions{margin:0}.celebration-item.active{border-color:#b9d7c1;background:#f2f8f2}
-.celebration-active{display:inline-block;padding:4px 8px;border-radius:999px;background:#dff1e3;color:#176443;font-size:11px;font-weight:800}
-@media(max-width:600px){.celebration-item{align-items:flex-start;flex-direction:column}.celebration-item .actions{width:100%}.celebration-item .actions button{flex:1}}
+.celebration-form{display:grid;gap:12px}.celebration-list{display:grid;gap:8px;margin-top:14px}
+.celebration-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e7e9e2;border-radius:12px;background:#fff;min-width:0;transition:border-color .15s,background .15s}
+.celebration-item strong{display:block;color:var(--g);font-size:14px;line-height:1.3;margin:0 0 3px}.celebration-item small{display:block;color:#718076;font-size:12px;line-height:1.4}
+.celebration-item .actions{margin:0;gap:6px;flex-wrap:nowrap}.celebration-item .actions button{padding:8px 11px;font-size:12px;white-space:nowrap}
+.celebration-item.active{border-color:#b9d7c1;background:#f7fbf7}
+.celebration-active{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#e5f3e8;color:#176443;font-size:10px;font-weight:800;white-space:nowrap}
+.celebration-info{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.celebration-mini-art{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:11px;background:#edf4ee;color:var(--g);font-size:20px;box-shadow:none}
+.celebration-info > div{min-width:0}
+@media(max-width:600px){.celebration-item{align-items:center;flex-wrap:wrap;padding:10px}.celebration-info{flex:1 1 100%}.celebration-item .actions{width:100%;justify-content:flex-end}.celebration-item .actions button{flex:0 1 auto}}
 \n/* Herramientas de búsqueda y filtros del inventario */
 .product-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.55fr);gap:8px 12px;align-items:center;margin:12px 0 16px;padding:13px;background:#f7f8f3;border:1px solid #e5e8df;border-radius:12px}.product-search-label{font-size:12px;font-weight:800;color:#42594a;margin:0}.product-tools input,.product-tools select{min-height:44px}.product-tools input:focus,.product-tools select:focus{outline:3px solid #23875a24;border-color:#23875a}.product{min-width:0}.product .grow{min-width:0}.product .grow strong{display:block;overflow-wrap:anywhere}.product .actions{margin-top:0}@media(max-width:560px){.product-tools{grid-template-columns:1fr;gap:6px}.product{align-items:flex-start;flex-wrap:wrap}.product .grow{flex:1}.product .actions{width:100%;margin-left:78px}.product .actions button{flex:1}}
 </style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style id="celebrationMiniArtStyles">.celebration-info{display:flex;align-items:center;gap:10px}.celebration-mini-art{display:grid;place-items:center;min-width:104px;min-height:66px;padding:8px;border-radius:10px;background:linear-gradient(135deg,#103d2c,#27845d);color:white;font-size:21px;box-shadow:0 3px 10px #123b2b18}@media(max-width:600px){.celebration-info{align-items:flex-start;flex-wrap:wrap}.celebration-mini-art{width:100%;font-size:25px}}</style></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
@@ -174,9 +178,12 @@ async function loadCelebrations(){
  if(!data?.length){list.innerHTML='<p class="muted">Todavía no hay celebraciones.</p>';return;}
  for(const item of data){
   const row=document.createElement('div');row.className='celebration-item'+(item.is_active?' active':'');
-  const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.name;
+  const info=document.createElement('div');info.className='celebration-info';
+  const title=document.createElement('strong');title.textContent=item.name;
   const meta=document.createElement('small');meta.textContent=formatCelebrationDate(item.celebration_date)+' · '+item.decoration_theme;
-  const art=document.createElement('span');art.className='celebration-mini-art';art.textContent=({navidad:'🎄 👶 🐑', 'ano-nuevo':'🎆 🕛 ✨', romantico:'❤️ 💑 🌹', madres:'💐 💗 🌸', padres:'👨‍👧 🎁 💙', patrio:'🇨🇺 ⭐ 🌿', halloween:'🎃 🦇 👻', escolar:'🎒 📚 ✏️', verano:'☀️ 🌻 🦋'}[item.decoration_theme]||'🎉 🎁 ✨');info.className='celebration-info';info.append(art,title,meta);if(item.is_active){const badge=document.createElement('span');badge.className='celebration-active';badge.textContent='ACTIVA EN LA TIENDA';info.append(document.createTextNode(' '),badge);}
+  const copy=document.createElement('div');copy.append(title,meta);
+  const art=document.createElement('span');art.className='celebration-mini-art';art.textContent=({navidad:'🎄', 'ano-nuevo':'✨', romantico:'❤️', madres:'💐', padres:'🎁', patrio:'🇨🇺', halloween:'🎃', escolar:'📚', verano:'☀️'}[item.decoration_theme]||'🎉');info.append(art,copy);
+  if(item.is_active){const badge=document.createElement('span');badge.className='celebration-active';badge.textContent='ACTIVA';copy.append(badge);}
   const actions=document.createElement('div');actions.className='actions';
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_active?'Desactivar':'Activar';toggle.className=item.is_active?'secondary':'';
   toggle.onclick=()=>setCelebrationActive(item);
