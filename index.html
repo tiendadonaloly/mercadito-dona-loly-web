@@ -145,7 +145,7 @@ footer{padding-top:36px}
   .rates-foot{padding:7px 9px;font-size:9px}
 }
 
-</style>
+\n/* Accesibilidad y estados útiles del catálogo */\n#products{scroll-margin-top:96px}.empty p{margin:8px 0 13px;line-height:1.5}.clear-search{border:1px solid #176443;border-radius:9px;padding:10px 15px;background:#176443;color:#fff;font-weight:800;cursor:pointer}.clear-search:focus-visible,.filter:focus-visible,.add-cart:focus-visible,.detail-link:focus-visible{outline:3px solid #d8b56d;outline-offset:3px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.pic img,.filter{transition:none!important}}\n</style>
 
 <style>
 /* Nueva identidad visual: supermercado digital fresco y luminoso */
@@ -787,7 +787,7 @@ function draw(){
   group.products.forEach(p=>grid.append(productCard(p)));
   section.append(title,grid);root.append(section);
  }
- if(!root.children.length)root.innerHTML='<div class="empty">'+(query?'No encontramos productos con esa búsqueda. Prueba con otra palabra.':'No hay productos disponibles por el momento.')+'</div>';
+ if(!root.children.length)root.innerHTML=query?'<div class="empty"><strong>No encontramos productos con esa búsqueda.</strong><p>Prueba con otra palabra o limpia el buscador para ver todo el catálogo.</p><button type="button" class="clear-search">Limpiar búsqueda</button></div>':'<div class="empty">No hay productos disponibles por el momento. Puedes consultarnos por WhatsApp.</div>';
 }
 document.querySelector('#shareCart').addEventListener('click',()=>{const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){alert('Añade productos al carrito antes de compartirlo.');return;}const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);const lines=['Hola, te comparto mi carrito de Mercadito Doña Loly:','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal: '+money(subtotal),'','Tienda: '+location.href];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');});
 document.querySelector('#clearCart').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(!confirm('¿Seguro que quieres vaciar todo el carrito?'))return;for(const id of Object.keys(cart))delete cart[id];renderCart();playUiSound('cart');});
@@ -872,6 +872,7 @@ function changeCart(id,delta){
 }
 document.querySelector('#productSearch').addEventListener('input',draw);
 root.addEventListener('click',e=>{
+ const clearSearch=e.target.closest('.clear-search');if(clearSearch){const search=document.querySelector('#productSearch');search.value='';activeCategory='all';filters.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.category==='all'));draw();search.focus();return;}
  const photo=e.target.closest('.pic[data-product-id]');
  if(photo){const p=allProducts.find(x=>String(x.id)===photo.dataset.productId);if(p)openProduct(p);return;}
  const detail=e.target.closest('button[data-details]');
