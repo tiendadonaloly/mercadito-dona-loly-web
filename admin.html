@@ -11,7 +11,7 @@
 .celebration-item .actions{margin:0}.celebration-item.active{border-color:#b9d7c1;background:#f2f8f2}
 .celebration-active{display:inline-block;padding:4px 8px;border-radius:999px;background:#dff1e3;color:#176443;font-size:11px;font-weight:800}
 @media(max-width:600px){.celebration-item{align-items:flex-start;flex-direction:column}.celebration-item .actions{width:100%}.celebration-item .actions button{flex:1}}
-</style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
+</style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style id="celebrationMiniArtStyles">.celebration-info{display:flex;align-items:center;gap:10px}.celebration-mini-art{display:grid;place-items:center;min-width:104px;min-height:66px;padding:8px;border-radius:10px;background:linear-gradient(135deg,#103d2c,#27845d);color:white;font-size:21px;box-shadow:0 3px 10px #123b2b18}@media(max-width:600px){.celebration-info{align-items:flex-start;flex-wrap:wrap}.celebration-mini-art{width:100%;font-size:25px}}</style></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
 <main>
 <section class="panel" id="loginPanel"><h2>Acceso de administración</h2><p class="muted">Entra con el correo y la contraseña que registres en la autenticación de Supabase.</p><label>Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo"><br><br><label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="actions"><button id="login">Entrar</button></div><div id="loginStatus" class="status hidden"></div></section>
 <div id="dashboard" class="hidden">
@@ -102,7 +102,7 @@ async function loadCelebrations(){
   const row=document.createElement('div');row.className='celebration-item'+(item.is_active?' active':'');
   const info=document.createElement('div');const title=document.createElement('strong');title.textContent=item.name;
   const meta=document.createElement('small');meta.textContent=formatCelebrationDate(item.celebration_date)+' · '+item.decoration_theme;
-  info.append(title,meta);if(item.is_active){const badge=document.createElement('span');badge.className='celebration-active';badge.textContent='ACTIVA EN LA TIENDA';info.append(document.createTextNode(' '),badge);}
+  const art=document.createElement('span');art.className='celebration-mini-art';art.textContent=({navidad:'🎄 👶 🐑', 'ano-nuevo':'🎆 🕛 ✨', romantico:'❤️ 💑 🌹', madres:'💐 💗 🌸', padres:'👨‍👧 🎁 💙', patrio:'🇨🇺 ⭐ 🌿', halloween:'🎃 🦇 👻', escolar:'🎒 📚 ✏️', verano:'☀️ 🌻 🦋'}[item.decoration_theme]||'🎉 🎁 ✨');info.className='celebration-info';info.append(art,title,meta);if(item.is_active){const badge=document.createElement('span');badge.className='celebration-active';badge.textContent='ACTIVA EN LA TIENDA';info.append(document.createTextNode(' '),badge);}
   const actions=document.createElement('div');actions.className='actions';
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=item.is_active?'Desactivar':'Activar';toggle.className=item.is_active?'secondary':'';
   toggle.onclick=()=>setCelebrationActive(item);
