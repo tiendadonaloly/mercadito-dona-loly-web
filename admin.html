@@ -67,10 +67,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  },true);
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2&quot;><\/script>')"></script>
 <script>
 const createClient=window.supabase&&window.supabase.createClient;
-if(!createClient){const st=document.getElementById('loginStatus');if(st){st.textContent='No se pudo cargar la biblioteca de acceso. Comprueba tu conexión a Internet e inténtalo más tarde.';st.classList.remove('hidden');}}
+if(!createClient){const st=document.getElementById('loginStatus');if(st){st.textContent='No se pudo cargar el sistema de acceso. Comprueba tu conexión a Internet y vuelve a cargar esta página.';st.classList.remove('hidden');}throw new Error('No se pudo cargar Supabase JS desde los servidores disponibles.');}
 const sb=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const $=id=>document.getElementById(id);
 const say=(msg)=>{$('status').textContent=msg;$('status').classList.remove('hidden')};
