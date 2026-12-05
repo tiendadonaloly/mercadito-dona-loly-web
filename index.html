@@ -12,7 +12,7 @@
 .review-form input,.review-form select,.review-form textarea{width:100%;padding:12px;border:1px solid #d7e4dc;border-radius:10px;background:#fff;color:#233b37;font:inherit;font-size:14px}
 .review-form textarea{min-height:100px;resize:vertical}
 .review-submit{border:0;border-radius:11px;padding:14px;background:#16836d;color:#fff;font-weight:900;font-size:14px;cursor:pointer}
-.review-privacy{margin:0;color:#748783;font-size:11px;line-height:1.5}
+.review-privacy{margin:0;color:#748783;font-size:11px;line-height:1.5}.review-summary{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0 0 16px;background:#f3f8f3;border:1px solid #dcebe0;border-radius:14px}.review-summary>strong{font:800 34px Georgia,serif;color:#176b58}.review-summary>span{display:grid;gap:3px}.review-stars{color:#d3a43c;letter-spacing:2px;font-size:19px}.review-summary small{color:#748783;font-size:11px}.review-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}.review-card{padding:15px;border:1px solid #e5ece5;border-radius:13px;background:#fffefa}.review-card-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.review-card strong{color:#35564a;font-size:13px}.review-card p{margin:9px 0 0;color:#53665b;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.review-date{display:block;margin-top:9px;color:#89958c;font-size:10px}.review-form h3{margin:0;color:#176b58;font:700 19px Georgia,serif}.review-feedback{margin:0;color:#176b58;font-size:12px;font-weight:700;min-height:16px}
 @media(max-width:650px){.reviews-section{margin:18px 3%;padding:20px 15px}.reviews-section h2{font-size:23px}}
 </style>
 
@@ -695,8 +695,10 @@ footer strong{color:#176b58}
 <section class="reviews-section" id="customerReviews" aria-labelledby="reviewsTitle">
  <h2 id="reviewsTitle">⭐ Nuestros clientes opinan</h2>
  <p class="reviews-intro">Tu experiencia nos ayuda a seguir mejorando. Cuéntanos cómo fue tu compra en Mercadito Doña Loly.</p>
- <div class="reviews-empty">¡Queremos conocer tu opinión! Las valoraciones se publicarán aquí después de revisarlas.</div>
+ <div class="review-summary" id="reviewSummary"><strong id="reviewAverage">—</strong><span><span class="review-stars" id="reviewAverageStars">☆☆☆☆☆</span><small id="reviewCount">Todavía no hay valoraciones publicadas</small></span></div>
+ <div class="review-list" id="reviewList"><div class="reviews-empty">Cargando opiniones…</div></div>
  <form class="review-form" id="customerReviewForm">
+  <h3>Comparte tu experiencia</h3>
   <label>Tu valoración
    <select id="reviewRating" required>
     <option value="">Selecciona las estrellas</option>
@@ -713,8 +715,9 @@ footer strong{color:#176b58}
   <label>Tu comentario
    <textarea id="reviewComment" maxlength="300" required placeholder="Cuéntanos sobre la atención, los productos o la entrega…"></textarea>
   </label>
-  <button class="review-submit" type="submit">Enviar opinión por WhatsApp</button>
-  <p class="review-privacy">No solicitamos tu teléfono ni otros datos personales. WhatsApp se abrirá con tu opinión preparada para que decidas si deseas enviarla. Las opiniones se revisarán antes de publicarse.</p>
+  <button class="review-submit" type="submit">Enviar valoración</button>
+  <p class="review-privacy">Tu opinión quedará pendiente de revisión antes de publicarse. No pedimos tu teléfono ni otros datos personales.</p>
+  <p class="review-feedback" id="reviewFeedback" role="status" aria-live="polite"></p>
  </form>
 </section>
 
@@ -1078,16 +1081,45 @@ async function load(){
 }
 document.querySelector('#heroWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
 
-document.querySelector('#customerReviewForm').addEventListener('submit',e=>{
+async function loadCustomerReviews(){
+ const list=document.querySelector('#reviewList');
+ try{
+  const {data,error}=await supabase.from('customer_reviews').select('display_name,rating,comment,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  const rows=data||[],count=rows.length,avg=count?rows.reduce((sum,r)=>sum+Number(r.rating),0)/count:0;
+  document.querySelector('#reviewAverage').textContent=count?avg.toFixed(1).replace('.',',')+'/5':'—';
+  document.querySelector('#reviewAverageStars').textContent='★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg));
+  document.querySelector('#reviewCount').textContent=count===0?'Todavía no hay valoraciones publicadas':count+' opinión'+(count===1?' publicada':'es publicadas');
+  list.innerHTML='';
+  if(!count){list.innerHTML='<div class="reviews-empty">Aún no hay opiniones publicadas. ¡Sé la primera persona en compartir su experiencia!</div>';return;}
+  for(const r of rows){
+   const card=document.createElement('article');card.className='review-card';
+   const head=document.createElement('div');head.className='review-card-head';
+   const who=document.createElement('strong');who.textContent=r.display_name||'Cliente';
+   const stars=document.createElement('span');stars.className='review-stars';stars.textContent='★'.repeat(Number(r.rating))+'☆'.repeat(5-Number(r.rating));
+   head.append(who,stars);
+   const comment=document.createElement('p');comment.textContent=r.comment;
+   const date=document.createElement('small');date.className='review-date';date.textContent=new Intl.DateTimeFormat('es-CU',{dateStyle:'medium'}).format(new Date(r.created_at));
+   card.append(head,comment,date);list.append(card);
+  }
+ }catch(err){console.warn('No se pudieron cargar las opiniones:',err);list.innerHTML='<div class="reviews-empty">No pudimos cargar las opiniones en este momento. Inténtalo más tarde.</div>';}
+}
+document.querySelector('#customerReviewForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const rating=document.querySelector('#reviewRating').value;
- const name=document.querySelector('#reviewName').value.trim()||'Prefiero no indicar mi nombre';
- const comment=document.querySelector('#reviewComment').value.trim();
- if(!rating||!comment)return;
- const stars='★'.repeat(Number(rating))+'☆'.repeat(5-Number(rating));
- const message=['Hola, quiero compartir mi opinión sobre Mercadito Doña Loly.','', 'Valoración: '+stars+' ('+rating+'/5)','Nombre o iniciales: '+name,'Comentario: '+comment,'','Esta opinión queda pendiente de revisión antes de publicarse.'].join('\n');
- window.open('https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(message),'_blank','noopener');
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),feedback=document.querySelector('#reviewFeedback');
+ const rating=Number(document.querySelector('#reviewRating').value);
+ const name=document.querySelector('#reviewName').value.trim().slice(0,40)||'Cliente';
+ const comment=document.querySelector('#reviewComment').value.trim().slice(0,300);
+ if(!rating||rating<1||rating>5||comment.length<5){feedback.textContent='Selecciona las estrellas y escribe un comentario de al menos 5 caracteres.';return;}
+ button.disabled=true;button.textContent='Enviando…';feedback.textContent='';
+ try{
+  const {error}=await supabase.from('customer_reviews').insert({display_name:name,rating,comment,status:'pending'});
+  if(error)throw error;
+  form.reset();feedback.textContent='¡Gracias! Recibimos tu opinión. Se publicará después de revisarla.';
+ }catch(err){console.error('Error enviando valoración:',err);feedback.textContent='No pudimos enviar tu opinión. Comprueba tu conexión e inténtalo de nuevo.';}
+ finally{button.disabled=false;button.textContent='Enviar valoración';}
 });
+
 
 load();
 </script>
