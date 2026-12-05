@@ -382,6 +382,58 @@ footer strong{color:#176b58}
  .price{font-size:12px}
 }
 </style>
+
+<style id="cart-checkout-polish">
+/* Carrito más claro y cómodo, sin alterar cálculos ni el envío del pedido */
+.cart-panel{padding:clamp(15px,2.5vw,25px);scroll-margin-top:90px}
+.cart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid #e5eee8}
+.cart-heading h2{margin:0}
+.cart-actions{gap:8px}
+.cart-actions .clear-cart{min-height:40px;padding:9px 12px;border:1px solid #dce9e0;border-radius:10px;background:#fff;color:#426b58;font-size:11px;font-weight:800;cursor:pointer}
+.cart-actions #clearCart{color:#8b5a4b;background:#fffaf7;border-color:#f0e2da}
+.cart-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e9f0eb}
+.cart-line-name{min-width:0;flex:1;font-size:13px;line-height:1.45;font-weight:750;color:#294b3d;overflow-wrap:anywhere}
+.cart-line-controls{display:flex;align-items:center;gap:7px;flex:none}
+.cart-line-controls button{width:36px;height:36px;min-width:36px;border:1px solid #d7ece2;border-radius:10px;background:#e9f6f0;color:#16836d;font-size:18px;font-weight:850;cursor:pointer;touch-action:manipulation}
+.cart-line-controls button.remove-item{background:#fff5f1;border-color:#f1ded6;color:#a45b49;font-size:15px}
+.cart-line-controls span{min-width:20px;text-align:center;font-size:13px;font-weight:850;color:#294b3d}
+.cart-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;margin-top:5px;font-weight:850}
+.order-breakdown{margin:8px 0 17px;padding:15px;background:#f5faf6;border-color:#dcebe2}
+.order-breakdown h3{font-size:15px;color:#285d49}
+.breakdown-row{font-size:13px}
+.breakdown-row.total{font-size:17px}
+.order-form{display:grid;gap:12px}
+.order-form>label{display:grid;gap:6px;font-size:12px;line-height:1.4;font-weight:800;color:#405d4e}
+.order-form input:not([type=radio]),.order-form textarea,.order-form select{width:100%;min-height:44px;padding:11px 12px;background:#fff;border:1px solid #dce8df;border-radius:11px;color:#263f33;font:inherit;font-size:14px}
+.order-form textarea{min-height:72px;resize:vertical}
+.order-form input:focus,.order-form textarea:focus,.order-form select:focus{outline:0;border-color:#23875a;box-shadow:0 0 0 3px #23875a1c}
+.order-form fieldset{display:grid;gap:9px;margin:0;padding:13px;border:1px solid #dce8df;border-radius:13px}
+.order-form legend{padding:0 5px;font-size:12px;font-weight:850;color:#315b47}
+.order-form .choice{display:flex;align-items:center;gap:9px;font-size:13px;color:#425d4d}
+.order-form .choice input{width:18px;height:18px;accent-color:#16836d}
+.order-form small{font-size:11px;line-height:1.5;color:#75877b}
+.change-preview{padding:11px 12px;font-size:12px;line-height:1.45}
+.receipt-print,.checkout{min-height:48px;margin:0;border-radius:12px;font-size:13px;font-weight:850;touch-action:manipulation}
+.checkout{width:100%;padding:14px 16px}
+.cart-empty{padding:18px 12px;text-align:center;color:#7a8c80;font-size:13px;background:#fff;border:1px dashed #d7e6dc;border-radius:13px}
+@media(max-width:650px){
+ .cart-panel{padding:13px;border-radius:17px}
+ .cart-heading{align-items:flex-start}
+ .cart-heading h2{font-size:22px}
+ .cart-actions{width:100%}
+ .cart-actions .clear-cart{flex:1;min-width:0;font-size:10px}
+ .cart-line{align-items:flex-start;gap:8px}
+ .cart-line-name{font-size:12px;padding-top:7px}
+ .cart-line-controls{gap:5px}
+ .cart-line-controls button{width:34px;height:36px;min-width:34px}
+ .cart-total{font-size:14px}
+ .order-breakdown{padding:12px}
+ .breakdown-row{font-size:12px}
+ .breakdown-row.total{font-size:16px}
+ .order-form{gap:11px}
+}
+</style>
+
 </head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
