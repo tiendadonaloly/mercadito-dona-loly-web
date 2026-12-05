@@ -693,7 +693,7 @@ async function load(){
    const [settingsResult,catsResult,celebrationResult]=await Promise.allSettled([
     supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
     supabase.from('categories').select('id,name').eq('active',true).order('name'),
-    supabase.from('store_celebrations').select('name,decoration_theme,message').eq('is_active',true).maybeSingle()
+    supabase.from('store_celebrations').select('slug,name,decoration_theme,message').eq('is_active',true).maybeSingle()
    ]);
    if(catsResult.status==='fulfilled'&&!catsResult.value.error){
     categories=catsResult.value.data||[];
