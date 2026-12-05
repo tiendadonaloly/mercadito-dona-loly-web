@@ -759,9 +759,177 @@ function restoreCart(){
 
 function currentDeliveryFee(){if(document.querySelector('input[name="delivery"]:checked')?.value!=='home')return 0;const zone=document.querySelector('#customerDeliveryZone')?.value||'';return Number(deliveryZoneFees[zone]??0);}
 
-const celebrationScenes={
- 'ano-nuevo':['🎆','🕛','🥂','✨'],'triunfo-revolucion':['🇨🇺','🎉','⭐','🌿'],'dia-de-reyes':['👑','🐪','🎁','⭐'],'ciencia-cubana':['🔬','🧪','🧬','💡'],'san-valentin':['❤️','💑','🌹','💌'],'dia-de-la-mujer':['🌷','👩','💜','✨'],'dia-del-libro':['📚','📖','🌼','✒️'],'dia-de-los-trabajadores':['🛠️','👷','🌻','⭐'],'dia-de-las-madres':['💐','💗','👩‍👧','🌸'],'medio-ambiente':['🌎','🌳','🦋','🌱'],'dia-de-los-padres':['👨‍👧','🎁','⭐','💙'],'dia-de-la-infancia':['🧸','🎈','🪁','🌈'],'dia-rebeldia-nacional':['🇨🇺','⭐','🎗️','🌿'],'regreso-a-clases':['🎒','📚','✏️','🍎'],'cultura-cubana':['🇨🇺','🎶','💃','🎨'],'halloween':['🎃','🦇','👻','🕸️'],'todos-los-santos':['🕯️','🌼','🕊️','✨'],'dia-de-la-musica':['🎼','🎸','🎺','🎵'],'medicina-latinoamericana':['🩺','🩹','❤️','🌿'],'derechos-humanos':['🕊️','🤝','⚖️','🌍'],'dia-del-educador':['📚','🍎','🎓','✏️'],'nochebuena':['👨‍👩‍👧‍👦','🕯️','🎄','🍽️'],'navidad':['🌟','👶','🐑','🎄'],'fin-de-ano':['🎆','🕛','✨','🥳'],'carnaval':['🎭','🎺','🎊','💃'],'semana-cultura':['🇨🇺','🎨','🎶','🌺'],'aniversario-negocio':['🎂','🎈','🛍️','🎉'],'celebracion-personalizada':['🎉','🎁','🌟','💐']
-};
+const celebrationScenes= {
+  "ano-nuevo": [
+   "🎆",
+   "🕛",
+   "✨",
+   "🎇"
+  ],
+  "triunfo-revolucion": [
+   "🇨🇺",
+   "⭐",
+   "🌿",
+   "🎗️"
+  ],
+  "dia-de-reyes": [
+   "👑",
+   "🐪",
+   "🎁",
+   "⭐"
+  ],
+  "ciencia-cubana": [
+   "🔬",
+   "🧪",
+   "🧬",
+   "💡"
+  ],
+  "san-valentin": [
+   "💘",
+   "🌹",
+   "💌",
+   "❤️"
+  ],
+  "dia-de-la-mujer": [
+   "🌷",
+   "💜",
+   "👩",
+   "✨"
+  ],
+  "dia-del-libro": [
+   "📖",
+   "✒️",
+   "🌼",
+   "📚"
+  ],
+  "dia-de-los-trabajadores": [
+   "🛠️",
+   "👷",
+   "⚙️",
+   "⭐"
+  ],
+  "dia-de-las-madres": [
+   "💐",
+   "💗",
+   "👩‍👧",
+   "🌸"
+  ],
+  "medio-ambiente": [
+   "🌎",
+   "🌳",
+   "🦋",
+   "🌱"
+  ],
+  "dia-de-los-padres": [
+   "👔",
+   "🎁",
+   "⭐",
+   "💙"
+  ],
+  "dia-de-la-infancia": [
+   "🧸",
+   "🎈",
+   "🪁",
+   "🌈"
+  ],
+  "dia-rebeldia-nacional": [
+   "🏛️",
+   "🇨🇺",
+   "⭐",
+   "🌿"
+  ],
+  "regreso-a-clases": [
+   "🎒",
+   "✏️",
+   "🍎",
+   "📐"
+  ],
+  "cultura-cubana": [
+   "🎭",
+   "🎶",
+   "💃",
+   "🎨"
+  ],
+  "halloween": [
+   "🎃",
+   "🦇",
+   "👻",
+   "🕸️"
+  ],
+  "todos-los-santos": [
+   "🕯️",
+   "🌼",
+   "🕊️",
+   "✨"
+  ],
+  "dia-de-la-musica": [
+   "🎼",
+   "🎸",
+   "🎺",
+   "🎵"
+  ],
+  "medicina-latinoamericana": [
+   "🩺",
+   "🩹",
+   "❤️",
+   "🌿"
+  ],
+  "derechos-humanos": [
+   "🕊️",
+   "🤝",
+   "⚖️",
+   "🌍"
+  ],
+  "dia-del-educador": [
+   "🎓",
+   "🍎",
+   "📚",
+   "✏️"
+  ],
+  "nochebuena": [
+   "🍽️",
+   "🕯️",
+   "👨‍👩‍👧‍👦",
+   "✨"
+  ],
+  "navidad": [
+   "🎄",
+   "🌟",
+   "🎁",
+   "❄️"
+  ],
+  "fin-de-ano": [
+   "🥂",
+   "🕛",
+   "🎇",
+   "✨"
+  ],
+  "carnaval": [
+   "🎊",
+   "🎺",
+   "🎭",
+   "💃"
+  ],
+  "semana-cultura": [
+   "🎨",
+   "🇨🇺",
+   "🎶",
+   "🌺"
+  ],
+  "aniversario-negocio": [
+   "🎂",
+   "🎈",
+   "🛍️",
+   "🎉"
+  ],
+  "celebracion-personalizada": [
+   "🎁",
+   "🎉",
+   "🌟",
+   "💐"
+  ]
+ }
+
 function celebrationImage(slug,name,theme){
  const icons=celebrationScenes[slug]|| (theme==='navidad'?['🌟','👶','🐑','🎄']:theme==='ano-nuevo'?['🎆','🕛','✨','🥳']:theme==='romantico'?['❤️','💑','🌹','💌']:theme==='madres'?['💐','💗','👩‍👧','🌸']:theme==='padres'?['👨‍👧','🎁','⭐','💙']:theme==='patrio'?['🇨🇺','🎉','⭐','🌿']:theme==='halloween'?['🎃','🦇','👻','🕸️']:theme==='escolar'?['🎒','📚','✏️','🍎']:theme==='verano'?['☀️','🌎','🌻','🦋']:['🎉','🎁','🌟','💐']);
  const title=String(name||'Celebración especial').replace(/[&<>"]/g,'');
