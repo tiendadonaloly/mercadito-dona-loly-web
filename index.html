@@ -294,7 +294,34 @@ footer strong{color:#176b58}
 @keyframes seasonal-glow{from{opacity:.5;filter:brightness(.8)}to{opacity:1;filter:brightness(1.25)}}
 @keyframes seasonal-twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.8;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.seasonal-flake,.seasonal-heart,.seasonal-spark,.seasonal-lights i{animation:none!important}}
-</style></head>
+</style><style id="mobile-store-polish">
+.filters{display:flex;flex-wrap:wrap;overflow:visible;white-space:normal;gap:8px;padding:7px 0 12px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}.filter{white-space:normal}
+.seasonal-badge{transition:opacity .35s ease}
+.float-wa{padding:10px 13px;gap:7px;font-size:12px;right:14px;bottom:14px}
+.float-wa span:first-child{font-size:17px}
+@media(max-width:760px){
+ .section{padding:18px 3% 23px}#catalog{padding-top:20px}
+ .catalog-head{gap:5px}.catalog-head h2{font-size:23px}
+ .catalog-tools{margin:10px 0 7px}
+ .filters{gap:7px;padding:5px 0 10px}
+ .filter{padding:8px 11px;font-size:11px;border-radius:10px}
+ .category-block{margin:9px 0 15px;padding:7px 0}
+ .category-title{margin-bottom:9px;padding-bottom:8px;font-size:18px}
+ .category-grid{gap:8px}.card{padding:8px}
+ .pic{height:116px;margin-bottom:8px}
+ .promo-ribbon{margin:0 3% 10px;padding:10px 12px;gap:7px}
+ .promo-ribbon>div{gap:9px}.promo-icon{width:33px;height:33px}
+ .rates-section{margin-top:12px;padding:17px 3%}
+ .converter{margin-top:10px}
+ .float-wa{width:44px;height:44px;padding:0;right:12px;bottom:12px;justify-content:center;gap:0;border-radius:50%;border:2px solid #fff;box-shadow:0 5px 15px #12623c30}
+ .float-wa span:first-child{font-size:19px}.float-wa .wa-label{display:none}
+ body{padding-bottom:8px}
+}
+@media(min-width:761px){.filters{flex-wrap:wrap;overflow:visible}}
+</style>
+
+</head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
 <header class="store-header">
@@ -317,26 +344,8 @@ footer strong{color:#176b58}
  </div>
 </section>
 <div class="promo-ribbon"><div><span class="promo-icon">🛒</span><span><strong>Arma tu compra</strong><small>Todo en un mismo lugar</small></span></div><div><span class="promo-icon">🚚</span><span><strong>Recibe como prefieras</strong><small>Recogida o entrega a domicilio</small></span></div><div><span class="promo-icon">💵</span><span><strong>Paga en efectivo</strong><small>Sin pagos online</small></span></div></div>
-<section class="rates-section" id="rates">
-<div class="rates-card">
-  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
-  <div class="rates-grid">
-    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
-  </div>
-  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
-</div>
-<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
-<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
-<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
-<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
-</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
-<div class="delivery-strip"><div class="delivery-card">
- <div class="delivery-item"><span class="delivery-icon">🛍️</span><span><strong>Compra fácil</strong>Elige tus productos desde el móvil</span></div>
- <div class="delivery-item"><span class="delivery-icon">🚚</span><span><strong>Recogida o domicilio</strong>Selecciona cómo recibir tu pedido</span></div>
- <div class="delivery-item"><span class="delivery-icon">💵</span><span><strong>Pago en efectivo</strong>Pagas al recoger o recibir</span></div>
-</div></div>
+
+
 <section class="section" id="catalog">
 <div class="delivery-info-card" id="deliveryInfoCard"><div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Consulta disponibilidad</span></div><div><strong>🕒 Horarios</strong><span>Consulta por WhatsApp</span></div><div><strong>💵 Coste de entrega</strong><span>Se confirma al pedir</span></div><div><strong>🏪 Recogida</strong><span>Coordina por WhatsApp</span></div></div><p>La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p></div>
 <div class="catalog-head"><h2>Nuestros productos</h2><span class="sub">Precios en CUP · Disponibilidad según inventario</span></div>
@@ -359,6 +368,21 @@ footer strong{color:#176b58}
 <button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
 </section>
+<section class="rates-section" id="rates">
+<div class="rates-card">
+  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
+  <div class="rates-grid">
+    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
+  </div>
+  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
+</div>
+<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
+<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
+<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
+<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
+</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
 <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button class="modal-close" id="modalClose" aria-label="Cerrar">×</button><div class="modal-image" id="modalImage">🛍️</div><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-price" id="modalPrice"></div><div id="modalStock"></div><button class="checkout" id="modalAdd" type="button">Añadir al carrito</button></div></div>
 <a class="float-wa" id="floatingWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener"><span>☏</span><span class="wa-label">¿Necesitas ayuda? WhatsApp</span></a>
 <footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
@@ -382,7 +406,7 @@ function showSeasonalDecoration(item){
   const symbol=theme==='romantico'||theme==='madres'?'♥':theme==='ano-nuevo'?'✦':theme==='halloween'?'✧':theme==='verano'?'☀':theme==='escolar'?'✳':'✧';
   for(let n=0;n<7;n++){const spark=document.createElement('span');spark.className=theme==='romantico'||theme==='madres'?'seasonal-heart':'seasonal-spark';spark.textContent=symbol;spark.style.left=(8+n*14)+'%';spark.style.top=(10+(n%3)*17)+'%';spark.style.animationDelay=(n*.4)+'s';layer.append(spark);}
  }
- if(item.name){badge.textContent=item.message||item.name;badge.hidden=false;}else badge.hidden=true;
+ if(item.name){badge.textContent=item.message||item.name;badge.hidden=false;badge.style.opacity='1';setTimeout(()=>{badge.style.opacity='0';setTimeout(()=>{badge.hidden=true;},350);},6000);}else badge.hidden=true;
 }
 
 function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
