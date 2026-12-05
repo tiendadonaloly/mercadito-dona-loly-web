@@ -682,9 +682,35 @@ footer strong{color:#176b58}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
-const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback,storeSettings={},deliveryFeeConfigured=0,deliveryZoneFees={},activeCategory='all';const selected={},cart={};
+const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback,storeSettings={},deliveryFeeConfigured=0,deliveryZoneFees={},activeCategory='all',cartReady=false;const selected={},cart={};
 function normalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();}
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
+
+const CART_STORAGE_KEY='mercadito-dona-loly-cart-v1';
+function saveCart(){
+ if(!cartReady)return;
+ try{
+  const saved=Object.values(cart).filter(x=>x.qty>0).map(x=>({id:String(x.product.id),qty:x.qty}));
+  if(saved.length)localStorage.setItem(CART_STORAGE_KEY,JSON.stringify(saved));
+  else localStorage.removeItem(CART_STORAGE_KEY);
+ }catch(err){console.warn('No se pudo guardar el carrito en este navegador:',err);}
+}
+function restoreCart(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(CART_STORAGE_KEY)||'[]');
+  if(!Array.isArray(saved))return;
+  for(const entry of saved){
+   const product=allProducts.find(p=>String(p.id)===String(entry.id));
+   const qty=Math.floor(Number(entry.qty));
+   if(!product||!Number.isFinite(qty)||qty<1)continue;
+   const available=product.stock===null||product.stock===undefined?qty:Math.max(0,Number(product.stock));
+   const restoredQty=Math.min(qty,available);
+   if(restoredQty>0)cart[product.id]={product,qty:restoredQty};
+  }
+ }catch(err){console.warn('No se pudo recuperar el carrito guardado:',err);}
+ cartReady=true;
+ saveCart();
+}
 
 function currentDeliveryFee(){if(document.querySelector('input[name="delivery"]:checked')?.value!=='home')return 0;const zone=document.querySelector('#customerDeliveryZone')?.value||'';return Number(deliveryZoneFees[zone]??0);}
 
@@ -792,6 +818,7 @@ function draw(){
 document.querySelector('#shareCart').addEventListener('click',()=>{const entries=Object.values(cart).filter(x=>x.qty>0);if(!entries.length){alert('Añade productos al carrito antes de compartirlo.');return;}const subtotal=entries.reduce((sum,x)=>sum+Number(x.product.price_cup)*x.qty,0);const lines=['Hola, te comparto mi carrito de Mercadito Doña Loly:','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal: '+money(subtotal),'','Tienda: '+location.href];window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener');});
 document.querySelector('#clearCart').addEventListener('click',()=>{if(!Object.keys(cart).length)return;if(!confirm('¿Seguro que quieres vaciar todo el carrito?'))return;for(const id of Object.keys(cart))delete cart[id];renderCart();playUiSound('cart');});
 function renderCart(){
+ saveCart();
  const panel=document.querySelector('#cartPanel'),items=document.querySelector('#cartItems');
  const entries=Object.values(cart).filter(x=>x.qty>0),count=entries.reduce((s,x)=>s+x.qty,0);
  document.querySelector('#cartJump').textContent='🛒 Carrito ('+count+')';items.innerHTML='';
@@ -966,6 +993,7 @@ async function load(){
     .eq('active',true).order('sort_order').order('name');
    if(productsResult.error)throw new Error('Productos: '+productsResult.error.message+' ('+productsResult.error.code+')');
    allProducts=productsResult.data||[];
+   restoreCart();
    // Mostrar el catálogo inmediatamente: no esperar ajustes, categorías ni adornos.
    categories=[];
    filters.innerHTML='<button class="filter active" data-category="all">Todos</button>';
