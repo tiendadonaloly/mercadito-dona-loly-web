@@ -321,6 +321,14 @@ footer strong{color:#176b58}
 @media(min-width:761px){.filters{flex-wrap:wrap;overflow:visible}}
 </style>
 
+
+<style id="celebrationArtworkStyles">
+.hero-art{position:relative}
+.hero-art .seasonal-artwork{position:absolute;z-index:4;inset:4% 2% auto auto;width:min(100%,520px);height:auto;max-height:290px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 16px 24px #071f1840);animation:seasonal-art-in .55s ease-out both}
+.hero-art.has-seasonal-art .art-bag,.hero-art.has-seasonal-art .art-orbit,.hero-art.has-seasonal-art .art-label,.hero-art.has-seasonal-art .art-sticker{opacity:.16}
+@keyframes seasonal-art-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.hero-art .seasonal-artwork{inset:0 auto auto 50%;transform:translateX(-50%);width:min(100%,390px);max-height:205px}.hero-art.has-seasonal-art{min-height:205px}}
+</style>
 </head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
@@ -397,20 +405,32 @@ function normalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u03
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
 
 function currentDeliveryFee(){if(document.querySelector('input[name="delivery"]:checked')?.value!=='home')return 0;const zone=document.querySelector('#customerDeliveryZone')?.value||'';return Number(deliveryZoneFees[zone]??0);}
+
+const celebrationScenes={
+ 'ano-nuevo':['🎆','🕛','🥂','✨'],'triunfo-revolucion':['🇨🇺','🎉','⭐','🌿'],'dia-de-reyes':['👑','🐪','🎁','⭐'],'ciencia-cubana':['🔬','🧪','🧬','💡'],'san-valentin':['❤️','💑','🌹','💌'],'dia-de-la-mujer':['🌷','👩','💜','✨'],'dia-del-libro':['📚','📖','🌼','✒️'],'dia-de-los-trabajadores':['🛠️','👷','🌻','⭐'],'dia-de-las-madres':['💐','💗','👩‍👧','🌸'],'medio-ambiente':['🌎','🌳','🦋','🌱'],'dia-de-los-padres':['👨‍👧','🎁','⭐','💙'],'dia-de-la-infancia':['🧸','🎈','🪁','🌈'],'dia-rebeldia-nacional':['🇨🇺','⭐','🎗️','🌿'],'regreso-a-clases':['🎒','📚','✏️','🍎'],'cultura-cubana':['🇨🇺','🎶','💃','🎨'],'halloween':['🎃','🦇','👻','🕸️'],'todos-los-santos':['🕯️','🌼','🕊️','✨'],'dia-de-la-musica':['🎼','🎸','🎺','🎵'],'medicina-latinoamericana':['🩺','🩹','❤️','🌿'],'derechos-humanos':['🕊️','🤝','⚖️','🌍'],'dia-del-educador':['📚','🍎','🎓','✏️'],'nochebuena':['👨‍👩‍👧‍👦','🕯️','🎄','🍽️'],'navidad':['🌟','👶','🐑','🎄'],'fin-de-ano':['🎆','🕛','✨','🥳'],'carnaval':['🎭','🎺','🎊','💃'],'semana-cultura':['🇨🇺','🎨','🎶','🌺'],'aniversario-negocio':['🎂','🎈','🛍️','🎉'],'celebracion-personalizada':['🎉','🎁','🌟','💐']
+};
+function celebrationImage(slug,name,theme){
+ const icons=celebrationScenes[slug]|| (theme==='navidad'?['🌟','👶','🐑','🎄']:theme==='ano-nuevo'?['🎆','🕛','✨','🥳']:theme==='romantico'?['❤️','💑','🌹','💌']:theme==='madres'?['💐','💗','👩‍👧','🌸']:theme==='padres'?['👨‍👧','🎁','⭐','💙']:theme==='patrio'?['🇨🇺','🎉','⭐','🌿']:theme==='halloween'?['🎃','🦇','👻','🕸️']:theme==='escolar'?['🎒','📚','✏️','🍎']:theme==='verano'?['☀️','🌎','🌻','🦋']:['🎉','🎁','🌟','💐']);
+ const title=String(name||'Celebración especial').replace(/[&<>"]/g,'');
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#103d2c"/><stop offset="1" stop-color="#27845d"/></linearGradient><radialGradient id="glow"><stop stop-color="#f3bd52" stop-opacity=".65"/><stop offset="1" stop-color="#f3bd52" stop-opacity="0"/></radialGradient></defs><rect width="720" height="420" rx="34" fill="url(#bg)"/><circle cx="570" cy="95" r="210" fill="url(#glow)"/><circle cx="120" cy="360" r="190" fill="#ffffff" opacity=".045"/><path d="M0 330 Q180 260 360 340 T720 320 V420 H0Z" fill="#071f18" opacity=".2"/><circle cx="360" cy="188" r="126" fill="#fff" opacity=".09" stroke="#f3bd52" stroke-opacity=".7" stroke-width="3"/><text x="360" y="206" text-anchor="middle" font-size="105">'+icons[0]+'</text><text x="120" y="125" text-anchor="middle" font-size="56">'+icons[1]+'</text><text x="590" y="280" text-anchor="middle" font-size="64">'+icons[2]+'</text><text x="175" y="300" text-anchor="middle" font-size="45">'+icons[3]+'</text><text x="360" y="365" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="bold" fill="#fff">'+title+'</text><path d="M40 48h90M590 48h90M40 48v24M680 48v24" stroke="#f3bd52" stroke-width="3" stroke-linecap="round"/></svg>';
+ return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+}
+
 function showSeasonalDecoration(item){
- const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge');if(!layer||!item)return;
- layer.replaceChildren();layer.className='active';const theme=item.decoration_theme||'festivo';
+ const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),heroArt=document.querySelector('.hero-art');if(!layer||!item)return;
+ layer.replaceChildren();layer.className='active';
+ const artwork=celebrationImage(item.slug,item.name,item.decoration_theme);
+ if(heroArt){let img=heroArt.querySelector('.seasonal-artwork');if(!img){img=document.createElement('img');img.className='seasonal-artwork';img.alt='Ilustración de '+(item.name||'celebración');heroArt.append(img);}img.src=artwork;img.hidden=false;heroArt.classList.add('has-seasonal-art');}
+ const theme=item.decoration_theme||'festivo';
  if(theme==='navidad'){
-  const lights=document.createElement('div');lights.className='seasonal-lights';
-  for(let n=0;n<22;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}layer.append(lights);
-  for(let n=0;n<9;n++){const flake=document.createElement('span');flake.className='seasonal-flake';flake.textContent=n%3?'❄':'✳';flake.style.left=(5+n*11)+'%';flake.style.animationDuration=(13+(n%4)*3)+'s';flake.style.animationDelay=(-n*1.8)+'s';flake.style.fontSize=(8+(n%3)*2)+'px';layer.append(flake);}
+  const lights=document.createElement('div');lights.className='seasonal-lights';for(let n=0;n<22;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}layer.append(lights);
+  for(let n=0;n<9;n++){const flake=document.createElement('span');flake.className='seasonal-flake';flake.textContent=n%3?'❄':'✳';flake.style.left=(5+n*11)+'%';flake.style.animationDuration=(13+(n%4)*3)+'s';flake.style.animationDelay=(-n*1.8)+'s';layer.append(flake);}
  }else{
   const symbol=theme==='romantico'||theme==='madres'?'♥':theme==='ano-nuevo'?'✦':theme==='halloween'?'✧':theme==='verano'?'☀':theme==='escolar'?'✳':'✧';
   for(let n=0;n<7;n++){const spark=document.createElement('span');spark.className=theme==='romantico'||theme==='madres'?'seasonal-heart':'seasonal-spark';spark.textContent=symbol;spark.style.left=(8+n*14)+'%';spark.style.top=(10+(n%3)*17)+'%';spark.style.animationDelay=(n*.4)+'s';layer.append(spark);}
  }
  if(item.name){badge.textContent=item.message||item.name;badge.hidden=false;badge.style.opacity='1';setTimeout(()=>{badge.style.opacity='0';setTimeout(()=>{badge.hidden=true;},350);},6000);}else badge.hidden=true;
 }
-
 function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
 recordEvent('page_view');
 const fxAmount=document.querySelector('#fxAmount'),fxRate=document.querySelector('#fxRate'),fxCurrency=document.querySelector('#fxCurrency');
