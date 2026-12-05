@@ -53,6 +53,20 @@
 <section class="panel"><div class="row"><div><h2>Productos</h2><p class="muted">Busca por nombre o descripción y filtra por visibilidad. Edita, oculta o elimina artículos del catálogo.</p></div><div><h2 id="count">0</h2><p class="muted">Productos registrados</p><p class="muted" id="productBreakdown" aria-live="polite"></p></div></div><div class="product-tools"><label class="product-search-label" for="productAdminSearch">Buscar en el catálogo</label><input id="productAdminSearch" type="search" placeholder="Ej. arroz, queso, detergente…" autocomplete="off"><label class="product-search-label" for="productAdminFilter">Mostrar</label><select id="productAdminFilter"><option value="all">Todos los productos</option><option value="active">Visibles en la tienda</option><option value="hidden">Ocultos</option><option value="featured">Destacados</option></select></div><div id="productList" aria-live="polite"></div></section>
 <section class="panel"><h2>Categorías</h2><div class="row"><div><label>Nueva categoría</label><input id="catName" placeholder="Ej. Alimentos"></div><div><label>Identificador corto</label><input id="catSlug" placeholder="alimentos"></div></div><div class="actions"><button id="addCategory">Crear categoría</button></div><div id="categoryList" class="muted"></div></section>
 </div></main>
+<script>
+/* Diagnóstico visible si el módulo de administración no llega a cargar. */
+window.__adminModuleReady=false;
+document.addEventListener('DOMContentLoaded',()=>{
+ const b=document.getElementById('login'),status=document.getElementById('loginStatus');
+ if(!b||!status)return;
+ b.addEventListener('click',()=>{
+  if(!window.__adminModuleReady){
+   status.textContent='No se pudo cargar el sistema de acceso. Comprueba tu conexión a Internet y vuelve a cargar esta página. Si continúa, avísanos para revisar el servicio.';
+   status.classList.remove('hidden');
+  }
+ },true);
+});
+</script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const sb=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
@@ -60,7 +74,19 @@ const $=id=>document.getElementById(id);
 const say=(msg)=>{$('status').textContent=msg;$('status').classList.remove('hidden')};
 const loginSay=(msg)=>{$('loginStatus').textContent=msg;$('loginStatus').classList.remove('hidden')};
 let cats=[],activityChart=null;
-$('login').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){loginSay(error.message);return;}await boot();};
+window.__adminModuleReady=true;
+$('login').type='button';
+$('login').onclick=async()=>{
+ try{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||!password){loginSay('Escribe tu correo y contraseña para continuar.');return;}
+  $('login').disabled=true;$('login').textContent='Entrando…';
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error){loginSay(error.message);return;}
+  await boot();
+ }catch(err){loginSay('No se pudo completar el acceso. Comprueba la conexión e inténtalo de nuevo.');}
+ finally{$('login').disabled=false;$('login').textContent='Entrar';}
+};
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload();};
 $('refresh').onclick=boot;
 $('analyticsRange').onchange=loadAnalytics;$('refreshAnalytics').onclick=async()=>{await loadAnalytics();await loadSales();};
