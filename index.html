@@ -14,10 +14,38 @@
 .review-submit{border:0;border-radius:11px;padding:14px;background:#16836d;color:#fff;font-weight:900;font-size:14px;cursor:pointer}
 .review-privacy{margin:0;color:#748783;font-size:11px;line-height:1.5}.review-summary{display:flex;align-items:center;gap:14px;padding:16px 18px;margin:0 0 16px;background:#f3f8f3;border:1px solid #dcebe0;border-radius:14px}.review-summary>strong{font:800 34px Georgia,serif;color:#176b58}.review-summary>span{display:grid;gap:3px}.review-stars{color:#d3a43c;letter-spacing:2px;font-size:19px}.review-summary small{color:#748783;font-size:11px}.review-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}.review-card{padding:15px;border:1px solid #e5ece5;border-radius:13px;background:#fffefa}.review-card-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.review-card strong{color:#35564a;font-size:13px}.review-card p{margin:9px 0 0;color:#53665b;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.review-date{display:block;margin-top:9px;color:#89958c;font-size:10px}.review-form h3{margin:0;color:#176b58;font:700 19px Georgia,serif}.review-feedback{margin:0;color:#176b58;font-size:12px;font-weight:700;min-height:16px}
 @media(max-width:650px){.reviews-section{margin:18px 3%;padding:20px 15px}.reviews-section h2{font-size:23px}}
+.privacy-consent{display:flex!important;align-items:flex-start;gap:9px;color:#65766a;font-size:11px!important;line-height:1.5;font-weight:600!important}
+.privacy-consent input{width:auto!important;flex:none;margin:2px 0 0}
+.privacy-consent a{color:#176b58;font-weight:850}
+.anti-spam-field{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 </style>
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b2b"><title>Mercadito Doña Loly</title>
+<meta name="theme-color" content="#123b2b">
+<title>Mercadito Doña Loly | Catálogo y pedidos por WhatsApp</title>
+<meta name="description" content="Explora el catálogo de Mercadito Doña Loly, consulta productos y precios en CUP y prepara tu pedido para recoger en tienda o coordinar la entrega por WhatsApp.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://tiendadonaloly.github.io/mercadito-dona-loly-web/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CU">
+<meta property="og:site_name" content="Mercadito Doña Loly">
+<meta property="og:title" content="Mercadito Doña Loly | Catálogo y pedidos">
+<meta property="og:description" content="Consulta productos, precios y prepara tu pedido por WhatsApp.">
+<meta property="og:url" content="https://tiendadonaloly.github.io/mercadito-dona-loly-web/">
+<meta property="og:image" content="https://tiendadonaloly.github.io/mercadito-dona-loly-web/dona-loly-cover.svg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"Store",
+  "name":"Mercadito Doña Loly",
+  "url":"https://tiendadonaloly.github.io/mercadito-dona-loly-web/",
+  "description":"Catálogo online de productos con pedidos por WhatsApp, recogida en tienda y opciones de entrega coordinadas con el negocio.",
+  "telephone":"+5352783094",
+  "currenciesAccepted":"CUP",
+  "paymentAccepted":"Cash"
+}
+</script>
 <style>
 :root{--forest:#103d2c;--forest2:#176443;--emerald:#218354;--gold:#d8b56d;--cream:#fbf8f0;--paper:#fffefa;--ink:#20362a;--muted:#738076;--line:#e8e2d4;--shadow:0 12px 30px rgba(16,61,44,.09)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -675,6 +703,7 @@ footer strong{color:#176b58}
 <div id="products"><div class="empty">Cargando productos…</div></div>
 <section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
 <form id="orderForm" class="order-form">
+<div class="anti-spam-field" aria-hidden="true"><label>Deja este campo vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
 <fieldset><legend>¿Cómo quieres recibir tu pedido? *</legend>
@@ -686,7 +715,8 @@ footer strong{color:#176b58}
 <small>Indica cuánto dinero entregarás para que podamos llevarte el vuelto. Si pagarás exacto, escribe el total del pedido.</small><div id="changePreview" class="change-preview" aria-live="polite">El vuelto que debemos llevar aparecerá aquí.</div>
 </div>
 <p class="cash-note">Pago en efectivo al recoger en tienda o al recibir el pedido a domicilio. No se aceptan pagos online.</p>
-<button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
+<button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><label class="privacy-consent"><input id="orderPrivacyConsent" type="checkbox" required> <span>He leído el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que los datos del pedido se preparen para enviarlos por WhatsApp.</span></label>
+<button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
 </section>
 
@@ -698,6 +728,7 @@ footer strong{color:#176b58}
  <div class="review-summary" id="reviewSummary"><strong id="reviewAverage">—</strong><span><span class="review-stars" id="reviewAverageStars">☆☆☆☆☆</span><small id="reviewCount">Todavía no hay valoraciones publicadas</small></span></div>
  <div class="review-list" id="reviewList"><div class="reviews-empty">Cargando opiniones…</div></div>
  <form class="review-form" id="customerReviewForm">
+  <div class="anti-spam-field" aria-hidden="true"><label>Deja este campo vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
   <h3>Comparte tu experiencia</h3>
   <label>Tu valoración
    <select id="reviewRating" required>
@@ -715,6 +746,7 @@ footer strong{color:#176b58}
   <label>Tu comentario
    <textarea id="reviewComment" maxlength="300" required placeholder="Cuéntanos sobre la atención, los productos o la entrega…"></textarea>
   </label>
+  <label class="privacy-consent"><input id="reviewPrivacyConsent" type="checkbox" required> <span>He leído el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que mi opinión se envíe para revisión.</span></label>
   <button class="review-submit" type="submit">Enviar valoración</button>
   <p class="review-privacy">Tu opinión quedará pendiente de revisión antes de publicarse. No pedimos tu teléfono ni otros datos personales.</p>
   <p class="review-feedback" id="reviewFeedback" role="status" aria-live="polite"></p>
@@ -722,11 +754,18 @@ footer strong{color:#176b58}
 </section>
 
 <a class="float-wa" id="floatingWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener"><span>☏</span><span class="wa-label">¿Necesitas ayuda? WhatsApp</span></a>
-<footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
+<footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div style="margin-top:9px"><a href="privacidad.html" style="color:#f2d99f;font-weight:800">Aviso de privacidad</a></div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
+const antiSpamForms=[document.querySelector('#orderForm'),document.querySelector('#customerReviewForm')].filter(Boolean);
+antiSpamForms.forEach(form=>{form.dataset.startedAt=String(Date.now());});
+function passesBasicAntiSpam(form){
+ const honeypot=form.querySelector('[name="website"]');
+ const elapsed=Date.now()-Number(form.dataset.startedAt||0);
+ return !form.dataset.submitting&&!(honeypot&&honeypot.value.trim())&&elapsed>=2500;
+}
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback,storeSettings={},deliveryFeeConfigured=0,deliveryZoneFees={},activeCategory='all',cartReady=false;const selected={},cart={};
 function normalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();}
 function money(n){return new Intl.NumberFormat('es-ES').format(n)+' CUP';}
@@ -1183,6 +1222,7 @@ const orderForm=document.querySelector('#orderForm');
 orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
 orderForm.addEventListener('submit',e=>{
   e.preventDefault();
+  if(!passesBasicAntiSpam(orderForm)){playUiSound('negative');return;}
   const entries=Object.values(cart).filter(x=>x.qty>0);
   if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
   const delivery=document.querySelector('input[name="delivery"]:checked').value;
@@ -1195,7 +1235,9 @@ orderForm.addEventListener('submit',e=>{
   if(delivery==='home')lines.push('Dirección: '+address.value.trim(),'Pagará con: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(amount-total));
   lines.push('','Por favor, confirmen disponibilidad y el pedido. Gracias.');
   const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
+  orderForm.dataset.submitting='true';
   playUiSound('success');window.open(waUrl,'_blank','noopener');
+  setTimeout(()=>{delete orderForm.dataset.submitting;orderForm.dataset.startedAt=String(Date.now());},5000);
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 async function load(){
@@ -1275,17 +1317,18 @@ async function loadCustomerReviews(){
 document.querySelector('#customerReviewForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),feedback=document.querySelector('#reviewFeedback');
+ if(!passesBasicAntiSpam(form)){feedback.textContent='No se pudo enviar. Espera un momento y vuelve a intentarlo.';return;}
  const rating=Number(document.querySelector('#reviewRating').value);
  const name=document.querySelector('#reviewName').value.trim().slice(0,40)||'Cliente';
  const comment=document.querySelector('#reviewComment').value.trim().slice(0,300);
  if(!rating||rating<1||rating>5||comment.length<5){feedback.textContent='Selecciona las estrellas y escribe un comentario de al menos 5 caracteres.';return;}
- button.disabled=true;button.textContent='Enviando…';feedback.textContent='';
+ button.disabled=true;form.dataset.submitting='true';button.textContent='Enviando…';feedback.textContent='';
  try{
   const {error}=await supabase.from('customer_reviews').insert({display_name:name,rating,comment,status:'pending'});
   if(error)throw error;
   form.reset();feedback.textContent='¡Gracias! Recibimos tu opinión. Se publicará después de revisarla.';
  }catch(err){console.error('Error enviando valoración:',err);feedback.textContent='No pudimos enviar tu opinión. Comprueba tu conexión e inténtalo de nuevo.';}
- finally{button.disabled=false;button.textContent='Enviar valoración';}
+ finally{button.disabled=false;delete form.dataset.submitting;form.dataset.startedAt=String(Date.now());button.textContent='Enviar valoración';}
 });
 
 
