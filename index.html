@@ -22,6 +22,9 @@
 
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b2b">
+<link rel="preconnect" href="https://apxoykrfasxgurysnqen.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://api.qrserver.com">
 <title>Mercadito Doña Loly | Catálogo y pedidos por WhatsApp</title>
 <meta name="description" content="Explora el catálogo de Mercadito Doña Loly, consulta productos y precios en CUP y prepara tu pedido para recoger en tienda o coordinar la entrega por WhatsApp.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -754,7 +757,7 @@ footer strong{color:#176b58}
 </section>
 
 <a class="float-wa" id="floatingWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener"><span>☏</span><span class="wa-label">¿Necesitas ayuda? WhatsApp</span></a>
-<footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div style="margin-top:9px"><a href="privacidad.html" style="color:#f2d99f;font-weight:800">Aviso de privacidad</a></div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
+<footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div style="margin-top:9px"><a href="privacidad.html" style="color:#f2d99f;font-weight:800">Aviso de privacidad</a></div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp" loading="lazy" decoding="async"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
@@ -1164,7 +1167,7 @@ root.addEventListener('keydown',e=>{
 const modal=document.querySelector('#productModal');
 function openProduct(p){
  const image=document.querySelector('#modalImage');image.innerHTML='';
- if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;image.append(img);}else image.textContent='🛍️';
+ if(p.image_path){const {data}=supabase.storage.from('store-images').getPublicUrl(p.image_path);const img=document.createElement('img');img.src=data.publicUrl;img.alt=p.name;img.loading='lazy';img.decoding='async';image.append(img);}else image.textContent='🛍️';
  document.querySelector('#modalTitle').textContent=p.name;
  document.querySelector('#modalDescription').textContent=p.description||'Consulta con nosotros cualquier detalle sobre este producto.';
  document.querySelector('#modalPrice').textContent=money(Number(p.price_cup));
