@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tiendadonaloly.github.io/mercadito-dona-loly-web/sitemap.xml
