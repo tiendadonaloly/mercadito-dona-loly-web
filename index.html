@@ -1191,6 +1191,11 @@ root.addEventListener('click',e=>{
  }
  if(action==='add'){
   recordEvent('product_view',id);
+  if((cart[id]?.qty||0)>0){
+   b.textContent='Ya está en el carrito';
+   setTimeout(()=>{b.textContent='Añadir al carrito';},1200);
+   return;
+  }
   if(changeCart(id,1))playUiSound('pop');
   b.textContent='¡Añadido!';setTimeout(()=>{b.textContent='Añadir al carrito';},900);
  }
