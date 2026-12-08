@@ -1030,7 +1030,7 @@ async function loadElToqueRates(){
 }
 fxAmount.addEventListener('input',calcFx);fxCurrency.addEventListener('change',selectFxRate);
 loadElToqueRates();
-setInterval(loadElToqueRates,60*60*1000);
+setInterval(loadElToqueRates, 5*60*1000);
 function stockInfo(p){if(p.stock===null||p.stock===undefined||p.stock==='')return {label:'Consultar disponibilidad',detail:'Disponibilidad por confirmar',cls:''};const n=Number(p.stock);if(n<=0)return {label:'Agotado',detail:'Sin existencias',cls:'out'};const countLabel=n===1?'Queda 1':'Quedan '+n;return {label:countLabel,detail:countLabel+' unidades en existencia',cls:n<=3?'low':''};}
 function productCard(p){
  const card=document.createElement('article');card.className='card';
