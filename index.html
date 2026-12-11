@@ -349,20 +349,18 @@ footer strong{color:#176b58}
 </style>
 <style id="subtle-photo-hint">.photo-hint{margin:-5px 0 8px;text-align:center;font-size:10px;line-height:1.2;color:#89948d;font-weight:400;letter-spacing:.1px;pointer-events:none}.photo-hint::first-letter{opacity:.85}@media(min-width:700px){.photo-hint{font-size:11px}}</style>
 <style id="seasonalDecorationStyles">
-/* Decoración de temporada, ligera y sin bloquear los controles */
+/* Celebración visible, breve y discreta; nunca bloquea la tienda */
 #seasonalLayer{position:fixed;inset:0;z-index:1002;pointer-events:none;overflow:hidden;display:none}
 #seasonalLayer.active{display:block}
-.seasonal-lights{position:absolute;top:0;left:0;width:100%;height:11px;display:flex;justify-content:space-around;align-items:flex-start;opacity:.9}
-.seasonal-lights i{width:6px;height:8px;border-radius:2px 2px 5px 5px;background:#e5c66f;box-shadow:0 0 7px currentColor;animation:seasonal-glow 2.8s ease-in-out infinite alternate}
-.seasonal-lights i:nth-child(3n){background:#8ac69b;animation-delay:.7s}.seasonal-lights i:nth-child(3n+1){background:#d98d86;animation-delay:1.2s}
-.seasonal-flake{position:absolute;top:-18px;color:#fff;font-size:11px;opacity:.75;text-shadow:0 1px 3px #6d8b7a;animation:seasonal-fall linear infinite}
-.seasonal-spark{position:absolute;color:#e3c478;font-size:13px;opacity:.7;animation:seasonal-twinkle 3s ease-in-out infinite}
-.seasonal-heart{position:absolute;color:#d98991;font-size:13px;opacity:.5;animation:seasonal-fall 11s linear infinite}
-.seasonal-badge{position:fixed;right:12px;bottom:84px;z-index:999;pointer-events:none;background:#103d2cdd;color:#fff;border:1px solid #d8b56d88;border-radius:999px;padding:6px 10px;font:700 10px system-ui;box-shadow:0 4px 12px #0002;opacity:.9}
-@keyframes seasonal-fall{to{transform:translate3d(22px,110vh,0) rotate(220deg)}}
-@keyframes seasonal-glow{from{opacity:.5;filter:brightness(.8)}to{opacity:1;filter:brightness(1.25)}}
-@keyframes seasonal-twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.8;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.seasonal-flake,.seasonal-heart,.seasonal-spark,.seasonal-lights i{animation:none!important}}
+.seasonal-confetti{position:absolute;top:-18px;width:9px;height:13px;border-radius:2px;opacity:0;animation:seasonal-confetti-fall 6.5s ease-in forwards}
+.seasonal-balloon{position:absolute;top:16px;font-size:clamp(30px,5vw,46px);filter:drop-shadow(0 4px 5px #0002);animation:seasonal-balloon-float 3.2s ease-in-out infinite}
+.seasonal-balloon.left{left:14px}.seasonal-balloon.right{right:14px;animation-delay:.6s}
+.seasonal-badge{position:fixed;left:50%;top:76px;bottom:auto;right:auto;z-index:1003;transform:translateX(-50%);width:max-content;max-width:calc(100% - 110px);pointer-events:none;background:linear-gradient(110deg,#103d2cF5,#176443F5);color:#fff;border:1px solid #e8c878;border-radius:14px;padding:12px 18px;text-align:center;font:800 clamp(12px,2.8vw,16px) system-ui;line-height:1.35;box-shadow:0 8px 24px #071f1840;opacity:0;transition:opacity .35s ease}
+.seasonal-badge[hidden]{display:none}
+@keyframes seasonal-confetti-fall{0%{opacity:0;transform:translate3d(0,-12px,0) rotate(0)}10%{opacity:.95}85%{opacity:.9}100%{opacity:0;transform:translate3d(35px,105vh,0) rotate(650deg)}}
+@keyframes seasonal-balloon-float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(8px) rotate(5deg)}}
+@media(max-width:600px){.seasonal-balloon{top:12px}.seasonal-balloon.left{left:7px}.seasonal-balloon.right{right:7px}.seasonal-badge{top:66px;max-width:calc(100% - 92px);padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.seasonal-confetti,.seasonal-balloon{animation:none!important}.seasonal-confetti{display:none}}
 </style><style id="mobile-store-polish">
 .filters{display:flex;flex-wrap:wrap;overflow:visible;white-space:normal;gap:8px;padding:7px 0 12px;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}.filter{white-space:normal}
@@ -980,19 +978,51 @@ function celebrationImage(slug,name,theme){
 }
 
 function showSeasonalDecoration(item){
- const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),heroArt=document.querySelector('.hero-art');if(!layer||!item)return;
- layer.replaceChildren();layer.className='active';
+ const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),heroArt=document.querySelector('.hero-art');
+ if(!layer||!item)return;
+ layer.replaceChildren();
+ layer.className='active';
  const artwork=celebrationImage(item.slug,item.name,item.decoration_theme);
- if(heroArt){let img=heroArt.querySelector('.seasonal-artwork');if(!img){img=document.createElement('img');img.className='seasonal-artwork';img.alt='Ilustración de '+(item.name||'celebración');heroArt.append(img);}img.src=artwork;img.hidden=false;heroArt.classList.add('has-seasonal-art');}
+ if(heroArt){
+  let img=heroArt.querySelector('.seasonal-artwork');
+  if(!img){img=document.createElement('img');img.className='seasonal-artwork';img.alt='Ilustración de '+(item.name||'celebración');heroArt.append(img);}
+  img.src=artwork;img.hidden=false;heroArt.classList.add('has-seasonal-art');
+ }
+ // Confeti breve: visible al entrar, sin cubrir botones ni contenido.
+ const colors=['#e8bd58','#e87979','#62b987','#72a9df','#bd8bd8','#f19b50'];
+ for(let n=0;n<34;n++){
+  const piece=document.createElement('span');
+  piece.className='seasonal-confetti';
+  piece.style.left=(2+Math.random()*96)+'%';
+  piece.style.background=colors[n%colors.length];
+  piece.style.animationDelay=(Math.random()*1.25)+'s';
+  piece.style.animationDuration=(5.5+Math.random()*2)+'s';
+  piece.style.width=(6+Math.random()*5)+'px';
+  piece.style.height=(9+Math.random()*7)+'px';
+  layer.append(piece);
+ }
+ // Dos globos pequeños en las esquinas superiores.
+ for(const side of ['left','right']){
+  const balloon=document.createElement('span');
+  balloon.className='seasonal-balloon '+side;
+  balloon.textContent='🎈';
+  layer.append(balloon);
+ }
  const theme=item.decoration_theme||'festivo';
  if(theme==='navidad'){
-  const lights=document.createElement('div');lights.className='seasonal-lights';for(let n=0;n<22;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}layer.append(lights);
-  for(let n=0;n<9;n++){const flake=document.createElement('span');flake.className='seasonal-flake';flake.textContent=n%3?'❄':'✳';flake.style.left=(5+n*11)+'%';flake.style.animationDuration=(13+(n%4)*3)+'s';flake.style.animationDelay=(-n*1.8)+'s';layer.append(flake);}
- }else{
-  const symbol=theme==='romantico'||theme==='madres'?'♥':theme==='ano-nuevo'?'✦':theme==='halloween'?'✧':theme==='verano'?'☀':theme==='escolar'?'✳':'✧';
-  for(let n=0;n<7;n++){const spark=document.createElement('span');spark.className=theme==='romantico'||theme==='madres'?'seasonal-heart':'seasonal-spark';spark.textContent=symbol;spark.style.left=(8+n*14)+'%';spark.style.top=(10+(n%3)*17)+'%';spark.style.animationDelay=(n*.4)+'s';layer.append(spark);}
+  const lights=document.createElement('div');lights.className='seasonal-lights';
+  for(let n=0;n<18;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}
+  layer.append(lights);
  }
- if(item.name){badge.textContent=item.message||item.name;badge.hidden=false;badge.style.opacity='1';setTimeout(()=>{badge.style.opacity='0';setTimeout(()=>{badge.hidden=true;},350);},6000);}else badge.hidden=true;
+ if(badge&&item.name){
+  badge.textContent=item.message||('¡Celebramos '+item.name+' en Doña Loly!');
+  badge.hidden=false;
+  requestAnimationFrame(()=>{badge.style.opacity='1';});
+  setTimeout(()=>{badge.style.opacity='0';setTimeout(()=>{badge.hidden=true;},400);},6500);
+ }
+ setTimeout(()=>{
+  layer.querySelectorAll('.seasonal-confetti').forEach(el=>el.remove());
+ },9000);
 }
 function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
 recordEvent('page_view');
