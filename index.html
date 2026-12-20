@@ -1374,6 +1374,8 @@ async function loadCustomerReviews(){
   }
  }catch(err){console.warn('No se pudieron cargar las opiniones:',err);list.innerHTML='<div class="reviews-empty">No pudimos cargar las opiniones en este momento. Inténtalo más tarde.</div>';}
 }
+loadCustomerReviews();
+
 document.querySelector('#customerReviewForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),feedback=document.querySelector('#reviewFeedback');
