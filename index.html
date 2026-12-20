@@ -1254,11 +1254,13 @@ function updateChangePreview(){
  preview.textContent='Vuelto que debemos llevar: '+money(amount-total);
 }
 cash.addEventListener('input',updateChangePreview);
-document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',()=>{renderCart();updateChangePreview();}));
+function syncPaymentFields(){const home=document.querySelector('input[name="delivery"]:checked').value==='home',cashSelected=document.querySelector('input[name="paymentMethod"]:checked').value==='cash';cash.parentElement.hidden=!cashSelected;cash.required=home&&cashSelected;document.querySelector('#transferDetails').hidden=document.querySelector('input[name="paymentMethod"]:checked').value!=='transfer';}
+document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',()=>{syncPaymentFields();renderCart();updateChangePreview();}));
+syncPaymentFields();
 
 document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListener('change',()=>{
  const home=document.querySelector('input[name="delivery"]:checked').value==='home';
- deliveryFields.hidden=!home;address.required=home;cash.required=home;zoneSelect.required=home;
+ deliveryFields.hidden=!home;address.required=home;cash.required=home&&document.querySelector('input[name="paymentMethod"]:checked').value==='cash';cash.parentElement.hidden=document.querySelector('input[name="paymentMethod"]:checked').value!=='cash';zoneSelect.required=home;
   renderCart();
 }));
 const orderForm=document.querySelector('#orderForm');
