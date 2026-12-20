@@ -655,6 +655,15 @@ footer strong{color:#176b58}
   .pic img{transition:none}
 }
 </style>
+<style>
+.transfer-copy-list{display:grid;gap:9px;margin:14px 0 8px}
+.transfer-copy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;background:#f5faf6;border:1px solid #dce8df;border-radius:10px;color:#35564a;overflow-wrap:anywhere}
+.transfer-copy-row span{min-width:0;font-size:13px;line-height:1.45}
+.transfer-copy-btn{flex:none;border:0;border-radius:8px;background:#176b58;color:#fff;padding:9px 12px;font-size:12px;font-weight:850;cursor:pointer;touch-action:manipulation}
+.transfer-copy-btn:active{transform:scale(.97)}
+.transfer-copy-feedback{min-height:16px;margin:5px 0;color:#176b58;font-size:12px;font-weight:800}
+@media(max-width:420px){.transfer-copy-row{align-items:flex-start}.transfer-copy-row span{font-size:12px}.transfer-copy-btn{padding:8px 10px}}
+</style>
 </head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
@@ -715,7 +724,7 @@ footer strong{color:#176b58}
 <label>¿Con cuánto dinero pagarás al recibir el pedido? *<input id="cashAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej.: 5000"></label>
 <small>Indica cuánto dinero entregarás para que podamos llevarte el vuelto. Si pagarás exacto, escribe el total del pedido.</small><div id="changePreview" class="change-preview" aria-live="polite">El vuelto que debemos llevar aparecerá aquí.</div>
 </div>
-<fieldset class="payment-methods"><legend>¿Cómo vas a pagar? *</legend><label class="choice"><input type="radio" name="paymentMethod" value="cash" checked> Efectivo · sin recargo</label><label class="choice"><input type="radio" name="paymentMethod" value="transfer"> Transfermóvil · +10 %</label><div id="transferDetails" class="cash-note" hidden><strong>Pago por Transfermóvil</strong><br>Escanea este código QR desde Transfermóvil para realizar el pago:<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&amp;data=TRANSFERMOVIL_ETECSA%2CTRANSFERENCIA%2C9238959871577310%2C52783094%2C" alt="Código QR de pago de Transfermóvil de Mercadito Doña Loly" style="display:block;width:min(100%,280px);height:auto;margin:12px auto;background:#fff;padding:8px;border:1px solid #dce8df;border-radius:12px"><br>Tarjeta: 9238-9598-7157-7310<br>Confirmación: +53 52783094 / +53 59101314<br>El total incluye un 10 % adicional por pago mediante transferencia. Envía el comprobante por WhatsApp.</div></fieldset><p class="cash-note">En efectivo puedes pagar al recoger en tienda o al recibir el pedido a domicilio. Zelle no está disponible.</p>
+<fieldset class="payment-methods"><legend>¿Cómo vas a pagar? *</legend><label class="choice"><input type="radio" name="paymentMethod" value="cash" checked> Efectivo · sin recargo</label><label class="choice"><input type="radio" name="paymentMethod" value="transfer"> Transfermóvil · +10 %</label><div id="transferDetails" class="cash-note" hidden><strong>Pago por Transfermóvil</strong><br>Escanea este código QR desde Transfermóvil para realizar el pago:<br><img src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&amp;data=TRANSFERMOVIL_ETECSA%2CTRANSFERENCIA%2C9238959871577310%2C52783094%2C" alt="Código QR de pago de Transfermóvil de Mercadito Doña Loly" style="display:block;width:min(100%,280px);height:auto;margin:12px auto;background:#fff;padding:8px;border:1px solid #dce8df;border-radius:12px"><div class="transfer-copy-list"><div class="transfer-copy-row"><span><strong>Número de tarjeta:</strong> 9238-9598-7157-7310</span><button type="button" class="transfer-copy-btn" data-copy="9238959871577310">Copiar</button></div><div class="transfer-copy-row"><span><strong>Teléfono de confirmación:</strong> +53 52783094</span><button type="button" class="transfer-copy-btn" data-copy="+5352783094">Copiar</button></div><div class="transfer-copy-row"><span><strong>Teléfono alternativo:</strong> +53 59101314</span><button type="button" class="transfer-copy-btn" data-copy="+5359101314">Copiar</button></div></div><p class="transfer-copy-feedback" id="transferCopyFeedback" aria-live="polite"></p><p>El total incluye un 10 % adicional por pago mediante transferencia. Envía el comprobante por WhatsApp.</p></div></fieldset><p class="cash-note">En efectivo puedes pagar al recoger en tienda o al recibir el pedido a domicilio. Zelle no está disponible.</p>
 <button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><label class="privacy-consent"><input id="orderPrivacyConsent" type="checkbox" required> <span>He leído el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que los datos del pedido se preparen para enviarlos por WhatsApp.</span></label>
 <button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
@@ -1377,6 +1386,32 @@ document.querySelector('#customerReviewForm').addEventListener('submit',async e=
  finally{button.disabled=false;delete form.dataset.submitting;form.dataset.startedAt=String(Date.now());button.textContent='Enviar valoración';}
 });
 
+
+
+document.querySelector('#transferDetails').addEventListener('click',async e=>{
+ const button=e.target.closest('.transfer-copy-btn');
+ if(!button)return;
+ const value=button.dataset.copy||'';
+ const feedback=document.querySelector('#transferCopyFeedback');
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(value);
+  }else{
+   const field=document.createElement('textarea');
+   field.value=value;field.setAttribute('readonly','');
+   field.style.position='fixed';field.style.opacity='0';
+   document.body.append(field);field.select();
+   const copied=document.execCommand('copy');field.remove();
+   if(!copied)throw new Error('copy unavailable');
+  }
+  const previous=button.textContent;
+  button.textContent='¡Copiado!';
+  if(feedback)feedback.textContent='Dato copiado. Ya puedes pegarlo en Transfermóvil.';
+  setTimeout(()=>{button.textContent=previous;},1800);
+ }catch(err){
+  if(feedback)feedback.textContent='No se pudo copiar automáticamente. Mantén pulsado el número para copiarlo.';
+ }
+});
 
 load();
 </script>
