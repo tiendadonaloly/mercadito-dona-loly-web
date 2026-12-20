@@ -685,7 +685,7 @@ footer strong{color:#176b58}
  <h1>Todo lo que tu hogar necesita, <em>más cerca de ti.</em></h1>
  <p>Descubre nuestros productos, encuentra buenos precios y prepara tu pedido en unos pocos pasos. ¡Comprar nunca fue tan fácil!</p>
  <div class="hero-actions"><a class="hero-primary" id="heroWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener">Comprar por WhatsApp <span>→</span></a><a class="hero-secondary" href="#catalog">Explorar productos</a></div>
- <div class="hero-assurance"><span>✓ Atención cercana</span><span>✓ Pago en efectivo</span><span>✓ Recogida o domicilio</span></div></div>
+ <div class="hero-assurance"><span>✓ Atención cercana</span><span>✓ Efectivo o Transfermóvil</span><span>✓ Recogida o domicilio</span></div></div>
  <div class="hero-art" aria-label="Ilustración decorativa de productos del mercado">
   <div class="art-orbit"></div><div class="art-label">FRESCO · PRÁCTICO · CERCA</div>
   <div class="art-bag"><span class="bag-handle"></span><span class="bag-items"><i>🥖</i><i>🥬</i><i>🥛</i></span><strong>DOÑA LOLY</strong><small>Tu compra de confianza</small></div>
@@ -715,7 +715,7 @@ footer strong{color:#176b58}
 <label>¿Con cuánto dinero pagarás al recibir el pedido? *<input id="cashAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej.: 5000"></label>
 <small>Indica cuánto dinero entregarás para que podamos llevarte el vuelto. Si pagarás exacto, escribe el total del pedido.</small><div id="changePreview" class="change-preview" aria-live="polite">El vuelto que debemos llevar aparecerá aquí.</div>
 </div>
-<p class="cash-note">Pago en efectivo al recoger en tienda o al recibir el pedido a domicilio. No se aceptan pagos online.</p>
+<fieldset class="payment-methods"><legend>¿Cómo vas a pagar? *</legend><label class="choice"><input type="radio" name="paymentMethod" value="cash" checked> Efectivo · sin recargo</label><label class="choice"><input type="radio" name="paymentMethod" value="transfer"> Transfermóvil · +10 %</label><div id="transferDetails" class="cash-note" hidden><strong>Datos para Transfermóvil</strong><br>Tarjeta: 9238-9598-7157-7310<br>Confirmación: +53 52783094 / +53 59101314<br>El total incluye un 10 % adicional por pago mediante transferencia.</div></fieldset><p class="cash-note">En efectivo puedes pagar al recoger en tienda o al recibir el pedido a domicilio. Zelle no está disponible.</p>
 <button class="receipt-print" id="printReceipt" type="button">▤ Imprimir compra / Guardar como PDF</button><label class="privacy-consent"><input id="orderPrivacyConsent" type="checkbox" required> <span>He leído el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y acepto que los datos del pedido se preparen para enviarlos por WhatsApp.</span></label>
 <button class="checkout" type="submit">Enviar pedido por WhatsApp</button>
 </form></section>
@@ -1121,12 +1121,15 @@ function renderCart(){
   const remove=document.createElement('button');remove.type='button';remove.className='remove-item';remove.textContent='🗑️';remove.title='Eliminar este producto';remove.setAttribute('aria-label','Eliminar '+item.product.name+' del carrito');remove.dataset.cartAction='remove';remove.dataset.id=item.product.id;
   controls.append(minus,qty,plus,remove);line.append(name,controls);items.append(line);
  }
- const deliveryFee=currentDeliveryFee(),grandTotal=total+deliveryFee;
+ const deliveryFee=currentDeliveryFee(),paymentMethod=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash',transferFee=paymentMethod==='transfer'?Math.round((total+deliveryFee)*0.10):0,grandTotal=total+deliveryFee+transferFee;
  document.querySelector('#cartTotal').textContent=money(grandTotal);
  document.querySelector('#breakdownSubtotal').textContent=money(total);
  document.querySelector('#breakdownDeliveryLabel').textContent=deliveryFee?'Gasto de envío · Domicilio':'Envío · Recogida en tienda';
  document.querySelector('#breakdownDelivery').textContent=deliveryFee?money(deliveryFee):'Gratis';
  document.querySelector('#breakdownGrandTotal').textContent=money(grandTotal);
+ const oldFee=document.querySelector('#transferFeeRow');if(oldFee)oldFee.remove();
+ if(paymentMethod==='transfer')document.querySelector('#breakdownGrandTotal').closest('.breakdown-row').insertAdjacentHTML('beforebegin','<div class="breakdown-row" id="transferFeeRow"><span>Recargo Transfermóvil (10 %)</span><strong>'+money(transferFee)+'</strong></div>');
+ document.querySelector('#transferDetails').hidden=paymentMethod!=='transfer';
  document.querySelector('#deliveryFeeNote').hidden=currentDeliveryFee()===0;
  document.querySelector('#cashAmount').min=String(grandTotal);
  document.querySelector('#cashAmount').placeholder='Mínimo '+grandTotal+' CUP';
@@ -1242,7 +1245,8 @@ function updateChangePreview(){
  const preview=document.querySelector('#changePreview');
  if(!preview)return;
  const subtotal=Object.values(cart).reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
- const total=subtotal+currentDeliveryFee();
+ const paymentMethod=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash';
+ const baseTotal=subtotal+currentDeliveryFee(),total=baseTotal+(paymentMethod==='transfer'?Math.round(baseTotal*0.10):0);
  const amount=Number(cash.value);
  preview.classList.remove('warning');
  if(!cash.value){preview.textContent='El vuelto que debemos llevar aparecerá aquí.';return;}
@@ -1250,6 +1254,7 @@ function updateChangePreview(){
  preview.textContent='Vuelto que debemos llevar: '+money(amount-total);
 }
 cash.addEventListener('input',updateChangePreview);
+document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',()=>{renderCart();updateChangePreview();}));
 
 document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListener('change',()=>{
  const home=document.querySelector('input[name="delivery"]:checked').value==='home';
@@ -1267,10 +1272,11 @@ orderForm.addEventListener('submit',e=>{
   const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
   const amount=delivery==='home'?Number(cash.value):null;
   const subtotal=entries.reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
-  const deliveryFee=currentDeliveryFee(),total=subtotal+deliveryFee;
-  if(delivery==='home'&&(!zoneSelect.value||!address.value.trim()||!amount||amount<total)){playUiSound('negative');alert('Comprueba la zona, la dirección y que el efectivo sea igual o mayor que el total ('+money(total)+').');return;}
-  const lines=['Hola, quiero hacer un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),'Envío: '+money(deliveryFee),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
-  if(delivery==='home')lines.push('Dirección: '+address.value.trim(),'Pagará con: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(amount-total));
+  const deliveryFee=currentDeliveryFee(),baseTotal=subtotal+deliveryFee,paymentMethod=document.querySelector('input[name="paymentMethod"]:checked').value,transferFee=paymentMethod==='transfer'?Math.round(baseTotal*0.10):0,total=baseTotal+transferFee;
+  if(delivery==='home'&&paymentMethod==='cash'&&(!zoneSelect.value||!address.value.trim()||!amount||amount<total)){playUiSound('negative');alert('Comprueba la zona, la dirección y que el efectivo sea igual o mayor que el total ('+money(total)+').');return;}
+  const lines=['Hola, quiero hacer un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),'Envío: '+money(deliveryFee),...(paymentMethod==='transfer'?['Recargo Transfermóvil (10 %): '+money(transferFee)]:[]),'Método de pago: '+(paymentMethod==='transfer'?'Transfermóvil':'Efectivo'),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
+  if(delivery==='home')lines.push('Dirección: '+address.value.trim(),...(paymentMethod==='cash'?['Pagará con: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(amount-total)]:[]));
+  if(paymentMethod==='transfer')lines.push('Tarjeta Transfermóvil: 9238-9598-7157-7310','Confirmación: +53 52783094 / +53 59101314','El cliente enviará comprobante de transferencia.');
   lines.push('','Por favor, confirmen disponibilidad y el pedido. Gracias.');
   const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
   orderForm.dataset.submitting='true';
