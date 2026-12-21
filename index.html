@@ -690,7 +690,8 @@ footer strong{color:#176b58}
  .store-header #cartJump{padding:11px 13px;min-height:42px;font-size:12px}
 }
 @media(max-width:360px){
- .store-header{column-gap:6px;padding-left:3%;padding-right:3%}
+ .store-header{grid-template-columns:minmax(0,1fr) 92px;column-gap:5px;padding-left:3%;padding-right:3%}
+ .store-header>.santa-scene{transform:scale(.49);margin-left:-98px}
  .store-header .brand-logo{width:64px;height:64px}
  .brand-copy strong{font-size:16px}
  .store-header>.admin-entry{padding:9px 9px;font-size:10px}
@@ -710,14 +711,14 @@ footer strong{color:#176b58}
 
 <style id="holiday-santa-scene">
 .hero-art{overflow:visible}
-.santa-scene{position:absolute;z-index:4;top:3px;right:2%;width:245px;height:116px;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(37,64,43,.12))}
-.santa-wave{position:absolute;left:0;top:10px;font-size:57px;line-height:1;transform-origin:55% 85%;animation:santa-wave 1.7s ease-in-out infinite}
-.sleigh-flight{position:absolute;right:0;top:17px;display:flex;align-items:center;gap:0;animation:sleigh-float 2.8s ease-in-out infinite}
-.sleigh{font-size:53px;line-height:1}.reindeer{font-size:33px;letter-spacing:-13px;margin-left:-5px;white-space:nowrap}
-.santa-greeting{position:absolute;left:0;bottom:2px;padding:5px 10px;border-radius:20px;background:#fff;border:1px solid #e7d7ad;color:#9b2632;font-size:10px;font-weight:800;letter-spacing:.03em;box-shadow:0 4px 12px #4c3b2012}
+.store-header>.santa-scene{position:relative;z-index:4;flex:0 0 190px;width:190px;height:76px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(37,64,43,.12));overflow:visible}
+.santa-wave{position:absolute;left:0;top:7px;font-size:43px;line-height:1;transform-origin:55% 85%;animation:santa-wave 1.7s ease-in-out infinite}
+.sleigh-flight{position:absolute;right:0;top:14px;display:flex;align-items:center;gap:0;animation:sleigh-float 2.8s ease-in-out infinite}
+.sleigh{font-size:39px;line-height:1}.reindeer{font-size:25px;letter-spacing:-10px;margin-left:-5px;white-space:nowrap}
+.santa-greeting{position:absolute;left:0;bottom:0;padding:3px 7px;border-radius:20px;background:#fff;border:1px solid #e7d7ad;color:#9b2632;font-size:8px;font-weight:800;letter-spacing:.03em;box-shadow:0 4px 12px #4c3b2012}
 @keyframes santa-wave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
 @keyframes sleigh-float{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(5px,-9px) rotate(2deg)}}
-@media(max-width:760px){.santa-scene{top:-7px;right:0;transform:scale(.82);transform-origin:top right}.hero-art{padding-top:55px}}
+@media(max-width:760px){.store-header{grid-template-columns:minmax(0,1fr) 116px;grid-template-areas:"brand santa" "admin actions"}.store-header>.santa-scene{grid-area:santa;width:190px;height:70px;flex:none;transform:scale(.61);transform-origin:center right;margin-left:-74px;margin-right:-2px}.store-header>.brand{grid-area:brand}.hero-art{padding-top:0}}
 @media(prefers-reduced-motion:reduce){.santa-wave,.sleigh-flight{animation:none}}
 </style>
 </head>
@@ -725,6 +726,7 @@ footer strong{color:#176b58}
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
 <header class="store-header">
  <a class="brand" href="#" aria-label="Mercadito Doña Loly, inicio"><img class="brand-logo" src="dona-loly-logo.webp?v=1" alt="Logotipo Mercadito Doña Loly"><span class="brand-copy"><strong id="storeName"><span class="holiday-letter holiday-m">M<span class="holiday-hat" aria-hidden="true"></span></span>ercadito Doña Lol<span class="holiday-letter holiday-y">y<span class="holiday-hat" aria-hidden="true"></span></span></strong><small id="tagline">Tu tienda de confianza</small></span></a>
+ <div class="santa-scene" aria-label="Papá Noel saluda junto a su trineo y renos"><div class="santa-wave">🎅</div><div class="sleigh-flight"><span class="sleigh">🛷</span><span class="reindeer">🦌🦌🦌</span></div><span class="santa-greeting">¡Feliz Navidad!</span></div>
  <nav class="main-nav" aria-label="Navegación principal"><a href="#catalog">Productos</a><a href="#rates">Tasas de cambio</a><a href="#footerName">Contacto</a></nav>
  <a class="admin-entry" href="admin.html" aria-label="Abrir panel de control"><span>⚙</span><span class="admin-entry-label">Panel de control</span></a>
  <div class="header-actions"><a class="header-help" href="https://wa.me/5352783094" id="headerWhats" target="_blank" rel="noopener">Ayuda <span>↗</span></a><button class="top" id="cartJump" type="button">🛒 <span>Carrito</span> (0)</button></div>
@@ -752,7 +754,7 @@ footer strong{color:#176b58}
  <div class="hero-actions"><a class="hero-primary" id="heroWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener">Comprar por WhatsApp <span>→</span></a><a class="hero-secondary" href="#catalog">Explorar productos</a></div>
  <div class="hero-assurance"><span>✓ Atención cercana</span><span>✓ Efectivo o Transfermóvil</span><span>✓ Recogida o domicilio</span></div></div>
  <div class="hero-art" aria-label="Ilustración decorativa de productos del mercado">
-  <div class="art-orbit"></div><div class="santa-scene" aria-label="Papá Noel saluda junto a su trineo y renos"><div class="santa-wave">🎅</div><div class="sleigh-flight"><span class="sleigh">🛷</span><span class="reindeer">🦌🦌🦌</span></div><span class="santa-greeting">¡Feliz Navidad!</span></div><div class="art-label">FRESCO · PRÁCTICO · CERCA</div>
+  <div class="art-orbit"></div><div class="art-label">FRESCO · PRÁCTICO · CERCA</div>
   <div class="art-bag"><span class="bag-handle"></span><span class="bag-items"><i>🥖</i><i>🥬</i><i>🥛</i></span><strong>DOÑA LOLY</strong><small>Tu compra de confianza</small></div>
   <div class="art-sticker sticker-one">🥑 <b>Calidad</b></div><div class="art-sticker sticker-two">🛍️ <b>Compra fácil</b></div>
   <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✳</div>
