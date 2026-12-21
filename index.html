@@ -743,7 +743,7 @@ footer strong{color:#176b58}
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
 <header class="store-header">
  <a class="brand" href="#" aria-label="Mercadito Doña Loly, inicio"><img class="brand-logo" src="dona-loly-logo.webp?v=1" alt="Logotipo Mercadito Doña Loly"><span class="brand-copy"><strong id="storeName"><span class="holiday-letter holiday-m">M<span class="holiday-hat" aria-hidden="true"></span></span>ercadito Doña Lol<span class="holiday-letter holiday-y">y<span class="holiday-hat" aria-hidden="true"></span></span></strong><small id="tagline">Tu tienda de confianza</small></span></a>
- <div class="santa-scene" id="santaButton" role="img" aria-label="Papá Noel saludando"><img class="santa-full-body" src="santa-completo.svg?v=3" alt="Papá Noel completo saludando"><span class="santa-greeting" aria-hidden="true">¡Feliz Navidad!</span></div>
+ <button class="santa-scene" id="santaButton" type="button" aria-label="Escuchar el saludo de Papá Noel"><img class="santa-full-body" src="santa-completo.svg?v=3" alt=""><span class="santa-greeting" aria-hidden="true">¡Toca para escuchar!</span></button>
  <nav class="main-nav" aria-label="Navegación principal"><a href="#catalog">Productos</a><a href="#rates">Tasas de cambio</a><a href="#footerName">Contacto</a></nav>
  <a class="admin-entry" href="admin.html" aria-label="Abrir panel de control"><span>⚙</span><span class="admin-entry-label">Panel de control</span></a>
  <div class="header-actions"><a class="header-help" href="https://wa.me/5352783094" id="headerWhats" target="_blank" rel="noopener">Ayuda <span>↗</span></a><button class="top" id="cartJump" type="button">🛒 <span>Carrito</span> (0)</button></div>
@@ -1423,6 +1423,25 @@ async function load(){
   }
 }
 document.querySelector('#heroWhats').addEventListener('click',()=>recordEvent('whatsapp_click'));
+
+// Saludo navideño de Papá Noel: se reproduce únicamente al tocar su imagen.
+const santaButton=document.querySelector('#santaButton');
+const santaGreeting=document.createElement('audio');
+santaGreeting.preload='none';
+santaGreeting.src='https://v16-capcut.capcutcdn-us.com/723976d54f85eec208895c1df83d7e69/6b2a0c08/video/tos/useast5/tos-useast5-v-50956-tx/ocFcwAMrKxqTDyBAEtnbAxtBSGpfE6eAwVAgED/?a=3006&bti=bGRxczFmMXhzZmZtXGJsbWpxYF46&&bt=125&ft=GAAsxInz7ThmQ2VVXq8Zmo&mime_type=audio_mpeg&rc=M2xzZnA5cjN1ZmYzZ2Y6NEBpM2xzZnA5cjN1ZmYzZ2Y6NEAtNHNpMmRjYmhhLS1kLS9kLS9zcw%3D%3D&vvpl=1&l=2026122123345884CC5F50AC80143B6743&btag=e01070000';
+santaGreeting.addEventListener('ended',()=>{santaButton.classList.remove('is-speaking');});
+santaButton.addEventListener('click',async()=>{
+ try{
+  santaGreeting.pause();santaGreeting.currentTime=0;
+  await santaGreeting.play();
+  santaButton.classList.add('is-speaking');
+ }catch(error){
+  console.warn('No se pudo reproducir el saludo navideño:',error);
+  const label=santaButton.querySelector('.santa-greeting');
+  label.textContent='Inténtalo de nuevo';
+  setTimeout(()=>{label.textContent='¡Toca para escuchar!';},2200);
+ }
+});
 
 async function loadCustomerReviews(){
  const list=document.querySelector('#reviewList');
