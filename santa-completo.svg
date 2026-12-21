@@ -1,19 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260">
-<defs><linearGradient id="coat" x2="0" y2="1"><stop stop-color="#f0443c"/><stop offset="1" stop-color="#b91525"/></linearGradient><linearGradient id="fur" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e9e4dc"/></linearGradient></defs>
-<ellipse cx="111" cy="247" rx="66" ry="9" fill="#183d2e" opacity=".13"/>
-<path d="M71 172Q55 181 52 218L63 231H159L170 217Q163 181 145 172Z" fill="url(#coat)" stroke="#92202a" stroke-width="2"/>
-<path d="M88 178Q110 190 132 178L139 235H81Z" fill="#fff"/>
-<path d="M101 182H121V236H101Z" fill="#242321"/><rect x="96" y="201" width="30" height="21" rx="4" fill="#e7b84d" stroke="#8a5a20" stroke-width="2"/><rect x="104" y="206" width="14" height="11" rx="2" fill="#282522"/>
-<path d="M70 183Q51 184 39 207L29 197Q35 172 61 162Z" fill="url(#coat)" stroke="#9b2630" stroke-width="3"/><path d="M30 197L21 190Q17 184 22 178L31 170Q37 168 42 174L45 184L38 199Z" fill="#f1c5a3"/><path d="M22 178Q14 171 17 163Q20 157 27 161L35 168L42 178Z" fill="#fff"/>
-<path d="M146 181Q169 184 181 205L191 195Q184 168 158 161Z" fill="url(#coat)" stroke="#9b2630" stroke-width="3"/><path d="M188 197Q194 190 200 194Q207 200 202 208L194 218Q188 222 183 216L178 207Z" fill="#f1c5a3"/>
-<path d="M73 228H103Q105 243 96 248H64Q57 244 63 235Z" fill="#292321"/><path d="M119 228H148Q158 238 153 247H119Q111 243 119 228Z" fill="#292321"/>
-<ellipse cx="110" cy="101" rx="53" ry="59" fill="#f2c6a4"/>
-<path d="M62 101Q58 52 104 43Q151 42 161 89Q143 75 132 62Q112 79 78 78Z" fill="#eee9e1"/>
-<path d="M58 72Q46 50 69 30Q92 7 126 17Q151 23 164 47L151 62Q112 48 82 72Z" fill="#d91e2c" stroke="#a91724" stroke-width="3"/>
-<path d="M57 68Q105 48 155 64Q168 67 164 82Q160 94 146 88Q102 75 67 88Q53 91 51 79Q49 71 57 68Z" fill="url(#fur)" stroke="#d9d1c6" stroke-width="2"/>
-<circle cx="75" cy="102" r="5" fill="#292321"/><circle cx="143" cy="102" r="5" fill="#292321"/><path d="M98 115Q110 124 122 115" fill="none" stroke="#9b4e3b" stroke-width="3" stroke-linecap="round"/>
-<path d="M87 119Q110 106 134 119Q143 130 134 151Q123 169 109 165Q91 160 84 143Q78 129 87 119Z" fill="url(#fur)" stroke="#ded8ce" stroke-width="2"/>
-<path d="M95 139Q110 149 125 139" fill="none" stroke="#c9c1b6" stroke-width="2" stroke-linecap="round"/>
-<path d="M101 116Q110 109 120 116Q121 124 111 128Q101 124 101 116Z" fill="#e89d7d"/>
-<path d="M139 54Q159 41 168 56Q174 68 160 76L150 70Z" fill="#fff"/><circle cx="166" cy="58" r="12" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" role="img" aria-label="Papá Noel alegre de cuerpo completo">
+<defs>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5b50"/><stop offset=".55" stop-color="#df2635"/><stop offset="1" stop-color="#a90f28"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e7e8e5"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd6b6"/><stop offset="1" stop-color="#e9a982"/></linearGradient>
+ <linearGradient id="boot" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a302c"/><stop offset="1" stop-color="#211c20"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<ellipse cx="100" cy="239" rx="58" ry="7" fill="#173c2b" opacity=".16" filter="url(#shadow)"/>
+<!-- boots and legs -->
+<path d="M73 192h23l-3 31q-1 8-12 9l-21 0q-7-2-3-10l13-16zM108 192h23l7 31q8 7 18 8 7 3 3 9-2 3-10 3h-31q-9-2-8-11z" fill="url(#boot)"/>
+<path d="M61 225q17 4 34-1l-2 9q-15 7-34 2-5-4 2-10zM126 225q13 7 29 6 8 3 4 9-3 4-13 3h-26q-8-3-5-10z" fill="#17181c"/>
+<!-- body -->
+<path d="M66 111q-16 8-19 31l-9 49q-1 10 9 13l19 3 8-25 1 29q26 12 53 0l1-29 9 25 20-3q10-3 8-13l-9-49q-3-23-20-31z" fill="url(#red)" stroke="#a7192a" stroke-width="2"/>
+<path d="M79 116q21 15 42 0l10 91q-30 13-61 0z" fill="url(#white)"/>
+<path d="M94 124h12v82H94z" fill="#a91529"/>
+<path d="M88 153h25v24H88z" rx="4" fill="#d7a53e" stroke="#885d20" stroke-width="2"/>
+<path d="M96 158h9v14h-9z" fill="#49372a"/>
+<path d="M62 124q-14 3-20 23l-8 29q-3 10 7 15l11 4 16-39 12-23z" fill="url(#red)" stroke="#a7192a" stroke-width="2"/>
+<path d="M49 183q-5 6-3 13 4 10 14 5l11-12-10-13z" fill="url(#skin)"/>
+<path d="M138 123q17 1 23 22l9 31q3 11-7 16l-11 4-17-39-11-23z" fill="url(#red)" stroke="#a7192a" stroke-width="2"/>
+<path d="M156 183q6 6 4 13-4 10-14 5l-11-12 10-13z" fill="url(#skin)"/>
+<!-- cuffs -->
+<path d="M36 174q8 8 19 8l-6 13q-13 2-20-8zM153 182q11 0 18-8l7 13q-7 10-20 8z" fill="url(#white)"/>
+<!-- neck and face -->
+<path d="M87 104h26v24q-12 12-26 0z" fill="url(#skin)"/>
+<ellipse cx="100" cy="72" rx="43" ry="48" fill="url(#skin)" stroke="#d28e70" stroke-width="1.5"/>
+<ellipse cx="58" cy="78" rx="8" ry="13" fill="#efb18d"/><ellipse cx="142" cy="78" rx="8" ry="13" fill="#efb18d"/>
+<!-- hair -->
+<path d="M58 67q-4-38 31-48 37-11 55 20 6 10 2 27-10-15-21-18-25 11-54 4-7 7-13 15z" fill="#f6f4ed"/>
+<!-- hat -->
+<path d="M59 48q-5-26 21-36 29-12 53 4 16 11 16 33-42-10-90 7z" fill="url(#red)" stroke="#ad1b2b" stroke-width="2"/>
+<path d="M57 45q43-17 94-2 10 4 7 14-3 10-14 7-43-14-82 2-12 4-16-6-3-10 11-15z" fill="url(#white)" stroke="#dedbd4" stroke-width="1.5"/>
+<circle cx="145" cy="13" r="12" fill="url(#white)"/>
+<!-- eyebrows, eyes, cheeks -->
+<path d="M76 68q9-7 18 0M107 68q9-7 18 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="86" cy="78" rx="3.6" ry="5" fill="#302a28"/><ellipse cx="116" cy="78" rx="3.6" ry="5" fill="#302a28"/>
+<circle cx="69" cy="91" r="7" fill="#e98f80" opacity=".55"/><circle cx="131" cy="91" r="7" fill="#e98f80" opacity=".55"/>
+<!-- nose and beard -->
+<ellipse cx="101" cy="91" rx="8" ry="6" fill="#e69b7b"/>
+<path d="M65 91q-3 21 14 37 10 10 21 8 11 4 22-3 18-13 15-39-9 10-20 7-14 12-29 0-13 2-23-10z" fill="url(#white)" stroke="#dedbd4" stroke-width="1.6"/>
+<path d="M83 104q18 13 36 0M91 120q10 6 20 0" fill="none" stroke="#d1cec8" stroke-width="2" stroke-linecap="round"/>
+<path d="M90 100q11 7 22 0" fill="none" stroke="#9c4e43" stroke-width="2.4" stroke-linecap="round"/>
+<!-- friendly raised hand -->
+<path d="M159 181q5-12 2-20-2-6 2-9 5-2 7 4l2 9q2-9 6-7 5 1 2 10l-4 13q-3 9-12 9z" fill="url(#skin)" stroke="#cf8c70" stroke-width="1"/>
+<path d="M169 157l2-9q2-5 6-3 4 2 1 8l-3 8" fill="url(#skin)" stroke="#cf8c70" stroke-width="1"/>
 </svg>
