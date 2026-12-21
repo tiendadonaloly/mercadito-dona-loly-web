@@ -1,9 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" role="img" aria-label="AFY">
-<rect x="3" y="3" width="314" height="134" rx="22" fill="#ffffff"/>
-<g fill="none" stroke="#103d2c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
-<path d="M43 105 76 34 109 105 M57 78 H95"/>
-<path d="M139 105 V35 H196 M139 69 H185"/>
-<path d="M222 35 260 70 298 35 M260 70 V105"/>
-</g>
-<path d="M48 120H272" stroke="#d8b56d" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="img" aria-label="AFY Soluciones Digitales">
+<rect width="360" height="150" rx="18" fill="#050705"/>
+<path fill="#22c55e" d="M12 91 61 8h20l50 83h-25L71 32 37 91z"/>
+<path fill="#22c55e" d="M51 91 70 59h42L98 91z"/>
+<path fill="#fff" d="M126 8h89l24 24h-91v17h-22zM126 49h22v42h-22z"/>
+<path fill="#22c55e" d="M149 49h63l-15 17h-48z"/>
+<path fill="#fff" d="M207 8h25l51 51v32h-22V68z"/>
+<path fill="#22c55e" d="M267 8h27l-35 36-16-16z"/>
+<text x="180" y="125" fill="#f3f4f6" font-family="Arial, sans-serif" font-size="17" letter-spacing="5" text-anchor="middle">SOLUCIONES DIGITALES</text>
 </svg>
