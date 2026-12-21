@@ -1065,8 +1065,8 @@ function celebrationImage(slug,name,theme){
 function showSeasonalDecoration(item){
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),heroArt=document.querySelector('.hero-art');
  if(!layer||!item)return;
- const holidayText=[item.slug,item.name,item.decoration_theme,item.celebration_date].filter(Boolean).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
- const isChristmas=item.decoration_theme==='navidad'||/navidad|christmas|25[-/ ]?12|12[-/ ]?25|25 de diciembre/.test(holidayText);
+ const holidayText=[item.slug,item.name,item.decoration_theme,item.celebration_date].filter(Boolean).join(' ').toLowerCase();
+ const isChristmas=String(item.decoration_theme||'').trim().toLowerCase()==='navidad'||/navidad|christmas|25[-/ ]?12|12[-/ ]?25|25 de diciembre/.test(holidayText);
  document.documentElement.classList.toggle('holiday-season',isChristmas);
  layer.replaceChildren();
  layer.className='active';
