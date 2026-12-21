@@ -701,12 +701,11 @@ footer strong{color:#176b58}
 
 <style id="christmas-letter-hats">
 /* Gorritos navideños discretos sobre la M y la y del nombre */
-.holiday-letter{position:relative;display:inline-block;isolation:isolate}
-.holiday-hat{display:none;position:absolute;z-index:2;left:50%;top:-.48em;width:.66em;height:.48em;transform:translateX(-42%) rotate(-17deg);pointer-events:none}
-.holiday-hat:before{content:"";position:absolute;left:9%;top:0;width:83%;height:88%;background:linear-gradient(125deg,#ef5550,#b81724);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:2px}
-.holiday-hat:after{content:"";position:absolute;left:0;bottom:-.04em;width:100%;height:19%;background:#fff;border-radius:99px;box-shadow:0 0 0 1px #e8e1d9}
-.holiday-season .holiday-hat{display:block}
-.holiday-y .holiday-hat{transform:translateX(-48%) rotate(18deg)}
+.holiday-letter{position:relative;display:inline-block;isolation:isolate;overflow:visible}
+.holiday-hat{display:block;position:absolute;z-index:20;left:50%;top:-.62em;width:.88em;height:.62em;transform:translateX(-48%) rotate(-19deg);pointer-events:none;filter:drop-shadow(0 1px 1px #0005)}
+.holiday-hat:before{content:"";position:absolute;left:8%;top:0;width:84%;height:88%;background:linear-gradient(125deg,#ff7770 0%,#e52e38 48%,#a70f25 100%);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:3px}
+.holiday-hat:after{content:"";position:absolute;left:0;bottom:-.04em;width:100%;height:20%;background:linear-gradient(#fff,#e8e8e8);border-radius:99px;box-shadow:0 0 0 1px #e8e1d9}
+.holiday-y .holiday-hat{transform:translateX(-48%) rotate(18deg);}
 </style>
 
 <style id="holiday-santa-scene">
@@ -1065,6 +1064,9 @@ function celebrationImage(slug,name,theme){
 function showSeasonalDecoration(item){
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),heroArt=document.querySelector('.hero-art');
  if(!layer||!item)return;
+ const holidayText=[item.slug,item.name,item.decoration_theme,item.celebration_date].filter(Boolean).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+ const isChristmas=item.decoration_theme==='navidad'||/navidad|christmas|25[-/ ]?12|12[-/ ]?25|25 de diciembre/.test(holidayText);
+ document.documentElement.classList.toggle('holiday-season',isChristmas);
  layer.replaceChildren();
  layer.className='active';
  const artwork=celebrationImage(item.slug,item.name,item.decoration_theme);
@@ -1093,10 +1095,9 @@ function showSeasonalDecoration(item){
   balloon.textContent='🎈';
   layer.append(balloon);
  }
- const theme=item.decoration_theme||'festivo';
- if(theme==='navidad'||/navidad|christmas/i.test(String(item.slug||'')+' '+String(item.name||''))){
+ if(isChristmas){
   const lights=document.createElement('div');lights.className='seasonal-lights';
-  for(let n=0;n<18;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}
+  for(let n=0;n<24;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}
   layer.append(lights);
  }
  if(badge&&item.name){
@@ -1240,6 +1241,9 @@ function printCurrentReceipt(){
 </body></html>');
  w.document.close();
 }
+
+// Los gorritos se muestran en diciembre y cuando la celebración navideña está activa.
+if(new Date().getMonth()===11||new URLSearchParams(location.search).has('navidad'))document.documentElement.classList.add('holiday-season');
 document.querySelector('#printReceipt').addEventListener('click',printCurrentReceipt);
 
 let uiAudioContext=null;
@@ -1392,7 +1396,7 @@ async function load(){
    const [settingsResult,catsResult,celebrationResult]=await Promise.allSettled([
     supabase.from('store_settings').select('*').eq('id',1).maybeSingle(),
     supabase.from('categories').select('id,name').eq('active',true).order('name'),
-    supabase.from('store_celebrations').select('slug,name,decoration_theme,message').eq('is_active',true).maybeSingle()
+    supabase.from('store_celebrations').select('slug,name,celebration_date,decoration_theme,message').eq('is_active',true).maybeSingle()
    ]);
    if(catsResult.status==='fulfilled'&&!catsResult.value.error){
     categories=catsResult.value.data||[];
