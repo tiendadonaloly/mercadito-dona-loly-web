@@ -350,6 +350,8 @@ footer strong{color:#176b58}
 <style id="subtle-photo-hint">.photo-hint{margin:-5px 0 8px;text-align:center;font-size:10px;line-height:1.2;color:#89948d;font-weight:400;letter-spacing:.1px;pointer-events:none}.photo-hint::first-letter{opacity:.85}@media(min-width:700px){.photo-hint{font-size:11px}}</style>
 <style id="seasonalDecorationStyles">
 /* Celebración visible, breve y discreta; nunca bloquea la tienda */
+.seasonal-lights{position:fixed;z-index:1004;top:0;left:0;width:100%;height:35px;display:flex;justify-content:space-around;align-items:flex-start;padding:0 2%;pointer-events:none;overflow:hidden}.seasonal-lights:before{content:"";position:absolute;left:0;right:0;top:-12px;height:28px;border-bottom:2px solid #285b3b;border-radius:0 0 50% 50%;transform:rotate(-1deg)}.seasonal-lights i{position:relative;z-index:1;display:block;margin-top:10px;width:10px;height:14px;border-radius:50% 50% 45% 45%;background:#f5d35b;box-shadow:0 0 8px 3px #f5d35b99;animation:christmas-bulb-glow 1.3s ease-in-out infinite alternate}.seasonal-lights i:nth-child(3n){background:#ef5757;box-shadow:0 0 8px 3px #ef575799;animation-delay:.35s}.seasonal-lights i:nth-child(3n + 1){background:#64c98a;box-shadow:0 0 8px 3px #64c98a99;animation-delay:.7s}@keyframes christmas-bulb-glow{from{opacity:.55;filter:brightness(.8)}to{opacity:1;filter:brightness(1.5)}}
+
 #seasonalLayer{position:fixed;inset:0;z-index:1002;pointer-events:none;overflow:hidden;display:none}
 #seasonalLayer.active{display:block}
 .seasonal-confetti{position:absolute;top:-18px;width:9px;height:13px;border-radius:2px;opacity:0;animation:seasonal-confetti-fall 6.5s ease-in forwards}
@@ -1381,7 +1383,7 @@ async function load(){
    if(celebrationResult.status==='fulfilled'&&!celebrationResult.value.error&&celebrationResult.value.data)showSeasonalDecoration(celebrationResult.value.data);
    if(settingsResult.status==='fulfilled'&&!settingsResult.value.error&&settingsResult.value.data){
     const settings=settingsResult.value.data,heroArt=document.querySelector('.hero-art');
-    if(heroArt){const heroImg=document.createElement('img');if(settings.hero_image_path){const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);}else heroImg.src='dona-loly-cover.svg';heroImg.alt='Portada de Mercadito Doña Loly';heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);}
+    if(heroArt){const heroImg=document.createElement('img');if(settings.hero_image_path){const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);}else heroImg.src='dona-loly-cover.svg';heroImg.alt='Portada de Mercadito Doña Loly';heroArt.classList.add('has-photo');heroArt.querySelectorAll(':scope > img:not(.seasonal-artwork)').forEach(el=>el.remove());heroArt.prepend(heroImg);}
     storeSettings=settings;deliveryZoneFees={};
     String(settings.delivery_zone_fees||'Cojímar: 200\nCamilo: 400\nBahía: 400').split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*$/);if(m)deliveryZoneFees[m[1].trim()]=Number(m[2]);});
     zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
