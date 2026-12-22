@@ -17,7 +17,7 @@
 @media(max-width:600px){.celebration-item{align-items:center;flex-wrap:wrap;padding:10px}.celebration-info{flex:1 1 100%}.celebration-item .actions{width:100%;justify-content:flex-end}.celebration-item .actions button{flex:0 1 auto}}
 \n/* Herramientas de búsqueda y filtros del inventario */
 .product-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.55fr);gap:8px 12px;align-items:center;margin:12px 0 16px;padding:13px;background:#f7f8f3;border:1px solid #e5e8df;border-radius:12px}.product-search-label{font-size:12px;font-weight:800;color:#42594a;margin:0}.product-tools input,.product-tools select{min-height:44px}.product-tools input:focus,.product-tools select:focus{outline:3px solid #23875a24;border-color:#23875a}.product{min-width:0}.product .grow{min-width:0}.product .grow strong{display:block;overflow-wrap:anywhere}.product .actions{margin-top:0}@media(max-width:560px){.product-tools{grid-template-columns:1fr;gap:6px}.product{align-items:flex-start;flex-wrap:wrap}.product .grow{flex:1}.product .actions{width:100%;margin-left:78px}.product .actions button{flex:1}}
-</style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style id="celebrationMiniArtStyles">.celebration-mini-art{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;min-width:48px;min-height:48px;padding:5px;border:1px solid #e8e1cf;border-radius:13px;background:linear-gradient(145deg,#fbf8ef,#f4f0e4);box-shadow:0 2px 7px #123b2b0b}.celebration-mini-art svg{display:block;width:38px;height:38px}.celebration-mini-art .green{stroke:#1d6847}.celebration-mini-art .gold{stroke:#c49a4b}.celebration-mini-art .red{stroke:#b94c45}.celebration-mini-art .blue{stroke:#315d83}@media(max-width:600px){.celebration-info{align-items:center;flex-wrap:nowrap}.celebration-mini-art{flex-basis:44px;width:44px;height:44px;min-width:44px;min-height:44px}.celebration-mini-art svg{width:35px;height:35px}}</style></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
+</style><script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script><style id="celebrationMiniArtStyles">.celebration-mini-art{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;min-width:48px;min-height:48px;padding:5px;border:1px solid #e8e1cf;border-radius:13px;background:linear-gradient(145deg,#fbf8ef,#f4f0e4);box-shadow:0 2px 7px #123b2b0b}.celebration-mini-art svg{display:block;width:38px;height:38px}.celebration-mini-art .green{stroke:#1d6847}.celebration-mini-art .gold{stroke:#c49a4b}.celebration-mini-art .red{stroke:#b94c45}.celebration-mini-art .blue{stroke:#315d83}@media(max-width:600px){.celebration-info{align-items:center;flex-wrap:nowrap}.celebration-mini-art{flex-basis:44px;width:44px;height:44px;min-width:44px;min-height:44px}.celebration-mini-art svg{width:35px;height:35px}}</style></head><body><header><strong>Mercadito Doña Loly · Administración</strong><a class="btn" href="./index.html">Ver tienda</a></header>
 <main>
 <section class="panel" id="loginPanel"><h2>Acceso de administración</h2><p class="muted">Entra con el correo y la contraseña que registres en la autenticación de Supabase.</p><label>Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo"><br><br><label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="actions"><button id="login">Entrar</button></div><div id="loginStatus" class="status hidden"></div></section>
 <div id="dashboard" class="hidden">
@@ -80,7 +80,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
 const createClient=window.supabase&&window.supabase.createClient;
 if(!createClient){const st=document.getElementById('loginStatus');if(st){st.textContent='No se pudo cargar el sistema de acceso. Comprueba tu conexión a Internet y vuelve a cargar esta página.';st.classList.remove('hidden');}throw new Error('No se pudo cargar Supabase JS desde los servidores disponibles.');}
@@ -227,13 +226,22 @@ async function loadCelebrations(){
  }
 }
 async function setCelebrationActive(item){
- if(item.is_active){const {error}=await sb.from('store_celebrations').update({is_active:false}).eq('id',item.id);if(error){celebrationSay(error.message);return;}celebrationSay('Decoración desactivada.');}
- else{
-  const off=await sb.from('store_celebrations').update({is_active:false}).eq('is_active',true);if(off.error){celebrationSay(off.error.message);return;}
-  const on=await sb.from('store_celebrations').update({is_active:true}).eq('id',item.id);if(on.error){celebrationSay(on.error.message);return;}
-  celebrationSay('¡'+item.name+' está activa en la tienda! Los clientes verán la decoración.');
- }
- await loadCelebrations();
+ const buttons=$('celebrationList').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+ try{
+  if(item.is_active){
+   const {error}=await sb.from('store_celebrations').update({is_active:false}).eq('id',item.id);
+   if(error)throw error;
+   celebrationSay('Decoración desactivada.');
+  }else{
+   const off=await sb.from('store_celebrations').update({is_active:false}).eq('is_active',true);
+   if(off.error)throw off.error;
+   const on=await sb.from('store_celebrations').update({is_active:true}).eq('id',item.id).select('id,is_active').single();
+   if(on.error)throw on.error;
+   if(!on.data?.is_active)throw new Error('La base de datos no confirmó la activación.');
+   celebrationSay('¡'+item.name+' está activa! La tienda actualizará su decoración.');
+  }
+  await loadCelebrations();
+ }catch(error){celebrationSay('No se pudo cambiar la celebración: '+error.message);buttons.forEach(b=>b.disabled=false);}
 }
 function editCelebration(item){$('celebrationId').value=item.id;$('celebrationName').value=item.name;$('celebrationDate').value=item.celebration_date||'';$('celebrationTheme').value=item.decoration_theme||'festivo';$('celebrationMessage').value=item.message||'';$('saveCelebration').textContent='Guardar cambios';$('celebrationsPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 $('cancelCelebrationEdit').onclick=clearCelebrationForm;
@@ -263,7 +271,7 @@ $('addCategory').onclick=async()=>{const name=$('catName').value.trim(),slug=$('
 async function loadAnalytics(){
  const days=Number($('analyticsRange').value||30),start=new Date(Date.now()-days*86400000).toISOString();
  const [{data:events,error:e1},{data:sales,error:e2},{data:products}]=await Promise.all([
-  sb.from('site_events').select('event_type,product_id,created_at').gte('created_at',start).order('created_at'),
+  sb.from('site_events').select('event_type,product_id,created_at').gte('created_at',start).order('created_at').limit(5000),
   sb.from('sales_records').select('amount_cup,status,sale_date').gte('sale_date',start).neq('status','cancelled'),
   sb.from('products').select('id,name')
  ]);
