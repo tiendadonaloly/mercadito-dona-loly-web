@@ -1368,7 +1368,15 @@ async function load(){
     const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
     document.querySelector('#footerQrLink').href=waUrl;document.querySelector('#footerPhone').href=waUrl;document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
     document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';document.querySelector('#heroWhats').href=waUrl;document.querySelector('#floatingWhats').href=waUrl;
-   }else console.warn('Ajustes:',settingsResult.reason||settingsResult.value?.error);
+   }else{
+    console.warn('Ajustes:',settingsResult.reason||settingsResult.value?.error);
+    // Mostrar información de entrega predeterminada aunque falle la consulta de ajustes.
+    deliveryZoneFees={'Cojímar':200,'Camilo':400,'Bahía':400};
+    zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
+    Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
+    const deliveryCard=document.querySelector('#deliveryInfoCard');
+    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Cojímar, Camilo y Bahía</span></div><div><strong>🕒 Horarios</strong><span>De 9:00 a. m. a 7:00 p. m.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP · Camilo: 400 CUP · Bahía: 400 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p>';
+   }
    // La portada puede reemplazar sus hijos al cargar; reaplicar después la celebración activa.
    if(activeCelebration)showSeasonalDecoration(activeCelebration);
   }catch(err){
