@@ -841,10 +841,29 @@ footer strong{color:#176b58}
 
 <a class="float-wa" id="floatingWhats" href="https://wa.me/5352783094" target="_blank" rel="noopener"><span>☏</span><span class="wa-label">¿Necesitas ayuda? WhatsApp</span></a>
 <footer><strong id="footerName">Mercadito Doña Loly</strong><div>Pedidos y consultas por WhatsApp · Gracias por preferirnos</div><div style="margin-top:9px"><a href="privacidad.html" style="color:#f2d99f;font-weight:800">Aviso de privacidad</a></div><div class="footer-brand"><div>Escanea este código QR y escríbeme por WhatsApp</div><a id="footerQrLink" href="https://wa.me/5352783094" target="_blank" rel="noopener" aria-label="Abrir WhatsApp"><img id="footerQr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fwa.me%2F5352783094" alt="Código QR para contactar por WhatsApp" loading="lazy" decoding="async"></a><a id="footerPhone" href="https://wa.me/5352783094">WhatsApp: +53 52783094</a><p class="footer-note"><strong>AFY · Diseño y desarrollo digital</strong><br>Creo páginas web y aplicaciones para Android. Si necesitas una para tu negocio o proyecto, contáctame.</p></div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script type="module">
-const { createClient } = window.supabase;
-if (typeof createClient !== 'function') throw new Error('No se pudo cargar la biblioteca de conexión con el catálogo.');
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
+<script>
+window.addEventListener('error',()=>{
+ const products=document.querySelector('#products');
+ if(products&&/Cargando productos/.test(products.textContent))products.innerHTML='<div class="empty">No se pudo iniciar el catálogo. Recarga la página o escríbenos por WhatsApp.</div>';
+ const rateStatus=document.querySelector('#ratesStatus');
+ if(rateStatus&&/Consultando|Esperando/i.test(rateStatus.textContent))rateStatus.textContent='No se pudo iniciar la consulta de tasas';
+ const updated=document.querySelector('#ratesUpdated');
+ if(updated&&/Consultando|fuente/i.test(updated.textContent))updated.textContent='No se pudo iniciar la consulta. Intenta más tarde.';
+});
+window.addEventListener('unhandledrejection',()=>{
+ const products=document.querySelector('#products');
+ if(products&&/Cargando productos/.test(products.textContent))products.innerHTML='<div class="empty">No se pudo completar la carga del catálogo. Comprueba la conexión e inténtalo de nuevo.</div>';
+});
+const sdk=window.supabase;
+if(!sdk||typeof sdk.createClient!=='function'){
+ const products=document.querySelector('#products');
+ if(products)products.innerHTML='<div class="empty">No se pudo cargar la conexión del catálogo. Recarga la página o escríbenos por WhatsApp.</div>';
+ const rateStatus=document.querySelector('#ratesStatus');
+ if(rateStatus)rateStatus.textContent='Conexión no disponible';
+ throw new Error('Supabase SDK unavailable from both CDN sources');
+}
+const { createClient } = sdk;
 const supabase=createClient('https://apxoykrfasxgurysnqen.supabase.co','sb_publishable_ZTgnK_i_ig4IPzieBWlujg_mYK6iSki');
 const root=document.querySelector('#products'),filters=document.querySelector('#filters');
 const antiSpamForms=[document.querySelector('#orderForm'),document.querySelector('#customerReviewForm')].filter(Boolean);
