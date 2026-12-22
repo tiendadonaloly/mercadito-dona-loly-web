@@ -1320,12 +1320,13 @@ orderForm.addEventListener('submit',e=>{
   setTimeout(()=>{delete orderForm.dataset.submitting;orderForm.dataset.startedAt=String(Date.now());},5000);
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
+let activeCelebration=null;
 async function load(){
   root.innerHTML='<div class="empty">Cargando productos…</div>';
-  // La decoración de temporada se consulta de forma independiente: no debe
-  // esperar a que termine la carga del catálogo, categorías o ajustes.
+  // Consultar la celebración en paralelo, pero conservarla para volver a
+  // aplicar su ilustración después de que la portada termine de cargarse.
   supabase.from('store_celebrations').select('slug,name,decoration_theme,message').eq('is_active',true).maybeSingle()
-   .then(({data,error})=>{if(error)throw error;if(data)showSeasonalDecoration(data);})
+   .then(({data,error})=>{if(error)throw error;activeCelebration=data||null;if(activeCelebration)showSeasonalDecoration(activeCelebration);})
    .catch(err=>console.warn('Decoración de temporada:',err));
   try{
    const productsResult=await supabase.from('products')
@@ -1367,6 +1368,8 @@ async function load(){
     document.querySelector('#footerQrLink').href=waUrl;document.querySelector('#footerPhone').href=waUrl;document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
     document.querySelector('#storeName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#footerName').textContent=settings.store_name||'Mercadito Doña Loly';document.querySelector('#tagline').textContent=settings.tagline||'Tu tienda de confianza';document.querySelector('#heroWhats').href=waUrl;document.querySelector('#floatingWhats').href=waUrl;
    }else console.warn('Ajustes:',settingsResult.reason||settingsResult.value?.error);
+   // La portada puede reemplazar sus hijos al cargar; reaplicar después la celebración activa.
+   if(activeCelebration)showSeasonalDecoration(activeCelebration);
   }catch(err){
    console.error('Error cargando catálogo:',err);
    root.innerHTML='<div class="empty">No pudimos mostrar los productos: '+escapeHtml(err.message||'Error de conexión')+'. Escríbenos por WhatsApp.</div>';
