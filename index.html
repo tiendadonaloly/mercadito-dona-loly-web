@@ -1516,7 +1516,7 @@ async function load(){
     zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
     Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
     const deliveryCard=document.querySelector('#deliveryInfoCard');
-    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Únicamente Cojímar</span></div><div><strong>🕒 Horarios</strong><span>Lunes a sábado: 8:00 a. m. a 9:00 p. m. · Domingo: entregas a domicilio hasta las 12:00 del mediodía.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La entrega a domicilio solo está disponible en Cojímar. La tienda confirmará los detalles del pedido antes de aceptarlo.</p>';
+    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Únicamente Cojímar</span></div><div><strong>🕒 Horarios</strong><span>Lunes a sábado: 9:00 a. m. a 7:00 p. m. · Domingo: 9:00 a. m. a 12:00 del mediodía.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La entrega a domicilio solo está disponible en Cojímar. La tienda confirmará los detalles del pedido antes de aceptarlo.</p>';
    }
    // La portada puede reemplazar sus hijos al cargar; reaplicar después la celebración activa.
    if(activeCelebration)showSeasonalDecoration(activeCelebration);
