@@ -696,6 +696,146 @@ footer strong{color:#176b58}
  .store-header #cartJump{padding:10px 10px;font-size:11px}
 }
 </style>
+
+<style id="dona-loly-redesign-v2">
+/* Doña Loly 2.0 — renovación visual sin alterar la lógica de compra */
+:root{
+ --forest:#155b49;--forest2:#16866d;--emerald:#26a982;--gold:#f1bd59;
+ --cream:#f5f8f6;--paper:#fff;--ink:#243c35;--muted:#71837b;--line:#e4ede8;
+ --shadow:0 12px 30px rgba(24,73,57,.085);
+}
+html{scroll-padding-top:110px}
+body{background:#f5f8f6;color:var(--ink)}
+.announcement{background:#155b49;color:#f1fff8;padding:9px max(4%,calc((100% - 1240px)/2));font-size:11px;letter-spacing:.025em}
+.announcement-right{color:#d0eadc}
+.store-header{padding-top:12px;padding-bottom:12px;background:rgba(255,255,255,.97);border-bottom:1px solid #e5eee9;box-shadow:0 7px 24px rgba(26,69,54,.075)}
+.store-header .brand-logo{width:66px;height:66px;border-radius:17px;border:1px solid #e2eee7;background:#f6fbf8;box-shadow:0 5px 14px #1c5d4510}
+.brand-copy strong{font-size:19px;letter-spacing:-.035em;color:#155b49}
+.brand-copy small{color:#82938b}
+.main-nav{gap:24px}
+.main-nav a,.header-help{font-size:12px;color:#5c776d}
+.admin-entry{background:#f2f8f4;border-color:#dcebe2;border-radius:12px}
+.store-header #cartJump{background:#16866d;border-radius:12px;box-shadow:0 6px 16px #16866d25}
+.store-hero{min-height:390px;padding-top:52px;padding-bottom:52px;background:radial-gradient(ellipse at 82% 15%,#fff7e6 0%,transparent 28%),linear-gradient(112deg,#e4f5ed 0%,#eff8f5 52%,#fff3e2 100%);border-bottom:1px solid #e6eee8}
+.store-hero:after{border-color:#73bda044;box-shadow:0 0 0 38px #8ecfba17,0 0 0 78px #8ecfba0d}
+.store-hero .kicker{background:#fff;border-color:#d9eee5;color:#16836d;box-shadow:0 4px 12px #285d4510}
+.store-hero h1{font-size:clamp(38px,5vw,60px);line-height:1.03;letter-spacing:-.055em;color:#174f43}
+.store-hero h1 em{color:#16866d}
+.store-hero p{color:#627b71;line-height:1.75}
+.hero-primary{background:#16866d;border-radius:12px;box-shadow:0 9px 20px #16866d2b}
+.hero-secondary{border-color:#dcebe3;border-radius:12px;color:#276b58}
+.hero-assurance{color:#58776a;gap:17px}
+.hero-art{min-height:310px}
+.art-orbit{background:radial-gradient(circle,#fffdf7 0%,#e5f5eb 66%,#d6eee1 100%);border:1px solid #cce7d8;box-shadow:0 20px 55px #235b3d13}
+.art-bag{filter:drop-shadow(0 18px 18px #174b3220)}
+.art-label{color:#477b68;letter-spacing:.14em}
+.art-sticker{border:1px solid #e2eee5;box-shadow:0 10px 25px #244c3b12;border-radius:14px}
+.promo-ribbon{max-width:1160px;margin:20px auto 8px;padding:12px 16px;background:#fff;border:1px solid #e5eee8;border-radius:18px;box-shadow:0 8px 22px #244c3b08}
+.promo-ribbon>div{padding:8px 12px}
+.promo-icon{background:#eaf7f0;border:1px solid #dcefe4;border-radius:13px}
+.promo-ribbon strong{color:#245b4b}
+.promo-ribbon small{color:#819189}
+.rates-section{max-width:1160px;margin:22px auto 8px;padding:16px 18px;background:#fff;border:1px solid #e4ede8;border-radius:20px;box-shadow:0 8px 22px #244c3b08}
+.rates-card{max-width:none;border:1px solid #e4ede8;border-radius:15px;box-shadow:none}
+.rates-card-head{background:#eaf6ef;color:#155b49;padding:13px 16px}
+.rates-card-head h2{color:#155b49;font-size:19px}
+.rates-status{background:#d8f0e2;border-color:#c4e7d2;color:#176b52}
+.rates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 14px;background:#fff}
+.rate-item{grid-template-columns:1fr;gap:5px;min-height:68px;border-bottom:0;border-right:1px solid #e8efea;text-align:center}
+.rate-item:last-child{border-right:0}
+.rate-label{font-size:13px;color:#688077}
+.rate-value{font-size:25px;color:#174f43}
+.rates-foot{border-top:1px solid #edf2ee}
+.rates-link{border-radius:9px}
+.converter{margin-top:12px;padding:15px 17px;border:1px solid #e4ede8;border-radius:15px;background:#f8fbf9;box-shadow:none}
+.converter h3{margin-bottom:12px}
+.section{max-width:1240px;padding-top:28px}
+.catalog-head{align-items:center;margin-bottom:4px}
+.section h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.035em}
+.catalog-head .sub{margin:0}
+.catalog-tools{margin:14px 0 10px}
+.search-wrap input{border:1px solid #dfeae4;border-radius:14px;background:#fff;padding:15px 16px 15px 44px;box-shadow:0 6px 18px #244c3b07}
+.search-wrap input:focus{border-color:#70b99b;box-shadow:0 0 0 4px #16866d16}
+.filters{gap:9px;padding:7px 0 17px}
+.filter{border:1px solid #e0eae4;background:#fff;color:#557268;border-radius:11px;padding:10px 15px}
+.filter.active{background:#155b49;border-color:#155b49;box-shadow:0 5px 13px #155b4925}
+.delivery-info-card{border:1px solid #e3ede7;border-radius:17px;background:#fff;box-shadow:0 7px 20px #244c3b07}
+.delivery-info-grid strong{color:#176b58}
+.category-block{margin:15px 0 22px;padding:16px;background:#fff;border:1px solid #e6eee9;border-radius:19px;box-shadow:0 7px 20px #244c3b06}
+.category-title{font-size:20px;padding-bottom:12px;border-bottom:1px solid #e8efea;color:#205848}
+.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;min-width:0;padding:11px;border:1px solid #e6eee9;border-radius:17px;background:#fff;box-shadow:0 5px 16px #244c3b08}
+.card:hover{transform:translateY(-3px);border-color:#c8e5d6;box-shadow:0 13px 26px #244c3b12}
+.pic{height:166px;border:1px solid #edf2ee;border-radius:13px;background:linear-gradient(145deg,#f8fbf9,#eef6f1)}
+.card h3{font-size:13px;line-height:1.4;color:#284c40;min-height:37px}
+.detail{color:#819189}
+.price{align-self:flex-start;background:#fff3d9;color:#8d641f;border:1px solid #f4e4bf;border-radius:9px;padding:7px 10px}
+.stock-pill{background:#e5f6ec;color:#176b52;border:1px solid #d2eddd}
+.detail-link{margin-top:auto;background:#f5faf7;border-color:#e1eee6;color:#397365;border-radius:9px}
+.add-cart{background:#16866d;border-radius:10px;padding:11px 5px;box-shadow:0 5px 12px #16866d20}
+.add-cart:hover{background:#116b58}
+.qty button,.cart-line button{border-radius:9px;background:#edf7f1;border-color:#d9ece1;color:#16836d}
+.featured-section{padding:17px;border:1px solid #e9e5d6;border-radius:18px;background:linear-gradient(135deg,#fffdf6,#fff)}
+.featured-section h3{color:#205848}
+.cart-panel{border:1px solid #e2ece6;border-radius:20px;box-shadow:0 12px 30px #234c3d0c}
+.checkout{background:#16866d;border-radius:11px}
+.reviews-section{max-width:1160px;border:1px solid #e3ede7;border-radius:20px;box-shadow:0 9px 24px #244c3b08}
+.reviews-section h2{color:#155b49}
+.review-summary{background:#f0f8f3;border-color:#e0eee5}
+.review-submit{background:#16866d;border-radius:11px}
+footer{background:#e9f4ee;color:#587267;border-top:1px solid #dcebe2}
+footer strong{color:#155b49}
+.footer-brand a{color:#16866d}
+.float-wa{border-radius:15px;background:#20ad68;box-shadow:0 10px 26px #12623c32}
+.empty{border-color:#cfe3d7;background:#fff;border-radius:16px}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #e8b951;outline-offset:3px}
+@media(max-width:1000px){
+ .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .store-hero{gap:14px;padding-left:5%;padding-right:5%}
+ .hero-art{transform:scale(.94)}
+}
+@media(max-width:760px){
+ .announcement{padding:8px 3%;font-size:10px}
+ .store-hero{grid-template-columns:1fr;gap:0;padding:34px 5% 24px;min-height:0}
+ .store-hero h1{font-size:36px}
+ .store-hero p{font-size:13px}
+ .hero-art{min-height:225px;transform:none;margin-top:8px}
+ .art-orbit{width:220px}
+ .promo-ribbon{margin:12px 3% 6px;padding:7px;border-radius:15px}
+ .promo-ribbon>div{padding:7px 5px}
+ .rates-section{margin:14px 3% 6px;padding:11px;border-radius:16px}
+ .rates-grid{padding:5px 4px}
+ .rate-item{min-height:57px;padding:7px 3px}
+ .rate-label{font-size:11px}
+ .rate-value{font-size:20px}
+ .converter{padding:12px}
+ .section{padding:19px 3% 25px}
+ .catalog-head{align-items:flex-start;flex-direction:column;gap:4px}
+ .catalog-head .sub{margin:0}
+ .category-block{padding:10px;margin:11px 0 15px;border-radius:15px}
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:8px;border-radius:14px}
+ .pic{height:126px;border-radius:11px}
+ .card h3{font-size:12px;min-height:34px}
+ .price{font-size:12px}
+ .add-cart{font-size:10px;padding:10px 3px}
+ .delivery-info-card{margin:12px 0;padding:13px}
+ .delivery-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reviews-section{margin:18px 3%;padding:20px 15px}
+}
+@media(max-width:380px){
+ .store-hero h1{font-size:32px}
+ .hero-assurance{gap:8px;font-size:9px}
+ .rate-value{font-size:18px}
+ .category-grid{gap:7px}
+ .pic{height:112px}
+}
+@media(prefers-reduced-motion:reduce){
+ .card,.pic img,.filter,.top{transition:none!important}
+}
+</style>
+
 </head>
 <body><div id="seasonalLayer" aria-hidden="true"></div><div id="seasonalBadge" class="seasonal-badge" hidden></div>
 <div class="announcement"><span>✨</span> Tu mercado de confianza · Compra fácil desde tu móvil <span class="announcement-right">Precios en CUP</span></div>
@@ -705,21 +845,7 @@ footer strong{color:#176b58}
  <a class="admin-entry" href="admin.html" aria-label="Abrir panel de control"><span>⚙</span><span class="admin-entry-label">Panel de control</span></a>
  <div class="header-actions"><a class="header-help" href="https://wa.me/5352783094" id="headerWhats" target="_blank" rel="noopener">Ayuda <span>↗</span></a><button class="top" id="cartJump" type="button">🛒 <span>Carrito</span> (0)</button></div>
 </header>
-<section class="rates-section" id="rates">
-<div class="rates-card">
-  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
-  <div class="rates-grid">
-    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
-  </div>
-  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
-</div>
-<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
-<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
-<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
-<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
-</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
+
 
 <section class="hero store-hero">
  <div class="hero-copy"><div class="kicker"><span class="live-dot"></span> BIENVENIDOS A DOÑA LOLY</div>
@@ -736,6 +862,22 @@ footer strong{color:#176b58}
 </section>
 <div class="promo-ribbon"><div><span class="promo-icon">🛒</span><span><strong>Arma tu compra</strong><small>Todo en un mismo lugar</small></span></div><div><span class="promo-icon">🚚</span><span><strong>Recibe como prefieras</strong><small>Recogida o entrega a domicilio</small></span></div><div><span class="promo-icon">💵</span><span><strong>Paga en efectivo</strong><small>Sin pagos online</small></span></div></div>
 
+
+<section class="rates-section" id="rates">
+<div class="rates-card">
+  <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
+  <div class="rates-grid">
+    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
+    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
+  </div>
+  <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
+</div>
+<div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
+<label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
+<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
+<label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
+</div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
 
 <section class="section" id="catalog">
 <div class="delivery-info-card" id="deliveryInfoCard"><div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Consulta disponibilidad</span></div><div><strong>🕒 Horarios</strong><span>Consulta por WhatsApp</span></div><div><strong>💵 Coste de entrega</strong><span>Se confirma al pedir</span></div><div><strong>🏪 Recogida</strong><span>Coordina por WhatsApp</span></div></div><p>La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p></div>
