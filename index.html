@@ -392,10 +392,13 @@ footer strong{color:#176b58}
 
 <style id="celebrationArtworkStyles">
 .hero-art{position:relative}
-.hero-art .seasonal-artwork{position:absolute;z-index:4;inset:4% 2% auto auto;width:min(100%,520px);height:auto;max-height:290px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 16px 24px #071f1840);animation:seasonal-art-in .55s ease-out both}
+.hero-art .seasonal-artwork{display:none!important}
+.seasonal-art-slot{max-width:1180px;margin:12px auto 0;padding:0 4%;display:flex;justify-content:center;align-items:center}
+.seasonal-art-slot[hidden]{display:none!important}
+#seasonalArtworkSlot .seasonal-artwork{position:static;display:block;width:min(100%,520px);height:auto;max-height:180px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 8px 16px #071f1840);animation:none}
 .hero-art.has-seasonal-art .art-bag,.hero-art.has-seasonal-art .art-orbit,.hero-art.has-seasonal-art .art-label,.hero-art.has-seasonal-art .art-sticker{opacity:.16}
 @keyframes seasonal-art-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:760px){.hero-art .seasonal-artwork{inset:0 auto auto 50%;transform:translateX(-50%);width:min(100%,390px);max-height:205px}.hero-art.has-seasonal-art{min-height:205px}}
+@media(max-width:760px){#seasonalArtworkSlot .seasonal-artwork{width:min(100%,420px);max-height:145px}.seasonal-art-slot{margin-top:8px;padding:0 3%}}
 </style>
 
 <style id="catalog-usability-polish">
@@ -860,6 +863,7 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✳</div>
  </div>
 </section>
+<div id="seasonalArtworkSlot" class="seasonal-art-slot" hidden></div>
 <div class="promo-ribbon"><div><span class="promo-icon">🛒</span><span><strong>Arma tu compra</strong><small>Todo en un mismo lugar</small></span></div><div><span class="promo-icon">🚚</span><span><strong>Recibe como prefieras</strong><small>Recogida o entrega a domicilio</small></span></div><div><span class="promo-icon">💵</span><span><strong>Paga en efectivo</strong><small>Sin pagos online</small></span></div></div>
 
 
@@ -880,7 +884,7 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 </div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
 
 <section class="section" id="catalog">
-<div class="delivery-info-card" id="deliveryInfoCard"><div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Consulta disponibilidad</span></div><div><strong>🕒 Horarios</strong><span>Consulta por WhatsApp</span></div><div><strong>💵 Coste de entrega</strong><span>Se confirma al pedir</span></div><div><strong>🏪 Recogida</strong><span>Coordina por WhatsApp</span></div></div><p>La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p></div>
+<div class="delivery-info-card" id="deliveryInfoCard"><div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Cojímar · Fuera de Cojímar: consultar por WhatsApp</span></div><div><strong>🕒 Horarios</strong><span>Lunes a sábado: 9:00 a. m. a 7:00 p. m. · Domingo: 9:00 a. m. a 12:00 del mediodía.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La tarifa fija de 200 CUP corresponde a las entregas en Cojímar. Para entregas fuera de Cojímar, realiza tu pedido y escríbenos por WhatsApp privado para negociar la disponibilidad y el coste.</p></div>
 <div class="catalog-head"><h2>Nuestros productos</h2><span class="sub">Precios en CUP · Disponibilidad según inventario</span></div>
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
@@ -1161,15 +1165,15 @@ function celebrationImage(slug,name,theme){
 }
 
 function showSeasonalDecoration(item){
- const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),heroArt=document.querySelector('.hero-art');
+ const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),artworkSlot=document.querySelector('#seasonalArtworkSlot');
  if(!layer||!item)return;
  layer.replaceChildren();
  layer.className='active';
  const artwork=celebrationImage(item.slug,item.name,item.decoration_theme);
- if(heroArt){
-  let img=heroArt.querySelector('.seasonal-artwork');
-  if(!img){img=document.createElement('img');img.className='seasonal-artwork';img.alt='Ilustración de '+(item.name||'celebración');heroArt.append(img);}
-  img.src=artwork;img.hidden=false;heroArt.classList.add('has-seasonal-art');
+ if(artworkSlot){
+  let img=artworkSlot.querySelector('.seasonal-artwork');
+  if(!img){img=document.createElement('img');img.className='seasonal-artwork';img.alt='Ilustración de '+(item.name||'celebración');artworkSlot.append(img);}
+  img.src=artwork;img.hidden=false;artworkSlot.hidden=false;
  }
  // Confeti breve: visible al entrar, sin cubrir botones ni contenido.
  const colors=['#e8bd58','#e87979','#62b987','#72a9df','#bd8bd8','#f19b50'];
@@ -1516,10 +1520,8 @@ async function load(){
     zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
     Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
     const deliveryCard=document.querySelector('#deliveryInfoCard');
-    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Únicamente Cojímar</span></div><div><strong>🕒 Horarios</strong><span>Lunes a sábado: 9:00 a. m. a 7:00 p. m. · Domingo: 9:00 a. m. a 12:00 del mediodía.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La entrega a domicilio solo está disponible en Cojímar. La tienda confirmará los detalles del pedido antes de aceptarlo.</p>';
+    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Cojímar · Fuera de Cojímar: consultar por WhatsApp</span></div><div><strong>🕒 Horarios</strong><span>Lunes a sábado: 9:00 a. m. a 7:00 p. m. · Domingo: 9:00 a. m. a 12:00 del mediodía.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La tarifa fija de 200 CUP corresponde a las entregas en Cojímar. Si necesitas una entrega fuera de Cojímar, realiza tu pedido y escríbenos por WhatsApp privado para negociar la disponibilidad y el coste.</p>';
    }
-   // La portada puede reemplazar sus hijos al cargar; reaplicar después la celebración activa.
-   if(activeCelebration)showSeasonalDecoration(activeCelebration);
   }catch(err){
    console.error('Error cargando catálogo:',err);
    root.innerHTML='<div class="empty">No pudimos mostrar los productos: '+escapeHtml(err.message||'Error de conexión')+'. Escríbenos por WhatsApp.</div>';
