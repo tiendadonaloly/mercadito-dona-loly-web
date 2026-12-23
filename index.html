@@ -870,16 +870,14 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <section class="rates-section" id="rates">
 <div class="rates-card">
   <div class="rates-card-head"><h2>Mercado Informal de Divisas en Cuba</h2><span class="rates-status" id="ratesStatus">Conectando…</span></div>
-  <div class="rates-grid">
-    <div class="rate-item"><span class="rate-label">🇺🇸 1 USD</span><div><strong class="rate-value" id="rateUSD">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">🇪🇺 1 EUR</span><div><strong class="rate-value" id="rateEUR">—</strong><span class="rate-unit">CUP</span></div></div>
-    <div class="rate-item"><span class="rate-label">💳 1 MLC</span><div><strong class="rate-value" id="rateMLC">—</strong><span class="rate-unit">CUP</span></div></div>
+  <div class="rates-grid" id="ratesGrid" aria-live="polite">
+    <div class="rate-item"><span class="rate-label">Cargando tasas…</span></div>
   </div>
   <div class="rates-foot"><span id="ratesUpdated" class="rates-updated">Consultando la fuente…</span><a class="rates-link" href="https://eltoque.com/tasas-de-cambio-cuba/mercado-informal/" target="_blank" rel="noopener noreferrer" aria-label="Abrir la página oficial de tasas de elTOQUE">Fuente: elTOQUE ↗</a></div>
 </div>
 <div class="converter"><h3>Calculadora de divisas</h3><div class="converter-grid">
 <label>Cantidad<input id="fxAmount" type="number" min="0" step="any" value="1"></label>
-<label>Moneda<select id="fxCurrency"><option>USD</option><option>EUR</option><option>MLC</option></select></label>
+<label>Moneda<select id="fxCurrency"><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
 <label>Tasa actual (CUP por unidad)<input id="fxRate" type="number" min="0" step="any" placeholder="Esperando tasas…" readonly></label>
 </div><div class="fx-result" id="fxResult" aria-live="polite">Esperando las tasas de elTOQUE…</div><small>Valores referenciales publicados por elTOQUE. La tasa se actualiza automáticamente al consultar la fuente.</small></div></section>
 
@@ -1213,17 +1211,44 @@ const rateFormat=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
 function calcFx(){const amount=Number(fxAmount.value),rate=Number(fxRate.value);document.querySelector('#fxResult').textContent=fxAmount.value!==''&&fxRate.value!==''&&amount>=0&&rate>0?rateFormat.format(amount*rate)+' CUP':'Esperando una tasa válida de elTOQUE.';}
 function selectFxRate(){const rate=liveRates[fxCurrency.value];fxRate.value=Number.isFinite(rate)?String(rate):'';calcFx();}
 function renderElToqueRates(payload){
- const tasas=payload?.tasas||payload?.data?.tasas||payload?.rates||{};
- const usd=Number(tasas.USD),eur=Number(tasas.ECU??tasas.EUR),mlc=Number(tasas.MLC);
- if(![usd,eur,mlc].every(v=>Number.isFinite(v)&&v>0))throw new Error('Formato de tasas no reconocido');
- liveRates={USD:usd,EUR:eur,MLC:mlc};
- document.querySelector('#rateUSD').textContent=rateFormat.format(usd);
- document.querySelector('#rateEUR').textContent=rateFormat.format(eur);
- document.querySelector('#rateMLC').textContent=rateFormat.format(mlc);
- const date=payload.date||payload.data?.date||'';
- const hour=[payload.hour,payload.minutes,payload.seconds].filter(v=>v!==undefined&&v!==null).map(v=>String(v).padStart(2,'0')).join(':');
- document.querySelector('#ratesUpdated').textContent='Publicada: '+(date?date+(hour?' · '+hour:''):'hora no informada');
+ const raw=payload?.tasas||payload?.data?.tasas||payload?.rates||[];
+ const entries=Array.isArray(raw)
+  ? raw
+  : Object.entries(raw).map(([moneda,valor])=>({moneda:moneda==='ECU'?'EUR':moneda,nombre:moneda==='ECU'?'Euro':moneda,valor,tipo:'divisa',calculo:'referencia'}));
+ const rates=entries
+  .map(item=>({moneda:String(item.moneda||'').toUpperCase(),nombre:String(item.nombre||item.moneda||''),tipo:String(item.tipo||'divisa'),valor:Number(item.valor),calculo:String(item.calculo||'')}))
+  .filter(item=>item.moneda&&item.moneda!=='MLC'&&Number.isFinite(item.valor)&&item.valor>0);
+ const usd=rates.find(item=>item.moneda==='USD');
+ const eur=rates.find(item=>item.moneda==='EUR');
+ if(!usd||!eur)throw new Error('La respuesta no incluye las tasas USD y EUR.');
+ liveRates=Object.fromEntries(rates.map(item=>[item.moneda,item.valor]));
+ const labels={USD:'🇺🇸',EUR:'🇪🇺',CAD:'🇨🇦',MXN:'🇲🇽',ZELLE:'💳',CLA:'💳',BTC:'₿',TRX:'🔷',USDT_TRC20:'₮'};
+ const grid=document.querySelector('#ratesGrid');
+ grid.replaceChildren();
+ rates.forEach(item=>{
+  const row=document.createElement('div');row.className='rate-item';
+  const label=document.createElement('span');label.className='rate-label';
+  label.textContent=(labels[item.moneda]||'💱')+' '+item.moneda+' · '+item.nombre;
+  const valueWrap=document.createElement('div');
+  const value=document.createElement('strong');value.className='rate-value';value.textContent=rateFormat.format(item.valor);
+  const unit=document.createElement('span');unit.className='rate-unit';unit.textContent='CUP';
+  valueWrap.append(value,unit);row.append(label,valueWrap);
+  if(item.calculo)row.title='Método de cálculo: '+item.calculo;
+  grid.append(row);
+ });
+ const date=payload.fecha||payload.date||payload.data?.fecha||payload.data?.date||'';
+ const time=payload.hora||payload.data?.hora||'';
+ const legacyHour=[payload.hour,payload.minutes,payload.seconds].filter(v=>v!==undefined&&v!==null).map(v=>String(v).padStart(2,'0')).join(':');
+ const hour=time||legacyHour;
+ document.querySelector('#ratesUpdated').textContent='Publicada: '+(date?date+(hour?' · '+hour:''):'hora no informada')+' · Hora de La Habana';
  document.querySelector('#ratesStatus').textContent='Datos recibidos';
+ const select=document.querySelector('#fxCurrency');
+ const previous=select.value;
+ select.replaceChildren();
+ rates.forEach(item=>{
+  const option=document.createElement('option');option.value=item.moneda;option.textContent=item.moneda+' · '+item.nombre;select.append(option);
+ });
+ select.value=liveRates[previous]!==undefined?previous:(liveRates.USD!==undefined?'USD':rates[0].moneda);
  selectFxRate();
 }
 async function loadElToqueRates(){
