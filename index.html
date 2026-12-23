@@ -885,7 +885,7 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <div class="catalog-tools"><label class="search-wrap"><input id="productSearch" type="search" placeholder="Busca arroz, café, detergente..." aria-label="Buscar productos"></label><span class="catalog-count" id="catalogCount"></span></div>
 <nav class="filters" id="filters" aria-label="Categorías"><button class="filter active" data-category="all">Todos</button></nav>
 <div id="products"><div class="empty">Cargando productos…</div></div>
-<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>El total incluye 200 CUP adicionales por entrega a domicilio.</p>
+<section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>La entrega a domicilio está disponible únicamente en Cojímar y cuesta 200 CUP adicionales.</p>
 <form id="orderForm" class="order-form">
 <div class="anti-spam-field" aria-hidden="true"><label>Deja este campo vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
@@ -1301,7 +1301,7 @@ function renderCart(){
  const deliveryFee=currentDeliveryFee(),paymentMethod=document.querySelector('input[name="paymentMethod"]:checked')?.value||'cash',transferFee=paymentMethod==='transfer'?Math.round((total+deliveryFee)*0.10):0,grandTotal=total+deliveryFee+transferFee;
  document.querySelector('#cartTotal').textContent=money(grandTotal);
  document.querySelector('#breakdownSubtotal').textContent=money(total);
- document.querySelector('#breakdownDeliveryLabel').textContent=deliveryFee?'Gasto de envío · Domicilio':'Envío · Recogida en tienda';
+ document.querySelector('#breakdownDeliveryLabel').textContent=deliveryFee?'Envío a domicilio · Cojímar':'Envío · Recogida en tienda';
  document.querySelector('#breakdownDelivery').textContent=deliveryFee?money(deliveryFee):'Gratis';
  document.querySelector('#breakdownGrandTotal').textContent=money(grandTotal);
  const oldFee=document.querySelector('#transferFeeRow');if(oldFee)oldFee.remove();
@@ -1498,14 +1498,13 @@ async function load(){
    if(settingsResult.status==='fulfilled'&&!settingsResult.value.error&&settingsResult.value.data){
     const settings=settingsResult.value.data,heroArt=document.querySelector('.hero-art');
     if(heroArt){const heroImg=document.createElement('img');if(settings.hero_image_path){const {data:heroUrl}=supabase.storage.from('store-images').getPublicUrl(settings.hero_image_path);heroImg.src=heroUrl.publicUrl+'?v='+encodeURIComponent(settings.updated_at||settings.hero_image_path);}else heroImg.src='dona-loly-cover.svg';heroImg.alt='Portada de Mercadito Doña Loly';heroArt.classList.add('has-photo');heroArt.replaceChildren(heroImg);}
-    storeSettings=settings;deliveryZoneFees={};
-    String(settings.delivery_zone_fees||'Cojímar: 200\nCamilo: 400\nBahía: 400').split(/\r?\n/).forEach(line=>{const m=line.match(/^\s*(.+?)\s*:\s*(\d+(?:\.\d+)?)\s*$/);if(m)deliveryZoneFees[m[1].trim()]=Number(m[2]);});
+    storeSettings=settings;deliveryZoneFees={'Cojímar':200};
     zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
     Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
     storePhone=settings.whatsapp||fallback;
     const deliveryCard=document.querySelector('#deliveryInfoCard');
-    if(deliveryCard){const zone=settings.delivery_zones||Object.keys(deliveryZoneFees).join(', ')||'Consulta las zonas disponibles por WhatsApp',hours=settings.delivery_hours||'De 9:00 a. m. a 7:00 p. m.',fee=Object.entries(deliveryZoneFees).map(([z,v])=>z+': '+money(v)).join(' · ')||'Se confirma por WhatsApp',pickup=settings.pickup_info||'Coordina la recogida por WhatsApp',details=settings.delivery_info||'La tienda confirmará los detalles de entrega antes de aceptar el pedido.';deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>'+escapeHtml(zone)+'</span></div><div><strong>🕒 Horarios</strong><span>'+escapeHtml(hours)+'</span></div><div><strong>💵 Coste de entrega</strong><span>'+escapeHtml(fee)+'</span></div><div><strong>🏪 Recogida</strong><span>'+escapeHtml(pickup)+'</span></div></div><p>'+escapeHtml(details)+'</p>';}
-    document.querySelector('#deliveryFeeNote').textContent='El coste de entrega depende de la zona que selecciones.';
+    if(deliveryCard){const zone='Únicamente Cojímar',hours='Lunes a sábado: 8:00 a. m. a 9:00 p. m. · Domingo: entregas a domicilio hasta las 12:00 del mediodía.',fee='Cojímar: 200 CUP',pickup=settings.pickup_info||'Coordina la recogida por WhatsApp',details='La entrega a domicilio solo se realiza en Cojímar. Los domingos el servicio a domicilio termina a las 12:00 del mediodía. '+(settings.delivery_info||'La tienda confirmará los detalles del pedido por WhatsApp antes de aceptarlo.');deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>'+escapeHtml(zone)+'</span></div><div><strong>🕒 Horarios</strong><span>'+escapeHtml(hours)+'</span></div><div><strong>💵 Coste de entrega</strong><span>'+escapeHtml(fee)+'</span></div><div><strong>🏪 Recogida</strong><span>'+escapeHtml(pickup)+'</span></div></div><p>'+escapeHtml(details)+'</p>';}
+    document.querySelector('#deliveryFeeNote').textContent='La entrega a domicilio solo está disponible en Cojímar y cuesta 200 CUP.';
     const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'');
     const qr=document.querySelector('#footerQr');qr.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(waUrl);
     document.querySelector('#footerQrLink').href=waUrl;document.querySelector('#footerPhone').href=waUrl;document.querySelector('#footerPhone').textContent='WhatsApp: +'+storePhone.replace(/\D/g,'');
@@ -1513,11 +1512,11 @@ async function load(){
    }else{
     console.warn('Ajustes:',settingsResult.reason||settingsResult.value?.error);
     // Mostrar información de entrega predeterminada aunque falle la consulta de ajustes.
-    deliveryZoneFees={'Cojímar':200,'Camilo':400,'Bahía':400};
+    deliveryZoneFees={'Cojímar':200};
     zoneSelect.innerHTML='<option value="">Selecciona tu zona</option>';
     Object.entries(deliveryZoneFees).forEach(([zone,fee])=>{const option=document.createElement('option');option.value=zone;option.textContent=zone+' · '+money(fee);zoneSelect.append(option);});
     const deliveryCard=document.querySelector('#deliveryInfoCard');
-    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Cojímar, Camilo y Bahía</span></div><div><strong>🕒 Horarios</strong><span>De 9:00 a. m. a 7:00 p. m.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP · Camilo: 400 CUP · Bahía: 400 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La tienda confirmará los detalles de entrega antes de aceptar el pedido.</p>';
+    if(deliveryCard)deliveryCard.innerHTML='<div class="delivery-info-grid"><div><strong>🚚 Zonas de reparto</strong><span>Únicamente Cojímar</span></div><div><strong>🕒 Horarios</strong><span>Lunes a sábado: 8:00 a. m. a 9:00 p. m. · Domingo: entregas a domicilio hasta las 12:00 del mediodía.</span></div><div><strong>💵 Coste de entrega</strong><span>Cojímar: 200 CUP</span></div><div><strong>🏪 Recogida</strong><span>Coordina la recogida por WhatsApp</span></div></div><p>La entrega a domicilio solo está disponible en Cojímar. Los domingos el servicio a domicilio termina a las 12:00 del mediodía. La tienda confirmará los detalles del pedido antes de aceptarlo.</p>';
    }
    // La portada puede reemplazar sus hijos al cargar; reaplicar después la celebración activa.
    if(activeCelebration)showSeasonalDecoration(activeCelebration);
