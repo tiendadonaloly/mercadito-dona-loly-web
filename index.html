@@ -1524,13 +1524,14 @@ orderForm.addEventListener('submit',async e=>{
     recordEvent('whatsapp_click');
     playUiSound('success');
     if(waWindow)waWindow.location.href=waUrl;
-    else alert('Tu pedido quedó registrado. Código de seguimiento: '+order.tracking_code+' . Abre WhatsApp para confirmar el pedido.');
     alert('¡Pedido registrado correctamente!\nCódigo de seguimiento: '+order.tracking_code+'\nTotal: '+money(savedTotal));
+    if(!waWindow)window.location.href=waUrl;
     cart={};saveCart();renderCart();
     orderForm.reset();
     document.querySelector('input[name="delivery"][value="pickup"]').checked=true;
     document.querySelector('input[name="paymentMethod"][value="cash"]').checked=true;
     deliveryFields.hidden=true;address.required=false;zoneSelect.required=false;cash.required=false;
+    syncPaymentFields();updateChangePreview();
   }catch(err){
     if(waWindow)waWindow.close();
     console.error('No se pudo registrar el pedido:',err);
