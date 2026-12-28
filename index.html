@@ -1526,7 +1526,7 @@ orderForm.addEventListener('submit',async e=>{
     if(waWindow)waWindow.location.href=waUrl;
     alert('¡Pedido registrado correctamente!\nCódigo de seguimiento: '+order.tracking_code+'\nTotal: '+money(savedTotal));
     if(!waWindow)window.location.href=waUrl;
-    cart={};saveCart();renderCart();
+    Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();
     orderForm.reset();
     document.querySelector('input[name="delivery"][value="pickup"]').checked=true;
     document.querySelector('input[name="paymentMethod"][value="cash"]').checked=true;
