@@ -22,6 +22,11 @@
 <section class="panel" id="loginPanel"><h2>Acceso de administración</h2><p class="muted">Entra con el correo y la contraseña que registres en la autenticación de Supabase.</p><label>Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="Tu correo"><br><br><label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="actions"><button id="login">Entrar</button></div><div id="loginStatus" class="status hidden"></div></section>
 <div id="dashboard" class="hidden">
 <section class="panel"><div class="row"><div><h2>Panel de control</h2><p class="muted">Administra el catálogo de tu tienda desde el teléfono.</p></div><div class="actions"><button class="secondary" id="refresh">Actualizar</button><button class="danger" id="logout">Cerrar sesión</button></div></div><div id="status" class="status">Conectado.</div></section><section class="panel" id="analyticsPanel"><div class="row"><div><h2>Resumen del negocio</h2><p class="muted">Actividad de la tienda y ventas anotadas manualmente. Los envíos de pedidos a WhatsApp se cuentan como clics, no como ventas.</p></div><div><label>Período</label><select id="analyticsRange"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select></div></div><div class="stats-grid"><div class="stat"><span>Visitas</span><strong id="statVisits">—</strong></div><div class="stat"><span>Clics WhatsApp</span><strong id="statWhats">—</strong></div><div class="stat"><span>Ventas confirmadas/entregadas</span><strong id="statSales">— CUP</strong></div><div class="stat"><span>Registros manuales</span><strong id="statOrders">—</strong></div></div><div class="chart-wrap"><canvas id="activityChart"></canvas></div><h3>Productos más consultados</h3><div id="topProducts" class="muted">Cargando…</div><p class="muted">El contador refleja consultas de fichas de producto, no ventas confirmadas. Para calcular los más vendidos de verdad y mostrar el historial/seguimiento de pedidos, la siguiente etapa será registrar pedidos y sus productos desde la tienda.</p></section>
+<section class="panel" id="customerOrdersPanel">
+ <div class="row"><div><h2>Pedidos recibidos por la tienda</h2><p class="muted">Pedidos guardados desde la web. Cambia su estado cuando los confirmes, prepares o entregues.</p></div><button class="secondary" id="refreshCustomerOrders" type="button">Actualizar pedidos</button></div>
+ <div class="stats-grid"><div class="stat"><span>Pedidos pendientes</span><strong id="customerOrdersPending">—</strong></div><div class="stat"><span>Pedidos confirmados</span><strong id="customerOrdersConfirmed">—</strong></div><div class="stat"><span>Pedidos entregados</span><strong id="customerOrdersDelivered">—</strong></div></div>
+ <div id="customerOrdersList"><p class="muted">Cargando pedidos…</p></div>
+</section>
 <section class="panel"><h2>Registrar una venta o pedido</h2><div class="row"><div><label>Importe total (CUP)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="Ej. 2500"></div><div><label>Estado</label><select id="saleStatus"><option value="confirmed">Confirmada</option><option value="pending">Pendiente</option><option value="delivered">Entregada</option><option value="cancelled">Cancelada</option></select></div><div><label>Nota (opcional)</label><input id="saleNote" maxlength="180" placeholder="Referencia breve"></div></div><div class="actions"><button id="addSale">Guardar registro</button><button class="secondary" id="refreshAnalytics">Actualizar estadísticas</button></div><div id="salesList"></div></section>
 
 <section class="panel"><h2>Datos de la tienda</h2><div class="row"><div><label>Nombre de la tienda</label><input id="sName"></div><div><label>Frase corta</label><input id="sTagline"></div><div><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="+5352783094"></div></div><div class="actions"><button id="saveSettings">Guardar datos</button></div></section>
@@ -103,8 +108,47 @@ $('login').onclick=async()=>{
 };
 $('logout').onclick=async()=>{await sb.auth.signOut();location.reload();};
 $('refresh').onclick=boot;
-$('analyticsRange').onchange=loadAnalytics;$('refreshAnalytics').onclick=async()=>{await loadAnalytics();await loadSales();};
+$('analyticsRange').onchange=loadAnalytics;$('refreshAnalytics').onclick=async()=>{await loadAnalytics();await loadSales();await loadCustomerOrders();};
+$('refreshCustomerOrders').onclick=loadCustomerOrders;
 $('addSale').onclick=async()=>{const amount=Number($('saleAmount').value);if($('saleAmount').value===''||!Number.isFinite(amount)||amount<0){say('Escribe un importe válido.');return;}const {error}=await sb.from('sales_records').insert({amount_cup:amount,status:$('saleStatus').value,note:$('saleNote').value.trim()});if(error){say(error.message);return;}say('Registro guardado.');$('saleAmount').value='';$('saleNote').value='';await loadAnalytics();await loadSales();};
+async function loadCustomerOrders(){
+ const host=$('customerOrdersList');
+ host.innerHTML='<p class="muted">Cargando pedidos…</p>';
+ const {data,error}=await sb.from('customer_orders').select('id,tracking_code,customer_name,customer_phone,delivery_method,delivery_zone,delivery_address,subtotal_cup,delivery_fee_cup,payment_method,transfer_fee_cup,total_cup,cash_tendered_cup,change_due_cup,status,created_at,customer_order_items(product_name,quantity,unit_price_cup,line_total_cup)').order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='No se pudieron cargar los pedidos: '+error.message;return;}
+ const rows=data||[];
+ $('customerOrdersPending').textContent=rows.filter(x=>x.status==='pending').length;
+ $('customerOrdersConfirmed').textContent=rows.filter(x=>['confirmed','preparing','ready','out_for_delivery'].includes(x.status)).length;
+ $('customerOrdersDelivered').textContent=rows.filter(x=>x.status==='delivered').length;
+ host.innerHTML='';
+ if(!rows.length){host.textContent='Todavía no hay pedidos recibidos desde la web.';return;}
+ const labels={pending:'Pendiente',confirmed:'Confirmado',preparing:'En preparación',ready:'Listo para recoger',out_for_delivery:'En camino',delivered:'Entregado',cancelled:'Cancelado'};
+ for(const order of rows){
+  const card=document.createElement('article');card.className='celebration-item';card.style.cssText='display:block;padding:14px;border:1px solid #e1e8e1;border-radius:12px;margin:10px 0';
+  const head=document.createElement('div');head.className='row';
+  const title=document.createElement('strong');title.textContent=order.tracking_code+' · '+order.customer_name;
+  const total=document.createElement('strong');total.textContent=Number(order.total_cup).toLocaleString('es-ES')+' CUP';
+  head.append(title,total);card.append(head);
+  const details=document.createElement('p');details.className='muted';details.style.whiteSpace='pre-line';
+  const delivery=order.delivery_method==='home'?'A domicilio · '+(order.delivery_zone||'')+' · '+(order.delivery_address||''):'Recogida en tienda';
+  const payment=order.payment_method==='transfer'?'Transfermóvil (+10 %: '+Number(order.transfer_fee_cup).toLocaleString('es-ES')+' CUP)':'Efectivo';
+  const lines=(order.customer_order_items||[]).map(x=>x.quantity+' × '+x.product_name+' · '+Number(x.line_total_cup).toLocaleString('es-ES')+' CUP');
+  details.textContent='Teléfono: '+order.customer_phone+'\n'+delivery+'\nPago: '+payment+'\nSubtotal: '+Number(order.subtotal_cup).toLocaleString('es-ES')+' CUP · Envío: '+Number(order.delivery_fee_cup).toLocaleString('es-ES')+' CUP\n'+lines.join('\n')+'\nRecibido: '+new Date(order.created_at).toLocaleString('es-ES')+(order.cash_tendered_cup!==null?'\nPagará con: '+Number(order.cash_tendered_cup).toLocaleString('es-ES')+' CUP · Vuelto: '+Number(order.change_due_cup).toLocaleString('es-ES')+' CUP':'');
+  card.append(details);
+  const controls=document.createElement('div');controls.className='actions';
+  const select=document.createElement('select');select.setAttribute('aria-label','Estado del pedido '+order.tracking_code);
+  Object.entries(labels).forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;option.selected=order.status===value;select.append(option);});
+  const save=document.createElement('button');save.type='button';save.textContent='Guardar estado';
+  save.addEventListener('click',async()=>{
+   save.disabled=true;
+   const {error:updateError}=await sb.from('customer_orders').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',order.id);
+   if(updateError){say('No se pudo actualizar el pedido: '+updateError.message);save.disabled=false;return;}
+   say('Pedido '+order.tracking_code+' actualizado: '+labels[select.value]+'.');
+   await loadCustomerOrders();
+  });
+  controls.append(select,save);card.append(controls);host.append(card);
+ }
+}
 async function loadReviews(){
  const host=$('adminReviewsList');host.innerHTML='<p class="muted">Cargando opiniones…</p>';
  const {data,error}=await sb.from('customer_reviews').select('id,display_name,rating,comment,status,created_at').order('created_at',{ascending:false}).limit(100);
@@ -146,7 +190,7 @@ async function boot(){
  const {data:{user}}=await sb.auth.getUser();if(!user){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden');return;}
  const {data:membership,error}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!membership){await sb.auth.signOut();loginSay('Este usuario todavía no tiene permiso de administrador. Debe añadirse a la tabla admins desde Supabase.');return;}
- $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadCelebrations(),loadReviews()]);
+ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');await Promise.all([loadSettings(),loadCategories(),loadProducts(),loadAnalytics(),loadSales(),loadCustomerOrders(),loadCelebrations(),loadReviews()]);
 }
 let currentHeroPath=null,heroPreviewUrl=null;
 function heroSay(message){$('heroImageStatus').textContent=message;$('heroImageStatus').classList.remove('hidden');}
