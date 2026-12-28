@@ -889,7 +889,6 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
 <div id="products"><div class="empty">Cargando productos…</div></div>
 <section class="cart-panel" id="cartPanel"><div class="cart-heading"><h2>Tu carrito</h2><div class="cart-actions"><button class="clear-cart" id="shareCart" type="button">Compartir carrito</button><button class="clear-cart" id="clearCart" type="button">Vaciar carrito</button></div></div><div id="cartItems"></div><div class="cart-total"><span>Total del pedido</span><span id="cartTotal">0 CUP</span></div><section class="order-breakdown" aria-label="Desglose de tu compra"><h3>Desglose de tu compra</h3><div class="breakdown-row"><span>Total de los productos</span><strong id="breakdownSubtotal">0 CUP</strong></div><div class="breakdown-row"><span>Descuentos</span><strong id="breakdownDiscount">0 CUP</strong></div><div class="breakdown-row"><span id="breakdownDeliveryLabel">Envío · Recogida en tienda</span><strong id="breakdownDelivery">Gratis</strong></div><div class="breakdown-row total"><span>TOTAL A PAGAR</span><strong id="breakdownGrandTotal">0 CUP</strong></div></section><p id="deliveryFeeNote" class="cash-note" hidden>La entrega a domicilio está disponible únicamente en Cojímar y cuesta 200 CUP adicionales.</p>
 <form id="orderForm" class="order-form">
-<div class="anti-spam-field" aria-hidden="true"><label>Deja este campo vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 <label>Nombre completo *<input id="customerName" required maxlength="90" autocomplete="name" placeholder="Tu nombre"></label>
 <label>Número de teléfono *<input id="customerPhone" required type="tel" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
 <fieldset><legend>¿Cómo quieres recibir tu pedido? *</legend>
@@ -1496,7 +1495,7 @@ syncDeliveryFields();
 orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
 orderForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!passesBasicAntiSpam(orderForm)){playUiSound('negative');return;}
+  if(!passesBasicAntiSpam(orderForm)){playUiSound('negative');alert('No se pudo iniciar el pedido. Espera unos segundos y vuelve a pulsar «Enviar pedido por WhatsApp».');return;}
   const entries=Object.values(cart).filter(x=>x.qty>0);
   if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
   const delivery=document.querySelector('input[name="delivery"]:checked').value;
@@ -1507,7 +1506,6 @@ orderForm.addEventListener('submit',async e=>{
   const deliveryFee=currentDeliveryFee(),baseTotal=subtotal+deliveryFee,transferFee=paymentMethod==='transfer'?Math.round(baseTotal*0.10):0,total=baseTotal+transferFee;
   if(delivery==='home'&&(!zoneSelect.value||!address.value.trim())){playUiSound('negative');alert('Selecciona la zona y escribe la dirección.');return;}
   if(delivery==='home'&&paymentMethod==='cash'&&(!amount||amount<total)){playUiSound('negative');alert('El efectivo debe ser igual o mayor que el total ('+money(total)+').');return;}
-  const waWindow=window.open('about:blank','_blank');
   orderForm.dataset.submitting='true';
   const submitButton=orderForm.querySelector('[type="submit"]');
   if(submitButton)submitButton.disabled=true;
@@ -1532,17 +1530,15 @@ orderForm.addEventListener('submit',async e=>{
     const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
     recordEvent('whatsapp_click');
     playUiSound('success');
-    if(waWindow)waWindow.location.href=waUrl;
-    alert('¡Pedido registrado correctamente!\nCódigo de seguimiento: '+order.tracking_code+'\nTotal: '+money(savedTotal));
-    if(!waWindow)window.location.href=waUrl;
     Object.keys(cart).forEach(id=>delete cart[id]);saveCart();renderCart();
     orderForm.reset();
     document.querySelector('input[name="delivery"][value="pickup"]').checked=true;
     document.querySelector('input[name="paymentMethod"][value="cash"]').checked=true;
     deliveryFields.hidden=true;address.required=false;zoneSelect.required=false;cash.required=false;
     syncPaymentFields();updateChangePreview();
+    alert('¡Pedido registrado correctamente!\nCódigo de seguimiento: '+order.tracking_code+'\nTotal: '+money(savedTotal)+'\nAhora se abrirá WhatsApp para enviarlo a la tienda.');
+    window.location.assign(waUrl);
   }catch(err){
-    if(waWindow)waWindow.close();
     console.error('No se pudo registrar el pedido:',err);
     playUiSound('negative');
     alert(err?.message||'No se pudo registrar el pedido. No se ha enviado a WhatsApp; inténtalo de nuevo.');
