@@ -1162,9 +1162,23 @@ function celebrationImage(slug,name,theme){
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
 }
 
+let seasonalBadgeTimer=null,seasonalConfettiTimer=null;
+function clearSeasonalDecoration(){
+ const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),artworkSlot=document.querySelector('#seasonalArtworkSlot');
+ if(seasonalBadgeTimer){clearTimeout(seasonalBadgeTimer);seasonalBadgeTimer=null;}
+ if(seasonalConfettiTimer){clearTimeout(seasonalConfettiTimer);seasonalConfettiTimer=null;}
+ if(layer){layer.replaceChildren();layer.className='';}
+ document.querySelectorAll('.seasonal-lights').forEach(el=>el.remove());
+ if(badge){badge.style.opacity='0';badge.hidden=true;}
+ if(artworkSlot){artworkSlot.hidden=true;const img=artworkSlot.querySelector('.seasonal-artwork');if(img)img.hidden=true;}
+}
 function showSeasonalDecoration(item){
  const layer=document.querySelector('#seasonalLayer'),badge=document.querySelector('#seasonalBadge'),artworkSlot=document.querySelector('#seasonalArtworkSlot');
- if(!layer||!item)return;
+ if(!layer)return;
+ if(seasonalBadgeTimer){clearTimeout(seasonalBadgeTimer);seasonalBadgeTimer=null;}
+ if(seasonalConfettiTimer){clearTimeout(seasonalConfettiTimer);seasonalConfettiTimer=null;}
+ document.querySelectorAll('.seasonal-lights').forEach(el=>el.remove());
+ if(!item){clearSeasonalDecoration();return;}
  layer.replaceChildren();
  layer.className='active';
  const artwork=celebrationImage(item.slug,item.name,item.decoration_theme);
@@ -1188,7 +1202,6 @@ function showSeasonalDecoration(item){
  }
  const theme=item.decoration_theme||'festivo';
  if(theme==='navidad'){
-  document.querySelectorAll('.seasonal-lights').forEach(el=>el.remove());
   const lights=document.createElement('div');lights.className='seasonal-lights';
   for(let n=0;n<18;n++){const bulb=document.createElement('i');bulb.style.animationDelay=(n%7)*.23+'s';lights.append(bulb);}
   document.body.append(lights);
@@ -1197,10 +1210,11 @@ function showSeasonalDecoration(item){
   badge.textContent=item.message||('¡Celebramos '+item.name+' en Doña Loly!');
   badge.hidden=false;
   requestAnimationFrame(()=>{badge.style.opacity='1';});
-  setTimeout(()=>{badge.style.opacity='0';setTimeout(()=>{badge.hidden=true;},400);},6500);
+  seasonalBadgeTimer=setTimeout(()=>{badge.style.opacity='0';seasonalBadgeTimer=setTimeout(()=>{badge.hidden=true;seasonalBadgeTimer=null;},400);},6500);
  }
- setTimeout(()=>{
+ seasonalConfettiTimer=setTimeout(()=>{
   layer.querySelectorAll('.seasonal-confetti').forEach(el=>el.remove());
+  seasonalConfettiTimer=null;
  },9000);
 }
 function recordEvent(event_type,product_id=null){supabase.from('site_events').insert({event_type,product_id}).then(({error})=>{if(error)console.debug('Analytics no disponible',error.message);});}
@@ -1295,7 +1309,7 @@ function draw(){
  document.querySelector('#catalogCount').textContent=shown.length+' producto'+(shown.length===1?'':'s');
 
  const featuredProducts=shown.filter(p=>p.featured);const showFeatured=featuredProducts.length>0&&activeCategory==='all'&&!query;if(showFeatured){const featuredSection=document.createElement('section');featuredSection.className='featured-section';const heading=document.createElement('h3');heading.textContent='Productos destacados';const grid=document.createElement('div');grid.className='category-grid';featuredProducts.forEach(p=>grid.append(productCard(p)));featuredSection.append(heading,grid);root.append(featuredSection);}
- const groups=categories.length?categories.map(c=>({id:c.id,name:c.name,products:shown.filter(p=>String(p.category_id)===String(c.id)&&(!showFeatured||!p.featured))})): [{id:'all',name:'Productos',products:showFeatured?shown.filter(p=>!p.featured):shown}];
+ const groups=categories.length?[...categories.map(c=>({id:c.id,name:c.name,products:shown.filter(p=>String(p.category_id)===String(c.id)&&(!showFeatured||!p.featured))})),{id:'uncategorized',name:'Otros productos',products:shown.filter(p=>(!p.category_id||!categories.some(c=>String(c.id)===String(p.category_id)))&&(!showFeatured||!p.featured))}]:[{id:'all',name:'Productos',products:showFeatured?shown.filter(p=>!p.featured):shown}];
  for(const group of groups){
   if(!group.products.length)continue;
   const section=document.createElement('section');section.className='category-block';section.id='category-'+group.id;
@@ -1487,19 +1501,28 @@ orderForm.addEventListener('submit',e=>{
   if(paymentMethod==='transfer')lines.push('Tarjeta Transfermóvil: 9238-9598-7157-7310','Confirmación: +53 52783094 / +53 59101314','El cliente enviará comprobante de transferencia.');
   lines.push('','Por favor, confirmen disponibilidad y el pedido. Gracias.');
   const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
+  recordEvent('whatsapp_click');
   orderForm.dataset.submitting='true';
   playUiSound('success');window.open(waUrl,'_blank','noopener');
   setTimeout(()=>{delete orderForm.dataset.submitting;orderForm.dataset.startedAt=String(Date.now());},5000);
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
-let activeCelebration=null;
+let activeCelebration=null,celebrationRefreshTimer=null;
+async function refreshActiveCelebration(){
+ const {data,error}=await supabase.from('store_celebrations').select('id,slug,name,decoration_theme,message').eq('is_active',true).order('sort_order',{ascending:true}).limit(1).maybeSingle();
+ if(error)throw error;
+ const next=data||null;
+ const key=x=>x?String(x.id||x.slug)+'|'+String(x.name)+'|'+String(x.decoration_theme)+'|'+String(x.message||''):'';
+ if(key(next)===key(activeCelebration))return;
+ activeCelebration=next;
+ if(activeCelebration)showSeasonalDecoration(activeCelebration);else clearSeasonalDecoration();
+}
 async function load(){
   root.innerHTML='<div class="empty">Cargando productos…</div>';
-  // Consultar la celebración en paralelo, pero conservarla para volver a
-  // aplicar su ilustración después de que la portada termine de cargarse.
-  supabase.from('store_celebrations').select('slug,name,decoration_theme,message').eq('is_active',true).order('sort_order',{ascending:true}).limit(1).maybeSingle()
-   .then(({data,error})=>{if(error)throw error;activeCelebration=data||null;if(activeCelebration)showSeasonalDecoration(activeCelebration);})
-   .catch(err=>console.warn('Decoración de temporada:',err));
+  // Consultar la celebración sin bloquear el catálogo y actualizarla
+  // periódicamente, porque esta tabla no está habilitada en Realtime.
+  refreshActiveCelebration().catch(err=>console.warn('Decoración de temporada:',err));
+  if(!celebrationRefreshTimer)celebrationRefreshTimer=setInterval(()=>refreshActiveCelebration().catch(err=>console.warn('Actualización de celebración:',err)),45000);
   try{
    const productsResult=await supabase.from('products')
     .select('id,name,description,price_cup,image_path,stock,category_id,featured')
