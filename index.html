@@ -329,9 +329,23 @@ footer strong{color:#176b58}
 @media(max-width:650px){.store-hero{grid-template-columns:1fr;gap:18px}.hero-art.has-photo{min-height:210px}.hero-art.has-photo img{min-height:210px;max-height:280px}}
 </style>
 <style id="product-image-centering">
-/* Mostrar las fotos completas y centradas, sin recortar el producto */
-.pic img{object-fit:contain;object-position:50% 50%;padding:8px;transform:none!important}
-.card:hover .pic img{transform:none!important}
+/* Mantener el encuadre completo de cada producto, incluso en fotos verticales */
+.pic{display:grid;place-items:center}
+.pic>img{
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain!important;
+  object-position:center center!important;
+  box-sizing:border-box;
+  padding:8px;
+  transform:none!important;
+}
+.card:hover .pic>img{transform:none!important}
 </style>
 <style id="tap-product-photo">.pic[data-product-id]{cursor:zoom-in}.pic[data-product-id]:focus-visible{outline:3px solid #16836d;outline-offset:3px}.pic[data-product-id] img{pointer-events:none}</style>
 <style id="full-product-photo">
