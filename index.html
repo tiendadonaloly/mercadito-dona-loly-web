@@ -1478,12 +1478,21 @@ function syncPaymentFields(){const home=document.querySelector('input[name="deli
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',()=>{syncPaymentFields();renderCart();updateChangePreview();}));
 syncPaymentFields();
 
-document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListener('change',()=>{
- const home=document.querySelector('input[name="delivery"]:checked').value==='home';
- deliveryFields.hidden=!home;address.required=home;cash.required=home&&document.querySelector('input[name="paymentMethod"]:checked').value==='cash';cash.parentElement.hidden=document.querySelector('input[name="paymentMethod"]:checked').value!=='cash';zoneSelect.required=home;
-  renderCart();
-}));
+function syncDeliveryFields(){
+ const selectedDelivery=orderForm.querySelector('input[name="delivery"]:checked');
+ const home=selectedDelivery?.value==='home';
+ deliveryFields.hidden=!home;
+ address.required=home;
+ zoneSelect.required=home;
+ syncPaymentFields();
+ renderCart();
+}
 const orderForm=document.querySelector('#orderForm');
+orderForm.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListener('change',()=>{
+ if(!r.checked)return;
+ syncDeliveryFields();
+}));
+syncDeliveryFields();
 orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
 orderForm.addEventListener('submit',async e=>{
   e.preventDefault();
