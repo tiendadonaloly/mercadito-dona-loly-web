@@ -949,7 +949,7 @@ antiSpamForms.forEach(form=>{form.dataset.startedAt=String(Date.now());});
 function passesBasicAntiSpam(form){
  const honeypot=form.querySelector('[name="website"]');
  const elapsed=Date.now()-Number(form.dataset.startedAt||0);
- return !form.dataset.submitting&&!(honeypot&&honeypot.value.trim())&&elapsed>=2500;
+ return !form.dataset.submitting&&!(honeypot&&honeypot.value.trim())&&(form.id==='orderForm'||elapsed>=2500);
 }
 const fallback='5352783094';let allProducts=[],categories=[],storePhone=fallback,storeSettings={},deliveryFeeConfigured=0,deliveryZoneFees={},activeCategory='all',cartReady=false;const selected={},cart={};
 function normalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();}
