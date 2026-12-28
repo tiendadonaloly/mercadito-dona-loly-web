@@ -1498,7 +1498,6 @@ orderForm.addEventListener('submit',async e=>{
   const deliveryFee=currentDeliveryFee(),baseTotal=subtotal+deliveryFee,transferFee=paymentMethod==='transfer'?Math.round(baseTotal*0.10):0,total=baseTotal+transferFee;
   if(delivery==='home'&&(!zoneSelect.value||!address.value.trim())){playUiSound('negative');alert('Selecciona la zona y escribe la dirección.');return;}
   if(delivery==='home'&&paymentMethod==='cash'&&(!amount||amount<total)){playUiSound('negative');alert('El efectivo debe ser igual o mayor que el total ('+money(total)+').');return;}
-  if(!window.supabase?.rpc){playUiSound('negative');alert('No se pudo conectar con el sistema de pedidos. Inténtalo de nuevo.');return;}
   const waWindow=window.open('about:blank','_blank');
   orderForm.dataset.submitting='true';
   const submitButton=orderForm.querySelector('[type="submit"]');
