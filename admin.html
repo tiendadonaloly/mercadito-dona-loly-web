@@ -151,10 +151,16 @@ async function loadCustomerOrders(){
    const amount=Number(order.total_cup).toLocaleString('es-ES')+' CUP';
    if(!confirm('¿Eliminar definitivamente el pedido '+order.tracking_code+' de '+order.customer_name+' por '+amount+'? También se eliminarán sus líneas de productos. Esta acción no se puede deshacer.'))return;
    remove.disabled=true;remove.textContent='Eliminando…';
-   const {error:deleteError}=await sb.from('customer_orders').delete().eq('id',order.id);
-   if(deleteError){say('No se pudo eliminar el pedido: '+deleteError.message);remove.disabled=false;remove.textContent='Eliminar pedido';return;}
-   say('Pedido '+order.tracking_code+' eliminado correctamente.');
-   await loadCustomerOrders();
+   try{
+    const {data:deletedOrder,error:deleteError}=await sb.from('customer_orders').delete().eq('id',order.id).select('id').maybeSingle();
+    if(deleteError){say('Supabase no permitió eliminar el pedido: '+deleteError.message);remove.disabled=false;remove.textContent='Eliminar pedido';return;}
+    if(!deletedOrder){say('El pedido no se eliminó: la base de datos no confirmó ningún registro borrado. Comprueba que sigues conectado como administrador y vuelve a intentarlo.');remove.disabled=false;remove.textContent='Eliminar pedido';return;}
+    say('Pedido '+order.tracking_code+' eliminado correctamente.');
+    await loadCustomerOrders();
+   }catch(err){
+    say('No se pudo completar la eliminación: '+(err?.message||'error de conexión. Comprueba Internet y vuelve a intentarlo.'));
+    remove.disabled=false;remove.textContent='Eliminar pedido';
+   }
   });
   controls.append(select,save,remove);card.append(controls);host.append(card);
  }
