@@ -67,7 +67,7 @@
 <div id="heroImageStatus" class="status hidden" aria-live="polite"></div>
 </section>
 <section class="panel" id="productFormPanel"><h2 id="formTitle">Añadir producto</h2><input id="productId" type="hidden"><div class="row"><div><label>Nombre del producto</label><input id="pName" required></div><div><label>Precio (CUP)</label><input id="pPrice" type="number" min="0" step="0.01"></div><div><label>Existencias (opcional)</label><input id="pStock" type="number" min="0"></div><div><label>Categoría</label><select id="pCategory"><option value="">Sin categoría</option></select></div></div><br><label>Descripción</label><textarea id="pDescription"></textarea><div class="row"><div><label>Foto del producto</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp"></div><div><label>Visibilidad</label><select id="pActive"><option value="true">Visible en la tienda</option><option value="false">Oculto</option></select></div><div><label>Destacar en portada</label><select id="pFeatured"><option value="false">No destacar</option><option value="true">Sí, destacar</option></select></div></div><div class="actions"><button id="saveProduct">Guardar producto</button><button class="secondary" id="cancelEdit">Limpiar</button></div></section>
-<section class="panel"><div class="row"><div><h2>Productos</h2><p class="muted">Busca por nombre o descripción y filtra por visibilidad. Edita, oculta o elimina artículos del catálogo.</p></div><div><h2 id="count">0</h2><p class="muted">Productos registrados</p><p class="muted" id="productBreakdown" aria-live="polite"></p></div></div><div class="product-tools"><label class="product-search-label" for="productAdminSearch">Buscar en el catálogo</label><input id="productAdminSearch" type="search" placeholder="Ej. arroz, queso, detergente…" autocomplete="off"><label class="product-search-label" for="productAdminFilter">Mostrar</label><select id="productAdminFilter"><option value="all">Todos los productos</option><option value="active">Visibles en la tienda</option><option value="hidden">Ocultos</option><option value="featured">Destacados</option></select></div><div id="productList" aria-live="polite"></div></section>
+<section class="panel"><div class="row"><div><h2>Productos</h2><p class="muted">Busca por nombre o descripción y filtra por visibilidad. Edita, oculta o elimina artículos del catálogo.</p></div><div><h2 id="count">0</h2><p class="muted">Productos registrados</p><p class="muted" id="productBreakdown" aria-live="polite"></p></div></div><div class="product-tools"><label class="product-search-label" for="productAdminSearch">Buscar en el catálogo</label><input id="productAdminSearch" type="search" placeholder="Ej. arroz, queso, detergente…" autocomplete="off"><label class="product-search-label" for="productAdminFilter">Mostrar</label><select id="productAdminFilter"><option value="all">Todos los productos</option><option value="active">Visibles en la tienda</option><option value="hidden">Ocultos</option><option value="featured">Destacados</option></select></div><div id="productList" aria-live="polite"></div><div class="actions" style="margin-top:14px"><button type="button" id="optimizeProductImages">Optimizar fotos del catálogo</button></div><p id="optimizeProductImagesStatus" class="muted" role="status" aria-live="polite">Reduce el peso de las fotografías sin cambiar el tamaño de sus recuadros. Las originales se conservan como respaldo.</p></section>
 <section class="panel"><h2>Categorías</h2><div class="row"><div><label>Nueva categoría</label><input id="catName" placeholder="Ej. Alimentos"></div><div><label>Identificador corto</label><input id="catSlug" placeholder="alimentos"></div></div><div class="actions"><button id="addCategory">Crear categoría</button></div><div id="categoryList" class="muted"></div></section>
 </div></main>
 <script>
@@ -305,11 +305,56 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 let productRows=[];
 function renderProductList(){const query=String($('productAdminSearch')?.value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es').trim();const filter=$('productAdminFilter')?.value||'all';const visible=productRows.filter(p=>{const text=(String(p.name||'')+' '+String(p.description||'')).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('es');const matchesText=!query||query.split(/\\s+/).every(term=>text.includes(term));const matchesFilter=filter==='all'||(filter==='active'&&p.active)||(filter==='hidden'&&!p.active)||(filter==='featured'&&p.featured);return matchesText&&matchesFilter;});$('productList').innerHTML='';$('productBreakdown').textContent=productRows.filter(p=>p.active).length+' visibles · '+productRows.filter(p=>!p.active).length+' ocultos · '+productRows.filter(p=>p.featured).length+' destacados';if(!visible.length){$('productList').innerHTML='<p class="muted">No hay productos que coincidan. Prueba otra búsqueda o filtro.</p>';return;}for(const p of visible){let img='';if(p.image_path){const {data:u}=sb.storage.from('store-images').getPublicUrl(p.image_path);img='<img loading="lazy" decoding="async" src="'+u.publicUrl+'" alt="">';}const el=document.createElement('div');el.className='product';el.innerHTML=img+'<div class="grow"><strong>'+escapeHtml(p.name)+'</strong><span class="muted">'+Number(p.price_cup).toLocaleString('es-ES')+' CUP · '+(p.active?'Visible':'Oculto')+(p.featured?' · DESTACADO':'')+'</span></div><div class="actions"><button class="secondary edit" type="button">Editar</button><button class="danger delete" type="button">Eliminar</button></div>';$('productList').append(el);el.querySelector('.edit').onclick=(event)=>{event.preventDefault();event.stopPropagation();edit(p);};el.querySelector('.delete').onclick=()=>removeProduct(p);}}
 $('productAdminSearch').addEventListener('input',renderProductList);$('productAdminFilter').addEventListener('change',renderProductList);
+async function makeOptimizedWebP(source,maxEdge=1200,quality=0.82){
+ const bitmap=await createImageBitmap(source);
+ const scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+ canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx){bitmap.close?.();return null;}
+ ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+ bitmap.close?.();
+ const output=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+ if(!output||output.size>=source.size*0.97)return null;
+ return output;
+}
+$('optimizeProductImages').onclick=async()=>{
+ const button=$('optimizeProductImages'),status=$('optimizeProductImagesStatus');
+ if(!confirm('Se optimizarán las fotos de los productos para que carguen más rápido. Las imágenes originales NO se borrarán. ¿Continuar?'))return;
+ button.disabled=true;let optimized=0,skipped=0,failed=0;
+ try{
+  const {data:rows,error}=await sb.from('products').select('id,name,image_path').not('image_path','is',null);
+  if(error)throw error;
+  const list=rows||[];
+  for(let i=0;i<list.length;i++){
+   const product=list[i];
+   status.textContent='Optimizando '+(i+1)+' de '+list.length+': '+product.name+'…';
+   try{
+    const {data:publicData}=sb.storage.from('store-images').getPublicUrl(product.image_path);
+    const response=await fetch(publicData.publicUrl,{cache:'no-store'});
+    if(!response.ok)throw new Error('No se pudo leer la foto original.');
+    const original=await response.blob();
+    const webp=await makeOptimizedWebP(original);
+    if(!webp){skipped++;continue;}
+    const path=product.id+'/'+Date.now()+'-'+crypto.randomUUID()+'-optimized.webp';
+    const {error:uploadError}=await sb.storage.from('store-images').upload(path,webp,{upsert:false,contentType:'image/webp',cacheControl:'31536000'});
+    if(uploadError)throw uploadError;
+    const {error:updateError}=await sb.from('products').update({image_path:path}).eq('id',product.id);
+    if(updateError){await sb.storage.from('store-images').remove([path]);throw updateError;}
+    optimized++;
+   }catch(err){failed++;console.warn('No se pudo optimizar '+product.name,err);}
+  }
+  await loadProducts();
+  status.textContent='Proceso terminado: '+optimized+' fotos optimizadas, '+skipped+' ya estaban suficientemente ligeras y '+failed+' no se pudieron procesar. Las originales se conservaron.';
+ }catch(err){status.textContent='No se pudo completar la optimización: '+(err.message||'error desconocido');}
+ finally{button.disabled=false;}
+};
 async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('sort_order').order('name');if(error){say(error.message);return;}productRows=data||[];$('count').textContent=productRows.length;renderProductList();}
 function edit(p){$('productId').value=p.id;$('pName').value=p.name;$('pPrice').value=p.price_cup;$('pStock').value=p.stock??'';$('pDescription').value=p.description||'';$('pCategory').value=p.category_id||'';$('pActive').value=String(p.active);$('pFeatured').value=String(!!p.featured);$('formTitle').textContent='Editar producto';const panel=$('productFormPanel');if(panel){const top=panel.getBoundingClientRect().top+window.scrollY-12;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});}setTimeout(()=> $('pName').focus({preventScroll:true}),500);}
 function clearForm(){$('productId').value='';$('pName').value='';$('pPrice').value='';$('pStock').value='';$('pDescription').value='';$('pCategory').value='';$('pImage').value='';$('pActive').value='true';$('pFeatured').value='false';$('formTitle').textContent='Añadir producto';}
 $('cancelEdit').onclick=clearForm;
-$('saveProduct').onclick=async()=>{const name=$('pName').value.trim(),price=Number($('pPrice').value);if(!name||$('pPrice').value===''||!Number.isFinite(price)||price<0){say('Escribe el nombre y un precio válido.');return;}let image_path=null;const id=$('productId').value||crypto.randomUUID();const file=$('pImage').files[0];if(file){const ext=file.name.split('.').pop().toLowerCase();const path=id+'/'+Date.now()+'.'+ext;const {error}=await sb.storage.from('store-images').upload(path,file,{upsert:true,contentType:file.type});if(error){say('No se pudo subir la foto: '+error.message);return;}image_path=path;}const record={name,price_cup:price,stock:$('pStock').value===''?null:Number($('pStock').value),description:$('pDescription').value.trim(),category_id:$('pCategory').value||null,active:$('pActive').value==='true',featured:$('pFeatured').value==='true'};if(image_path)record.image_path=image_path;const existing=$('productId').value;const result=existing?await sb.from('products').update(record).eq('id',existing):await sb.from('products').insert({...record,id});if(result.error){say(result.error.message);return;}say('Producto guardado.');clearForm();await loadProducts();};
+$('saveProduct').onclick=async()=>{const name=$('pName').value.trim(),price=Number($('pPrice').value);if(!name||$('pPrice').value===''||!Number.isFinite(price)||price<0){say('Escribe el nombre y un precio válido.');return;}let image_path=null;const id=$('productId').value||crypto.randomUUID();const file=$('pImage').files[0];if(file){let uploadFile=file;let contentType=file.type;let ext=file.name.split('.').pop().toLowerCase();try{const webp=await makeOptimizedWebP(file);if(webp){uploadFile=webp;contentType='image/webp';ext='webp';}}catch(err){console.warn('Se subirá la foto original porque no se pudo optimizarla.',err);}const path=id+'/'+Date.now()+'.'+ext;const {error}=await sb.storage.from('store-images').upload(path,uploadFile,{upsert:true,contentType});if(error){say('No se pudo subir la foto: '+error.message);return;}image_path=path;}const record={name,price_cup:price,stock:$('pStock').value===''?null:Number($('pStock').value),description:$('pDescription').value.trim(),category_id:$('pCategory').value||null,active:$('pActive').value==='true',featured:$('pFeatured').value==='true'};if(image_path)record.image_path=image_path;const existing=$('productId').value;const result=existing?await sb.from('products').update(record).eq('id',existing):await sb.from('products').insert({...record,id});if(result.error){say(result.error.message);return;}say('Producto guardado.');clearForm();await loadProducts();};
 async function removeProduct(p){if(!confirm('¿Eliminar '+p.name+'?'))return;const {error}=await sb.from('products').delete().eq('id',p.id);say(error?error.message:'Producto eliminado.');await loadProducts();}
 $('addCategory').onclick=async()=>{const name=$('catName').value.trim(),slug=$('catSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-');if(!name||!slug){say('Escribe el nombre y el identificador de la categoría.');return;}const {error}=await sb.from('categories').insert({name,slug});say(error?error.message:'Categoría creada.');$('catName').value='';$('catSlug').value='';await loadCategories();};
 async function loadAnalytics(){
