@@ -1536,7 +1536,6 @@ orderForm.addEventListener('submit',async e=>{
     document.querySelector('input[name="paymentMethod"][value="cash"]').checked=true;
     deliveryFields.hidden=true;address.required=false;zoneSelect.required=false;cash.required=false;
     syncPaymentFields();updateChangePreview();
-    alert('¡Pedido registrado correctamente!\nCódigo de seguimiento: '+order.tracking_code+'\nTotal: '+money(savedTotal)+'\nAhora se abrirá WhatsApp para enviarlo a la tienda.');
     window.location.assign(waUrl);
   }catch(err){
     console.error('No se pudo registrar el pedido:',err);
