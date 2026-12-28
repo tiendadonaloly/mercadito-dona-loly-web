@@ -1485,26 +1485,63 @@ document.querySelectorAll('input[name="delivery"]').forEach(r=>r.addEventListene
 }));
 const orderForm=document.querySelector('#orderForm');
 orderForm.addEventListener('invalid',()=>playUiSound('negative'),true);
-orderForm.addEventListener('submit',e=>{
+orderForm.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!passesBasicAntiSpam(orderForm)){playUiSound('negative');return;}
   const entries=Object.values(cart).filter(x=>x.qty>0);
   if(!entries.length){playUiSound('negative');alert('Añade al menos un producto al carrito.');return;}
   const delivery=document.querySelector('input[name="delivery"]:checked').value;
   const name=document.querySelector('#customerName').value.trim(),phone=document.querySelector('#customerPhone').value.trim();
-  const amount=delivery==='home'?Number(cash.value):null;
+  const paymentMethod=document.querySelector('input[name="paymentMethod"]:checked').value;
+  const amount=delivery==='home'&&paymentMethod==='cash'?Number(cash.value):null;
   const subtotal=entries.reduce((sum,x)=>sum+x.qty*Number(x.product.price_cup),0);
-  const deliveryFee=currentDeliveryFee(),baseTotal=subtotal+deliveryFee,paymentMethod=document.querySelector('input[name="paymentMethod"]:checked').value,transferFee=paymentMethod==='transfer'?Math.round(baseTotal*0.10):0,total=baseTotal+transferFee;
-  if(delivery==='home'&&paymentMethod==='cash'&&(!zoneSelect.value||!address.value.trim()||!amount||amount<total)){playUiSound('negative');alert('Comprueba la zona, la dirección y que el efectivo sea igual o mayor que el total ('+money(total)+').');return;}
-  const lines=['Hola, quiero hacer un pedido en Mercadito Doña Loly.','',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(subtotal),'Envío: '+money(deliveryFee),...(paymentMethod==='transfer'?['Recargo Transfermóvil (10 %): '+money(transferFee)]:[]),'Método de pago: '+(paymentMethod==='transfer'?'Transfermóvil':'Efectivo'),'TOTAL A PAGAR: '+money(total),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
-  if(delivery==='home')lines.push('Dirección: '+address.value.trim(),...(paymentMethod==='cash'?['Pagará con: '+money(amount),'VUELTO EXACTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(amount-total)]:[]));
-  if(paymentMethod==='transfer')lines.push('Tarjeta Transfermóvil: 9238-9598-7157-7310','Confirmación: +53 52783094 / +53 59101314','El cliente enviará comprobante de transferencia.');
-  lines.push('','Por favor, confirmen disponibilidad y el pedido. Gracias.');
-  const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
-  recordEvent('whatsapp_click');
+  const deliveryFee=currentDeliveryFee(),baseTotal=subtotal+deliveryFee,transferFee=paymentMethod==='transfer'?Math.round(baseTotal*0.10):0,total=baseTotal+transferFee;
+  if(delivery==='home'&&(!zoneSelect.value||!address.value.trim())){playUiSound('negative');alert('Selecciona la zona y escribe la dirección.');return;}
+  if(delivery==='home'&&paymentMethod==='cash'&&(!amount||amount<total)){playUiSound('negative');alert('El efectivo debe ser igual o mayor que el total ('+money(total)+').');return;}
+  if(!window.supabase?.rpc){playUiSound('negative');alert('No se pudo conectar con el sistema de pedidos. Inténtalo de nuevo.');return;}
+  const waWindow=window.open('about:blank','_blank');
   orderForm.dataset.submitting='true';
-  playUiSound('success');window.open(waUrl,'_blank','noopener');
-  setTimeout(()=>{delete orderForm.dataset.submitting;orderForm.dataset.startedAt=String(Date.now());},5000);
+  const submitButton=orderForm.querySelector('[type="submit"]');
+  if(submitButton)submitButton.disabled=true;
+  try{
+    const {data:order,error}=await supabase.rpc('submit_store_order',{
+      p_customer_name:name,
+      p_customer_phone:phone,
+      p_delivery_method:delivery,
+      p_delivery_zone:delivery==='home'?zoneSelect.value:null,
+      p_delivery_address:delivery==='home'?address.value.trim():null,
+      p_payment_method:paymentMethod,
+      p_cash_tendered:amount,
+      p_items:entries.map(x=>({product_id:x.product.id,quantity:x.qty}))
+    });
+    if(error)throw error;
+    if(!order?.tracking_code)throw new Error('El pedido no devolvió su código de seguimiento.');
+    const savedSubtotal=Number(order.subtotal_cup),savedDelivery=Number(order.delivery_fee_cup),savedTransfer=Number(order.transfer_fee_cup),savedTotal=Number(order.total_cup),savedChange=Number(order.change_due_cup);
+    const lines=['Hola, quiero confirmar el pedido que acabo de registrar en Mercadito Doña Loly.','Código de pedido: '+order.tracking_code,'',...entries.map(x=>x.qty+' × '+x.product.name+' — '+money(Number(x.product.price_cup)*x.qty)),'','Subtotal de productos: '+money(savedSubtotal),'Envío: '+money(savedDelivery),...(paymentMethod==='transfer'?['Recargo Transfermóvil (10 %): '+money(savedTransfer)]:[]),'Método de pago: '+(paymentMethod==='transfer'?'Transfermóvil':'Efectivo'),'TOTAL REGISTRADO: '+money(savedTotal),'','Nombre: '+name,'Teléfono: '+phone,'Entrega: '+(delivery==='home'?'A domicilio · '+zoneSelect.value:'Recogida en tienda')];
+    if(delivery==='home')lines.push('Dirección: '+address.value.trim(),...(paymentMethod==='cash'?['Pagará con: '+money(amount),'VUELTO QUE DEBE LLEVAR EL REPARTIDOR: '+money(savedChange)]:[]));
+    if(paymentMethod==='transfer')lines.push('Tarjeta Transfermóvil: 9238-9598-7157-7310','Confirmación: +53 52783094 / +53 59101314','El cliente enviará comprobante de transferencia.');
+    lines.push('','Por favor, confirmen disponibilidad y el pedido. Gracias.');
+    const waUrl='https://wa.me/'+storePhone.replace(/\D/g,'')+'?text='+encodeURIComponent(lines.join('\n'));
+    recordEvent('whatsapp_click');
+    playUiSound('success');
+    if(waWindow)waWindow.location.href=waUrl;
+    else alert('Tu pedido quedó registrado. Código de seguimiento: '+order.tracking_code+' . Abre WhatsApp para confirmar el pedido.');
+    alert('¡Pedido registrado correctamente!\nCódigo de seguimiento: '+order.tracking_code+'\nTotal: '+money(savedTotal));
+    cart={};saveCart();renderCart();
+    orderForm.reset();
+    document.querySelector('input[name="delivery"][value="pickup"]').checked=true;
+    document.querySelector('input[name="paymentMethod"][value="cash"]').checked=true;
+    deliveryFields.hidden=true;address.required=false;zoneSelect.required=false;cash.required=false;
+  }catch(err){
+    if(waWindow)waWindow.close();
+    console.error('No se pudo registrar el pedido:',err);
+    playUiSound('negative');
+    alert(err?.message||'No se pudo registrar el pedido. No se ha enviado a WhatsApp; inténtalo de nuevo.');
+  }finally{
+    delete orderForm.dataset.submitting;
+    if(submitButton)submitButton.disabled=false;
+    orderForm.dataset.startedAt=String(Date.now());
+  }
 });
 document.querySelector('#cartJump').setAttribute('aria-label','Ver carrito');
 let activeCelebration=null,celebrationRefreshTimer=null;
